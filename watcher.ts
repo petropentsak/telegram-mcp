@@ -12,7 +12,7 @@ import { Api } from "telegram/tl/index.js"
 import * as fs from "fs"
 import * as path from "path"
 import { getEnv, getSession } from "./config.js"
-import { ensureNotifier, notify } from "./notify.js"
+import { ensureNotifier, notifyEvent } from "./notify.js"
 import { QUEUE_DIR, PID_FILE, policyFile } from "./paths.js"
 
 type ChatEntry = { id: string; name: string; listen?: boolean; replyMode?: string }
@@ -84,7 +84,8 @@ async function onNewMessage(event: NewMessageEvent): Promise<void> {
     const context = senderName !== match.name ? `in ${match.name}` : ""
 
     log(`match chat="${match.name}" sender="${senderName}" msgId=${event.message.id}`)
-    notify(
+    notifyEvent(
+      "messages",
       {
         title: senderName,
         subtitle: context,
@@ -142,7 +143,7 @@ async function main(): Promise<void> {
 
   const names = watchedList.map(c => c.name).join(", ") || "(none — set listen:true in policy)"
   log(`watching ${watchedList.length} chat(s): ${names}`)
-  notify({ title: "📡 Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender)
+  notifyEvent("watcherStatus", { title: "📡 Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender)
 
   const shutdown = async (signal: string): Promise<void> => {
     log(`shutting down (${signal})`)
@@ -151,7 +152,8 @@ async function main(): Promise<void> {
     } catch {
       // non-fatal
     }
-    notify(
+    notifyEvent(
+      "watcherStatus",
       { title: "📡 Telegram watcher", subtitle: "stopped", message: `No longer watching: ${names}`, sound, sync: true },
       sender,
     )
@@ -171,6 +173,6 @@ async function main(): Promise<void> {
 main().catch(err => {
   const msg = err instanceof Error ? err.message : String(err)
   log(`fatal: ${msg}`)
-  notify({ title: "📡 Telegram watcher", subtitle: "stopped (error)", message: msg.slice(0, 300), sync: true }, sender)
+  notifyEvent("errors", { title: "📡 Telegram watcher", subtitle: "stopped (error)", message: msg.slice(0, 300), sync: true }, sender)
   process.exit(1)
 })

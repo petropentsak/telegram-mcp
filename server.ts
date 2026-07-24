@@ -3,8 +3,9 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js"
 import { listChats, readMessages, searchMessages, sendMessage, resolveChatRef, disconnectClient } from "./client.js"
 import { watchStart, watchStop, watchStatus, installService, uninstallService } from "./watch.js"
-import { upsertChats } from "./policy.js"
-import type { ReplyMode } from "./policy.js"
+import { upsertChats, setNotifications, NOTIFY_EVENTS } from "./policy.js"
+import type { ReplyMode, NotifyEvent } from "./policy.js"
+import { ensureNotifier, notify, notifyEvent } from "./notify.js"
 import { downloadMessageMedia, cleanupTempDir } from "./media.js"
 import { qrLogin, complete2fa } from "./auth.js"
 import { getEnv } from "./config.js"
@@ -117,7 +118,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: "telegram_watch_start",
       description:
-        "Start the real-time background listener. Fires a desktop notification on each new message in watched chats. Optionally pass `chats` to add chats to the watch list first — resolve each by name/username/id. IMPORTANT: before enabling auto-replies, ASK the user which chats (if any) should be auto-replied; default replyMode is 'off' (notify only). Runs as a detached process that survives this session (use telegram_watch_install_service for reboot persistence). Idempotent.",
+        "Start the real-time background listener. Fires a desktop notification on each new message in watched chats. Optionally pass `chats` to add chats to the watch list first — resolve each by name/username/id. IMPORTANT: before enabling auto-replies, ASK the user which chats (if any) should be auto-replied; default replyMode is 'off' (notify only). If the response contains `needsNotificationConsent: true`, notification consent is undecided — ASK the user whether they want desktop notifications (and which categories), then call telegram_configure_notifications; until then NOTHING is notified (deny-by-default). Runs as a detached process that survives this session (use telegram_watch_install_service for reboot persistence). Idempotent.",
       inputSchema: {
         type: "object",
         properties: {
@@ -160,6 +161,49 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
       name: "telegram_watch_uninstall_service",
       description: "Remove the listener OS service installed by telegram_watch_install_service.",
       inputSchema: { type: "object", properties: {} },
+    },
+    {
+      name: "telegram_configure_notifications",
+      description:
+        "Record the user's desktop-notification consent (deny-by-default: nothing is notified until this is called with enabled:true). ASK the user first — do not decide for them. `events` lets them mute individual categories; any omitted category defaults to on. When enabled, a one-off test banner is fired so the OS permission prompt appears — confirm with the user that it showed. Categories: watcherStatus (listener started/stopped), errors (listener crashed), messages (new incoming message), analysis (agent analysis result), sendResult (outcome of a send).",
+      inputSchema: {
+        type: "object",
+        required: ["enabled"],
+        properties: {
+          enabled: { type: "boolean", description: "Master switch. false disables all notifications." },
+          events: {
+            type: "object",
+            description: "Per-category toggles; omitted categories default to true when enabled.",
+            properties: {
+              watcherStatus: { type: "boolean" },
+              errors: { type: "boolean" },
+              messages: { type: "boolean" },
+              analysis: { type: "boolean" },
+              sendResult: { type: "boolean" },
+            },
+          },
+        },
+      },
+    },
+    {
+      name: "telegram_notify",
+      description:
+        "Fire a desktop notification for an agent-observed event (e.g. an analysis summary, a status update, or the result of a send). Consent-gated: silently does nothing (returns fired:false) unless the user enabled notifications for this category via telegram_configure_notifications. Use category 'analysis' for message analysis, 'sendResult' for send outcomes, 'watcherStatus'/'errors'/'messages' to mirror listener events.",
+      inputSchema: {
+        type: "object",
+        required: ["event", "title", "message"],
+        properties: {
+          event: {
+            type: "string",
+            enum: ["watcherStatus", "errors", "messages", "analysis", "sendResult"],
+            description: "Notification category (gated by the user's per-category consent).",
+          },
+          title: { type: "string", description: "Banner title." },
+          message: { type: "string", description: "Banner body." },
+          subtitle: { type: "string", description: "Optional banner subtitle." },
+          openUrl: { type: "string", description: "Optional URL/tg: link opened on click." },
+        },
+      },
     },
     {
       name: "telegram_qr_login",
@@ -306,6 +350,63 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     } catch (err) {
       return {
         content: [{ type: "text", text: `${name} failed: ${err instanceof Error ? err.message : String(err)}` }],
+        isError: true,
+      }
+    }
+  }
+
+  if (name === "telegram_configure_notifications") {
+    try {
+      const { enabled, events } = (args ?? {}) as { enabled: boolean; events?: Partial<Record<NotifyEvent, boolean>> }
+      const settings = setNotifications(!!enabled, events)
+      let testBannerFired = false
+      if (enabled) {
+        // Raw notify (bypasses the gate) so the OS permission prompt appears and
+        // the user can confirm delivery works.
+        const sender = ensureNotifier()
+        notify(
+          {
+            title: "📡 Telegram",
+            subtitle: "notifications enabled",
+            message: "If you can see this, notifications are working.",
+            sound: "Glass",
+            sync: true,
+          },
+          sender,
+        )
+        testBannerFired = true
+      }
+      const note = enabled
+        ? "Test banner fired — confirm with the user it appeared. If not, grant notification permission for Telegram (or terminal-notifier) in System Settings › Notifications, and check Focus/Do Not Disturb is off."
+        : "Notifications disabled — nothing will be notified."
+      return { content: [{ type: "text", text: JSON.stringify({ status: "configured", notifications: settings, testBannerFired, note }, null, 2) }] }
+    } catch (err) {
+      return {
+        content: [{ type: "text", text: `telegram_configure_notifications failed: ${err instanceof Error ? err.message : String(err)}` }],
+        isError: true,
+      }
+    }
+  }
+
+  if (name === "telegram_notify") {
+    try {
+      const { event, title, message, subtitle, openUrl } = (args ?? {}) as {
+        event: NotifyEvent
+        title: string
+        message: string
+        subtitle?: string
+        openUrl?: string
+      }
+      if (!NOTIFY_EVENTS.includes(event)) {
+        return { content: [{ type: "text", text: `telegram_notify failed: unknown event "${event}"` }], isError: true }
+      }
+      const sender = ensureNotifier()
+      const fired = notifyEvent(event, { title, message, subtitle, openUrl, sound: "Glass" }, sender)
+      const reason = fired ? undefined : "notifications disabled or this category is muted — see telegram_configure_notifications"
+      return { content: [{ type: "text", text: JSON.stringify({ fired, event, reason }, null, 2) }] }
+    } catch (err) {
+      return {
+        content: [{ type: "text", text: `telegram_notify failed: ${err instanceof Error ? err.message : String(err)}` }],
         isError: true,
       }
     }

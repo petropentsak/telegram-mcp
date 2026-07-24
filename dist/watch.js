@@ -4,6 +4,7 @@ import { spawn, execFileSync } from "child_process";
 import * as fs from "fs";
 import * as os from "os";
 import * as path from "path";
+import { notificationConsentDecided, getNotifications } from "./policy.js";
 import { WATCHER_BUNDLE, ICON_ASSET, RUNTIME_DIR, QUEUE_DIR, PID_FILE, OUT_LOG, ERR_LOG, RUNTIME_ICON, policyFile, } from "./paths.js";
 const RUNTIME_WATCHER = path.join(RUNTIME_DIR, "watcher.cjs");
 const LAUNCHD_LABEL = "com.telegram-mcp.watcher";
@@ -141,7 +142,13 @@ export function watchStart() {
     child.unref();
     if (child.pid)
         fs.writeFileSync(PID_FILE, String(child.pid));
-    return { status: "started", pid: child.pid, watching: watchedNames(), logs: OUT_LOG };
+    return {
+        status: "started",
+        pid: child.pid,
+        watching: watchedNames(),
+        logs: OUT_LOG,
+        needsNotificationConsent: !notificationConsentDecided(),
+    };
 }
 export function watchStop() {
     // If a service is managing the listener, killing the pid just triggers a
@@ -192,6 +199,8 @@ export function watchStatus() {
         watching: watchedNames(),
         service: serviceStatus(),
         recentLog: recent,
+        notifications: getNotifications() ?? null,
+        needsNotificationConsent: !notificationConsentDecided(),
     };
 }
 // ── OS service (reboot persistence) ─────────────────────────────────────────

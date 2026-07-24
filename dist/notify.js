@@ -6,6 +6,7 @@ import { execFileSync, execFile } from "child_process";
 import * as fs from "fs";
 import * as path from "path";
 import { NOTIFIER_APP, NOTIFIER_BUNDLE_ID, RUNTIME_DIR, RUNTIME_ICON, } from "./paths.js";
+import { shouldNotify } from "./policy.js";
 const isMac = process.platform === "darwin";
 function has(cmd) {
     try {
@@ -125,4 +126,14 @@ export function notify(n, sender) {
     }
     // Degraded fallback.
     console.log(`[notify] ${n.title}${n.subtitle ? " — " + n.subtitle : ""}: ${n.message}`);
+}
+// Consent-gated notify. Fires only if the user opted into this event category
+// (see policy.notifications). Returns whether it actually fired. Use this for
+// all routine notifications; call the raw notify() only for the consent test
+// banner, which must bypass the gate to prove delivery works.
+export function notifyEvent(event, n, sender) {
+    if (!shouldNotify(event))
+        return false;
+    notify(n, sender);
+    return true;
 }

@@ -17,6 +17,7 @@
 import * as fs from "fs";
 import * as path from "path";
 import { policyFile } from "./paths.js";
+export const NOTIFY_EVENTS = ["watcherStatus", "errors", "messages", "analysis", "sendResult"];
 export function loadPolicy() {
     try {
         return JSON.parse(fs.readFileSync(policyFile(), "utf-8"));
@@ -56,6 +57,35 @@ export function upsertChats(entries) {
 // Digits-only so -100xxxx / -xxxx / xxxx all compare equal.
 function normId(id) {
     return id.replace(/\D/g, "");
+}
+// ── Notification consent ─────────────────────────────────────────────────────
+// True once the user has made a choice (the `notifications` key exists at all).
+// Until then, callers should ask before notifying.
+export function notificationConsentDecided() {
+    return loadPolicy().notifications !== undefined;
+}
+// Current settings, or undefined if the user hasn't decided yet.
+export function getNotifications() {
+    return loadPolicy().notifications;
+}
+// Record consent. Any category omitted from `events` defaults to on, so a bare
+// { enabled: true } opts into everything.
+export function setNotifications(enabled, events) {
+    const p = loadPolicy();
+    const resolved = { enabled, events: {} };
+    for (const e of NOTIFY_EVENTS)
+        resolved.events[e] = events?.[e] ?? true;
+    p.notifications = resolved;
+    savePolicy(p);
+    return resolved;
+}
+// Hard gate for a single event. Deny-by-default: no consent, disabled, or a
+// muted category all return false.
+export function shouldNotify(event) {
+    const n = loadPolicy().notifications;
+    if (!n || !n.enabled)
+        return false;
+    return n.events?.[event] ?? true;
 }
 export function loadChats() {
     try {

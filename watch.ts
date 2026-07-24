@@ -5,6 +5,7 @@ import { spawn, execFileSync } from "child_process"
 import * as fs from "fs"
 import * as os from "os"
 import * as path from "path"
+import { notificationConsentDecided, getNotifications } from "./policy.js"
 import {
   WATCHER_BUNDLE,
   ICON_ASSET,
@@ -155,7 +156,13 @@ export function watchStart(): WatchResult {
   })
   child.unref()
   if (child.pid) fs.writeFileSync(PID_FILE, String(child.pid))
-  return { status: "started", pid: child.pid, watching: watchedNames(), logs: OUT_LOG }
+  return {
+    status: "started",
+    pid: child.pid,
+    watching: watchedNames(),
+    logs: OUT_LOG,
+    needsNotificationConsent: !notificationConsentDecided(),
+  }
 }
 
 export function watchStop(): WatchResult {
@@ -204,6 +211,8 @@ export function watchStatus(): WatchResult {
     watching: watchedNames(),
     service: serviceStatus(),
     recentLog: recent,
+    notifications: getNotifications() ?? null,
+    needsNotificationConsent: !notificationConsentDecided(),
   }
 }
 

@@ -17191,8 +17191,8 @@ var require_node2 = __commonJS({
           }
           break;
         case "FILE":
-          var fs4 = require("fs");
-          stream2 = new fs4.SyncWriteStream(fd2, { autoClose: false });
+          var fs5 = require("fs");
+          stream2 = new fs5.SyncWriteStream(fd2, { autoClose: false });
           stream2._type = "fs";
           break;
         case "PIPE":
@@ -17306,7 +17306,7 @@ var require_utils = __commonJS({
 // node_modules/node-gyp-build/node-gyp-build.js
 var require_node_gyp_build = __commonJS({
   "node_modules/node-gyp-build/node-gyp-build.js"(exports2, module2) {
-    var fs4 = require("fs");
+    var fs5 = require("fs");
     var path5 = require("path");
     var os3 = require("os");
     var runtimeRequire = typeof __webpack_require__ === "function" ? __non_webpack_require__ : require;
@@ -17367,7 +17367,7 @@ var require_node_gyp_build = __commonJS({
     };
     function readdirSync(dir) {
       try {
-        return fs4.readdirSync(dir);
+        return fs5.readdirSync(dir);
       } catch (err) {
         return [];
       }
@@ -17461,7 +17461,7 @@ var require_node_gyp_build = __commonJS({
       return typeof window !== "undefined" && window.process && window.process.type === "renderer";
     }
     function isAlpine(platform2) {
-      return platform2 === "linux" && fs4.existsSync("/etc/alpine-release");
+      return platform2 === "linux" && fs5.existsSync("/etc/alpine-release");
     }
     load.parseTags = parseTags;
     load.matchTags = matchTags;
@@ -27298,54 +27298,54 @@ var require_polyfills = __commonJS({
     }
     var chdir;
     module2.exports = patch;
-    function patch(fs4) {
+    function patch(fs5) {
       if (constants.hasOwnProperty("O_SYMLINK") && process.version.match(/^v0\.6\.[0-2]|^v0\.5\./)) {
-        patchLchmod(fs4);
+        patchLchmod(fs5);
       }
-      if (!fs4.lutimes) {
-        patchLutimes(fs4);
+      if (!fs5.lutimes) {
+        patchLutimes(fs5);
       }
-      fs4.chown = chownFix(fs4.chown);
-      fs4.fchown = chownFix(fs4.fchown);
-      fs4.lchown = chownFix(fs4.lchown);
-      fs4.chmod = chmodFix(fs4.chmod);
-      fs4.fchmod = chmodFix(fs4.fchmod);
-      fs4.lchmod = chmodFix(fs4.lchmod);
-      fs4.chownSync = chownFixSync(fs4.chownSync);
-      fs4.fchownSync = chownFixSync(fs4.fchownSync);
-      fs4.lchownSync = chownFixSync(fs4.lchownSync);
-      fs4.chmodSync = chmodFixSync(fs4.chmodSync);
-      fs4.fchmodSync = chmodFixSync(fs4.fchmodSync);
-      fs4.lchmodSync = chmodFixSync(fs4.lchmodSync);
-      fs4.stat = statFix(fs4.stat);
-      fs4.fstat = statFix(fs4.fstat);
-      fs4.lstat = statFix(fs4.lstat);
-      fs4.statSync = statFixSync(fs4.statSync);
-      fs4.fstatSync = statFixSync(fs4.fstatSync);
-      fs4.lstatSync = statFixSync(fs4.lstatSync);
-      if (fs4.chmod && !fs4.lchmod) {
-        fs4.lchmod = function(path5, mode, cb) {
+      fs5.chown = chownFix(fs5.chown);
+      fs5.fchown = chownFix(fs5.fchown);
+      fs5.lchown = chownFix(fs5.lchown);
+      fs5.chmod = chmodFix(fs5.chmod);
+      fs5.fchmod = chmodFix(fs5.fchmod);
+      fs5.lchmod = chmodFix(fs5.lchmod);
+      fs5.chownSync = chownFixSync(fs5.chownSync);
+      fs5.fchownSync = chownFixSync(fs5.fchownSync);
+      fs5.lchownSync = chownFixSync(fs5.lchownSync);
+      fs5.chmodSync = chmodFixSync(fs5.chmodSync);
+      fs5.fchmodSync = chmodFixSync(fs5.fchmodSync);
+      fs5.lchmodSync = chmodFixSync(fs5.lchmodSync);
+      fs5.stat = statFix(fs5.stat);
+      fs5.fstat = statFix(fs5.fstat);
+      fs5.lstat = statFix(fs5.lstat);
+      fs5.statSync = statFixSync(fs5.statSync);
+      fs5.fstatSync = statFixSync(fs5.fstatSync);
+      fs5.lstatSync = statFixSync(fs5.lstatSync);
+      if (fs5.chmod && !fs5.lchmod) {
+        fs5.lchmod = function(path5, mode, cb) {
           if (cb) process.nextTick(cb);
         };
-        fs4.lchmodSync = function() {
+        fs5.lchmodSync = function() {
         };
       }
-      if (fs4.chown && !fs4.lchown) {
-        fs4.lchown = function(path5, uid, gid, cb) {
+      if (fs5.chown && !fs5.lchown) {
+        fs5.lchown = function(path5, uid, gid, cb) {
           if (cb) process.nextTick(cb);
         };
-        fs4.lchownSync = function() {
+        fs5.lchownSync = function() {
         };
       }
       if (platform === "win32") {
-        fs4.rename = typeof fs4.rename !== "function" ? fs4.rename : (function(fs$rename) {
+        fs5.rename = typeof fs5.rename !== "function" ? fs5.rename : (function(fs$rename) {
           function rename(from, to, cb) {
             var start = Date.now();
             var backoff = 0;
             fs$rename(from, to, function CB(er) {
               if (er && (er.code === "EACCES" || er.code === "EPERM" || er.code === "EBUSY") && Date.now() - start < 6e4) {
                 setTimeout(function() {
-                  fs4.stat(to, function(stater, st) {
+                  fs5.stat(to, function(stater, st) {
                     if (stater && stater.code === "ENOENT")
                       fs$rename(from, to, CB);
                     else
@@ -27361,9 +27361,9 @@ var require_polyfills = __commonJS({
           }
           if (Object.setPrototypeOf) Object.setPrototypeOf(rename, fs$rename);
           return rename;
-        })(fs4.rename);
+        })(fs5.rename);
       }
-      fs4.read = typeof fs4.read !== "function" ? fs4.read : (function(fs$read) {
+      fs5.read = typeof fs5.read !== "function" ? fs5.read : (function(fs$read) {
         function read(fd, buffer, offset, length, position, callback_) {
           var callback;
           if (callback_ && typeof callback_ === "function") {
@@ -27371,22 +27371,22 @@ var require_polyfills = __commonJS({
             callback = function(er, _, __) {
               if (er && er.code === "EAGAIN" && eagCounter < 10) {
                 eagCounter++;
-                return fs$read.call(fs4, fd, buffer, offset, length, position, callback);
+                return fs$read.call(fs5, fd, buffer, offset, length, position, callback);
               }
               callback_.apply(this, arguments);
             };
           }
-          return fs$read.call(fs4, fd, buffer, offset, length, position, callback);
+          return fs$read.call(fs5, fd, buffer, offset, length, position, callback);
         }
         if (Object.setPrototypeOf) Object.setPrototypeOf(read, fs$read);
         return read;
-      })(fs4.read);
-      fs4.readSync = typeof fs4.readSync !== "function" ? fs4.readSync : /* @__PURE__ */ (function(fs$readSync) {
+      })(fs5.read);
+      fs5.readSync = typeof fs5.readSync !== "function" ? fs5.readSync : /* @__PURE__ */ (function(fs$readSync) {
         return function(fd, buffer, offset, length, position) {
           var eagCounter = 0;
           while (true) {
             try {
-              return fs$readSync.call(fs4, fd, buffer, offset, length, position);
+              return fs$readSync.call(fs5, fd, buffer, offset, length, position);
             } catch (er) {
               if (er.code === "EAGAIN" && eagCounter < 10) {
                 eagCounter++;
@@ -27396,10 +27396,10 @@ var require_polyfills = __commonJS({
             }
           }
         };
-      })(fs4.readSync);
-      function patchLchmod(fs5) {
-        fs5.lchmod = function(path5, mode, callback) {
-          fs5.open(
+      })(fs5.readSync);
+      function patchLchmod(fs6) {
+        fs6.lchmod = function(path5, mode, callback) {
+          fs6.open(
             path5,
             constants.O_WRONLY | constants.O_SYMLINK,
             mode,
@@ -27408,80 +27408,80 @@ var require_polyfills = __commonJS({
                 if (callback) callback(err);
                 return;
               }
-              fs5.fchmod(fd, mode, function(err2) {
-                fs5.close(fd, function(err22) {
+              fs6.fchmod(fd, mode, function(err2) {
+                fs6.close(fd, function(err22) {
                   if (callback) callback(err2 || err22);
                 });
               });
             }
           );
         };
-        fs5.lchmodSync = function(path5, mode) {
-          var fd = fs5.openSync(path5, constants.O_WRONLY | constants.O_SYMLINK, mode);
+        fs6.lchmodSync = function(path5, mode) {
+          var fd = fs6.openSync(path5, constants.O_WRONLY | constants.O_SYMLINK, mode);
           var threw = true;
           var ret;
           try {
-            ret = fs5.fchmodSync(fd, mode);
+            ret = fs6.fchmodSync(fd, mode);
             threw = false;
           } finally {
             if (threw) {
               try {
-                fs5.closeSync(fd);
+                fs6.closeSync(fd);
               } catch (er) {
               }
             } else {
-              fs5.closeSync(fd);
+              fs6.closeSync(fd);
             }
           }
           return ret;
         };
       }
-      function patchLutimes(fs5) {
-        if (constants.hasOwnProperty("O_SYMLINK") && fs5.futimes) {
-          fs5.lutimes = function(path5, at, mt, cb) {
-            fs5.open(path5, constants.O_SYMLINK, function(er, fd) {
+      function patchLutimes(fs6) {
+        if (constants.hasOwnProperty("O_SYMLINK") && fs6.futimes) {
+          fs6.lutimes = function(path5, at, mt, cb) {
+            fs6.open(path5, constants.O_SYMLINK, function(er, fd) {
               if (er) {
                 if (cb) cb(er);
                 return;
               }
-              fs5.futimes(fd, at, mt, function(er2) {
-                fs5.close(fd, function(er22) {
+              fs6.futimes(fd, at, mt, function(er2) {
+                fs6.close(fd, function(er22) {
                   if (cb) cb(er2 || er22);
                 });
               });
             });
           };
-          fs5.lutimesSync = function(path5, at, mt) {
-            var fd = fs5.openSync(path5, constants.O_SYMLINK);
+          fs6.lutimesSync = function(path5, at, mt) {
+            var fd = fs6.openSync(path5, constants.O_SYMLINK);
             var ret;
             var threw = true;
             try {
-              ret = fs5.futimesSync(fd, at, mt);
+              ret = fs6.futimesSync(fd, at, mt);
               threw = false;
             } finally {
               if (threw) {
                 try {
-                  fs5.closeSync(fd);
+                  fs6.closeSync(fd);
                 } catch (er) {
                 }
               } else {
-                fs5.closeSync(fd);
+                fs6.closeSync(fd);
               }
             }
             return ret;
           };
-        } else if (fs5.futimes) {
-          fs5.lutimes = function(_a, _b, _c, cb) {
+        } else if (fs6.futimes) {
+          fs6.lutimes = function(_a, _b, _c, cb) {
             if (cb) process.nextTick(cb);
           };
-          fs5.lutimesSync = function() {
+          fs6.lutimesSync = function() {
           };
         }
       }
       function chmodFix(orig) {
         if (!orig) return orig;
         return function(target, mode, cb) {
-          return orig.call(fs4, target, mode, function(er) {
+          return orig.call(fs5, target, mode, function(er) {
             if (chownErOk(er)) er = null;
             if (cb) cb.apply(this, arguments);
           });
@@ -27491,7 +27491,7 @@ var require_polyfills = __commonJS({
         if (!orig) return orig;
         return function(target, mode) {
           try {
-            return orig.call(fs4, target, mode);
+            return orig.call(fs5, target, mode);
           } catch (er) {
             if (!chownErOk(er)) throw er;
           }
@@ -27500,7 +27500,7 @@ var require_polyfills = __commonJS({
       function chownFix(orig) {
         if (!orig) return orig;
         return function(target, uid, gid, cb) {
-          return orig.call(fs4, target, uid, gid, function(er) {
+          return orig.call(fs5, target, uid, gid, function(er) {
             if (chownErOk(er)) er = null;
             if (cb) cb.apply(this, arguments);
           });
@@ -27510,7 +27510,7 @@ var require_polyfills = __commonJS({
         if (!orig) return orig;
         return function(target, uid, gid) {
           try {
-            return orig.call(fs4, target, uid, gid);
+            return orig.call(fs5, target, uid, gid);
           } catch (er) {
             if (!chownErOk(er)) throw er;
           }
@@ -27530,13 +27530,13 @@ var require_polyfills = __commonJS({
             }
             if (cb) cb.apply(this, arguments);
           }
-          return options ? orig.call(fs4, target, options, callback) : orig.call(fs4, target, callback);
+          return options ? orig.call(fs5, target, options, callback) : orig.call(fs5, target, callback);
         };
       }
       function statFixSync(orig) {
         if (!orig) return orig;
         return function(target, options) {
-          var stats = options ? orig.call(fs4, target, options) : orig.call(fs4, target);
+          var stats = options ? orig.call(fs5, target, options) : orig.call(fs5, target);
           if (stats) {
             if (stats.uid < 0) stats.uid += 4294967296;
             if (stats.gid < 0) stats.gid += 4294967296;
@@ -27565,7 +27565,7 @@ var require_legacy_streams = __commonJS({
   "node_modules/graceful-fs/legacy-streams.js"(exports2, module2) {
     var Stream = require("stream").Stream;
     module2.exports = legacy;
-    function legacy(fs4) {
+    function legacy(fs5) {
       return {
         ReadStream,
         WriteStream
@@ -27608,7 +27608,7 @@ var require_legacy_streams = __commonJS({
           });
           return;
         }
-        fs4.open(this.path, this.flags, this.mode, function(err, fd) {
+        fs5.open(this.path, this.flags, this.mode, function(err, fd) {
           if (err) {
             self2.emit("error", err);
             self2.readable = false;
@@ -27647,7 +27647,7 @@ var require_legacy_streams = __commonJS({
         this.busy = false;
         this._queue = [];
         if (this.fd === null) {
-          this._open = fs4.open;
+          this._open = fs5.open;
           this._queue.push([this._open, this.path, this.flags, this.mode, void 0]);
           this.flush();
         }
@@ -27682,7 +27682,7 @@ var require_clone = __commonJS({
 // node_modules/graceful-fs/graceful-fs.js
 var require_graceful_fs = __commonJS({
   "node_modules/graceful-fs/graceful-fs.js"(exports2, module2) {
-    var fs4 = require("fs");
+    var fs5 = require("fs");
     var polyfills = require_polyfills();
     var legacy = require_legacy_streams();
     var clone = require_clone();
@@ -27714,12 +27714,12 @@ var require_graceful_fs = __commonJS({
         m = "GFS4: " + m.split(/\n/).join("\nGFS4: ");
         console.error(m);
       };
-    if (!fs4[gracefulQueue]) {
+    if (!fs5[gracefulQueue]) {
       queue = global[gracefulQueue] || [];
-      publishQueue(fs4, queue);
-      fs4.close = (function(fs$close) {
+      publishQueue(fs5, queue);
+      fs5.close = (function(fs$close) {
         function close(fd, cb) {
-          return fs$close.call(fs4, fd, function(err) {
+          return fs$close.call(fs5, fd, function(err) {
             if (!err) {
               resetQueue();
             }
@@ -27731,40 +27731,40 @@ var require_graceful_fs = __commonJS({
           value: fs$close
         });
         return close;
-      })(fs4.close);
-      fs4.closeSync = (function(fs$closeSync) {
+      })(fs5.close);
+      fs5.closeSync = (function(fs$closeSync) {
         function closeSync2(fd) {
-          fs$closeSync.apply(fs4, arguments);
+          fs$closeSync.apply(fs5, arguments);
           resetQueue();
         }
         Object.defineProperty(closeSync2, previousSymbol, {
           value: fs$closeSync
         });
         return closeSync2;
-      })(fs4.closeSync);
+      })(fs5.closeSync);
       if (/\bgfs4\b/i.test(process.env.NODE_DEBUG || "")) {
         process.on("exit", function() {
-          debug(fs4[gracefulQueue]);
-          require("assert").equal(fs4[gracefulQueue].length, 0);
+          debug(fs5[gracefulQueue]);
+          require("assert").equal(fs5[gracefulQueue].length, 0);
         });
       }
     }
     var queue;
     if (!global[gracefulQueue]) {
-      publishQueue(global, fs4[gracefulQueue]);
+      publishQueue(global, fs5[gracefulQueue]);
     }
-    module2.exports = patch(clone(fs4));
-    if (process.env.TEST_GRACEFUL_FS_GLOBAL_PATCH && !fs4.__patched) {
-      module2.exports = patch(fs4);
-      fs4.__patched = true;
+    module2.exports = patch(clone(fs5));
+    if (process.env.TEST_GRACEFUL_FS_GLOBAL_PATCH && !fs5.__patched) {
+      module2.exports = patch(fs5);
+      fs5.__patched = true;
     }
-    function patch(fs5) {
-      polyfills(fs5);
-      fs5.gracefulify = patch;
-      fs5.createReadStream = createReadStream;
-      fs5.createWriteStream = createWriteStream;
-      var fs$readFile = fs5.readFile;
-      fs5.readFile = readFile;
+    function patch(fs6) {
+      polyfills(fs6);
+      fs6.gracefulify = patch;
+      fs6.createReadStream = createReadStream;
+      fs6.createWriteStream = createWriteStream;
+      var fs$readFile = fs6.readFile;
+      fs6.readFile = readFile;
       function readFile(path5, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
@@ -27780,8 +27780,8 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$writeFile = fs5.writeFile;
-      fs5.writeFile = writeFile;
+      var fs$writeFile = fs6.writeFile;
+      fs6.writeFile = writeFile;
       function writeFile(path5, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
@@ -27797,9 +27797,9 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$appendFile = fs5.appendFile;
+      var fs$appendFile = fs6.appendFile;
       if (fs$appendFile)
-        fs5.appendFile = appendFile;
+        fs6.appendFile = appendFile;
       function appendFile(path5, data, options, cb) {
         if (typeof options === "function")
           cb = options, options = null;
@@ -27815,9 +27815,9 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$copyFile = fs5.copyFile;
+      var fs$copyFile = fs6.copyFile;
       if (fs$copyFile)
-        fs5.copyFile = copyFile;
+        fs6.copyFile = copyFile;
       function copyFile(src, dest, flags, cb) {
         if (typeof flags === "function") {
           cb = flags;
@@ -27835,8 +27835,8 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      var fs$readdir = fs5.readdir;
-      fs5.readdir = readdir;
+      var fs$readdir = fs6.readdir;
+      fs6.readdir = readdir;
       var noReaddirOptionVersions = /^v[0-5]\./;
       function readdir(path5, options, cb) {
         if (typeof options === "function")
@@ -27877,21 +27877,21 @@ var require_graceful_fs = __commonJS({
         }
       }
       if (process.version.substr(0, 4) === "v0.8") {
-        var legStreams = legacy(fs5);
+        var legStreams = legacy(fs6);
         ReadStream = legStreams.ReadStream;
         WriteStream = legStreams.WriteStream;
       }
-      var fs$ReadStream = fs5.ReadStream;
+      var fs$ReadStream = fs6.ReadStream;
       if (fs$ReadStream) {
         ReadStream.prototype = Object.create(fs$ReadStream.prototype);
         ReadStream.prototype.open = ReadStream$open;
       }
-      var fs$WriteStream = fs5.WriteStream;
+      var fs$WriteStream = fs6.WriteStream;
       if (fs$WriteStream) {
         WriteStream.prototype = Object.create(fs$WriteStream.prototype);
         WriteStream.prototype.open = WriteStream$open;
       }
-      Object.defineProperty(fs5, "ReadStream", {
+      Object.defineProperty(fs6, "ReadStream", {
         get: function() {
           return ReadStream;
         },
@@ -27901,7 +27901,7 @@ var require_graceful_fs = __commonJS({
         enumerable: true,
         configurable: true
       });
-      Object.defineProperty(fs5, "WriteStream", {
+      Object.defineProperty(fs6, "WriteStream", {
         get: function() {
           return WriteStream;
         },
@@ -27912,7 +27912,7 @@ var require_graceful_fs = __commonJS({
         configurable: true
       });
       var FileReadStream = ReadStream;
-      Object.defineProperty(fs5, "FileReadStream", {
+      Object.defineProperty(fs6, "FileReadStream", {
         get: function() {
           return FileReadStream;
         },
@@ -27923,7 +27923,7 @@ var require_graceful_fs = __commonJS({
         configurable: true
       });
       var FileWriteStream = WriteStream;
-      Object.defineProperty(fs5, "FileWriteStream", {
+      Object.defineProperty(fs6, "FileWriteStream", {
         get: function() {
           return FileWriteStream;
         },
@@ -27972,13 +27972,13 @@ var require_graceful_fs = __commonJS({
         });
       }
       function createReadStream(path5, options) {
-        return new fs5.ReadStream(path5, options);
+        return new fs6.ReadStream(path5, options);
       }
       function createWriteStream(path5, options) {
-        return new fs5.WriteStream(path5, options);
+        return new fs6.WriteStream(path5, options);
       }
-      var fs$open = fs5.open;
-      fs5.open = open;
+      var fs$open = fs6.open;
+      fs6.open = open;
       function open(path5, flags, mode, cb) {
         if (typeof mode === "function")
           cb = mode, mode = null;
@@ -27994,20 +27994,20 @@ var require_graceful_fs = __commonJS({
           });
         }
       }
-      return fs5;
+      return fs6;
     }
     function enqueue2(elem) {
       debug("ENQUEUE", elem[0].name, elem[1]);
-      fs4[gracefulQueue].push(elem);
+      fs5[gracefulQueue].push(elem);
       retry();
     }
     var retryTimer;
     function resetQueue() {
       var now = Date.now();
-      for (var i = 0; i < fs4[gracefulQueue].length; ++i) {
-        if (fs4[gracefulQueue][i].length > 2) {
-          fs4[gracefulQueue][i][3] = now;
-          fs4[gracefulQueue][i][4] = now;
+      for (var i = 0; i < fs5[gracefulQueue].length; ++i) {
+        if (fs5[gracefulQueue][i].length > 2) {
+          fs5[gracefulQueue][i][3] = now;
+          fs5[gracefulQueue][i][4] = now;
         }
       }
       retry();
@@ -28015,9 +28015,9 @@ var require_graceful_fs = __commonJS({
     function retry() {
       clearTimeout(retryTimer);
       retryTimer = void 0;
-      if (fs4[gracefulQueue].length === 0)
+      if (fs5[gracefulQueue].length === 0)
         return;
-      var elem = fs4[gracefulQueue].shift();
+      var elem = fs5[gracefulQueue].shift();
       var fn = elem[0];
       var args = elem[1];
       var err = elem[2];
@@ -28039,7 +28039,7 @@ var require_graceful_fs = __commonJS({
           debug("RETRY", fn.name, args);
           fn.apply(null, args.concat([startTime]));
         } else {
-          fs4[gracefulQueue].push(elem);
+          fs5[gracefulQueue].push(elem);
         }
       }
       if (retryTimer === void 0) {
@@ -28251,9 +28251,9 @@ var require_write_file_atomic = __commonJS({
   "node_modules/write-file-atomic/index.js"(exports2, module2) {
     "use strict";
     module2.exports = writeFile;
-    module2.exports.sync = writeFileSync4;
+    module2.exports.sync = writeFileSync5;
     module2.exports._getTmpname = getTmpname;
-    var fs4 = require_graceful_fs();
+    var fs5 = require_graceful_fs();
     var chain = require_slide().chain;
     var MurmurHash3 = require_imurmurhash();
     var extend = Object.assign || require("util")._extend;
@@ -28267,7 +28267,7 @@ var require_write_file_atomic = __commonJS({
         options = null;
       }
       if (!options) options = {};
-      fs4.realpath(filename, function(_, realname) {
+      fs5.realpath(filename, function(_, realname) {
         _writeFile(realname || filename, data, options, callback);
       });
     }
@@ -28276,7 +28276,7 @@ var require_write_file_atomic = __commonJS({
       if (options.mode && options.chown) {
         return thenWriteFile();
       } else {
-        return fs4.stat(filename, function(err, stats) {
+        return fs5.stat(filename, function(err, stats) {
           if (err || !stats) return thenWriteFile();
           options = extend({}, options);
           if (!options.mode) {
@@ -28291,46 +28291,46 @@ var require_write_file_atomic = __commonJS({
       function thenWriteFile() {
         chain([
           [writeFileAsync, tmpfile, data, options.mode, options.encoding || "utf8"],
-          options.chown && [fs4, fs4.chown, tmpfile, options.chown.uid, options.chown.gid],
-          options.mode && [fs4, fs4.chmod, tmpfile, options.mode],
-          [fs4, fs4.rename, tmpfile, filename]
+          options.chown && [fs5, fs5.chown, tmpfile, options.chown.uid, options.chown.gid],
+          options.mode && [fs5, fs5.chmod, tmpfile, options.mode],
+          [fs5, fs5.rename, tmpfile, filename]
         ], function(err) {
-          err ? fs4.unlink(tmpfile, function() {
+          err ? fs5.unlink(tmpfile, function() {
             callback(err);
           }) : callback();
         });
       }
       function writeFileAsync(file, data2, mode, encoding, cb) {
-        fs4.open(file, "w", options.mode, function(err, fd) {
+        fs5.open(file, "w", options.mode, function(err, fd) {
           if (err) return cb(err);
           if (Buffer.isBuffer(data2)) {
-            return fs4.write(fd, data2, 0, data2.length, 0, syncAndClose);
+            return fs5.write(fd, data2, 0, data2.length, 0, syncAndClose);
           } else if (data2 != null) {
-            return fs4.write(fd, String(data2), 0, String(encoding), syncAndClose);
+            return fs5.write(fd, String(data2), 0, String(encoding), syncAndClose);
           } else {
             return syncAndClose();
           }
           function syncAndClose(err2) {
             if (err2) return cb(err2);
-            fs4.fsync(fd, function(err3) {
+            fs5.fsync(fd, function(err3) {
               if (err3) return cb(err3);
-              fs4.close(fd, cb);
+              fs5.close(fd, cb);
             });
           }
         });
       }
     }
-    function writeFileSync4(filename, data, options) {
+    function writeFileSync5(filename, data, options) {
       if (!options) options = {};
       try {
-        filename = fs4.realpathSync(filename);
+        filename = fs5.realpathSync(filename);
       } catch (ex) {
       }
       var tmpfile = getTmpname(filename);
       try {
         if (!options.mode || !options.chown) {
           try {
-            var stats = fs4.statSync(filename);
+            var stats = fs5.statSync(filename);
             options = extend({}, options);
             if (!options.mode) {
               options.mode = stats.mode;
@@ -28341,20 +28341,20 @@ var require_write_file_atomic = __commonJS({
           } catch (ex) {
           }
         }
-        var fd = fs4.openSync(tmpfile, "w", options.mode);
+        var fd = fs5.openSync(tmpfile, "w", options.mode);
         if (Buffer.isBuffer(data)) {
-          fs4.writeSync(fd, data, 0, data.length, 0);
+          fs5.writeSync(fd, data, 0, data.length, 0);
         } else if (data != null) {
-          fs4.writeSync(fd, String(data), 0, String(options.encoding || "utf8"));
+          fs5.writeSync(fd, String(data), 0, String(options.encoding || "utf8"));
         }
-        fs4.fsyncSync(fd);
-        fs4.closeSync(fd);
-        if (options.chown) fs4.chownSync(tmpfile, options.chown.uid, options.chown.gid);
-        if (options.mode) fs4.chmodSync(tmpfile, options.mode);
-        fs4.renameSync(tmpfile, filename);
+        fs5.fsyncSync(fd);
+        fs5.closeSync(fd);
+        if (options.chown) fs5.chownSync(tmpfile, options.chown.uid, options.chown.gid);
+        if (options.mode) fs5.chmodSync(tmpfile, options.mode);
+        fs5.renameSync(tmpfile, filename);
       } catch (err) {
         try {
-          fs4.unlinkSync(tmpfile);
+          fs5.unlinkSync(tmpfile);
         } catch (e) {
         }
         throw err;
@@ -28367,7 +28367,7 @@ var require_write_file_atomic = __commonJS({
 var require_LocalStorage = __commonJS({
   "node_modules/node-localstorage/LocalStorage.js"(exports2) {
     (function() {
-      var JSONStorage, KEY_FOR_EMPTY_STRING, LocalStorage, MetaKey, QUOTA_EXCEEDED_ERR, StorageEvent, _emptyDirectory, _escapeKey, _rm, createMap, events, fs4, path5, writeSync, extend = function(child, parent) {
+      var JSONStorage, KEY_FOR_EMPTY_STRING, LocalStorage, MetaKey, QUOTA_EXCEEDED_ERR, StorageEvent, _emptyDirectory, _escapeKey, _rm, createMap, events, fs5, path5, writeSync, extend = function(child, parent) {
         for (var key in parent) {
           if (hasProp.call(parent, key)) child[key] = parent[key];
         }
@@ -28380,13 +28380,13 @@ var require_LocalStorage = __commonJS({
         return child;
       }, hasProp = {}.hasOwnProperty;
       path5 = require("path");
-      fs4 = require("fs");
+      fs5 = require("fs");
       events = require("events");
       writeSync = require_write_file_atomic().sync;
       KEY_FOR_EMPTY_STRING = "---.EMPTY_STRING.---";
       _emptyDirectory = function(target) {
         var i, len, p, ref, results;
-        ref = fs4.readdirSync(target);
+        ref = fs5.readdirSync(target);
         results = [];
         for (i = 0, len = ref.length; i < len; i++) {
           p = ref[i];
@@ -28395,11 +28395,11 @@ var require_LocalStorage = __commonJS({
         return results;
       };
       _rm = function(target) {
-        if (fs4.statSync(target).isDirectory()) {
+        if (fs5.statSync(target).isDirectory()) {
           _emptyDirectory(target);
-          return fs4.rmdirSync(target);
+          return fs5.rmdirSync(target);
         } else {
-          return fs4.unlinkSync(target);
+          return fs5.unlinkSync(target);
         }
       };
       _escapeKey = function(key) {
@@ -28506,13 +28506,13 @@ var require_LocalStorage = __commonJS({
         LocalStorage2.prototype._init = function() {
           var _MetaKey, _decodedKey, _keys, e, i, index, k, len, stat;
           try {
-            stat = fs4.statSync(this._location);
+            stat = fs5.statSync(this._location);
             if (stat != null && !stat.isDirectory()) {
               throw new Error("A file exists at the location '" + this._location + "' when trying to create/open localStorage");
             }
             this._bytesInUse = 0;
             this.length = 0;
-            _keys = fs4.readdirSync(this._location);
+            _keys = fs5.readdirSync(this._location);
             for (index = i = 0, len = _keys.length; i < len; index = ++i) {
               k = _keys[index];
               _decodedKey = decodeURIComponent(k);
@@ -28532,7 +28532,7 @@ var require_LocalStorage = __commonJS({
               throw e;
             }
             try {
-              fs4.mkdirSync(this._location, {
+              fs5.mkdirSync(this._location, {
                 recursive: true
               });
             } catch (error2) {
@@ -28586,7 +28586,7 @@ var require_LocalStorage = __commonJS({
           metaKey = this._metaKeyMap[key];
           if (!!metaKey) {
             filename = path5.join(this._location, metaKey.key);
-            return fs4.readFileSync(filename, "utf8");
+            return fs5.readFileSync(filename, "utf8");
           } else {
             return null;
           }
@@ -28596,7 +28596,7 @@ var require_LocalStorage = __commonJS({
           key = _escapeKey(key);
           filename = path5.join(this._location, encodeURIComponent(key));
           try {
-            return fs4.statSync(filename);
+            return fs5.statSync(filename);
           } catch (error) {
             return null;
           }
@@ -31717,7 +31717,7 @@ var require_downloads = __commonJS({
     var errors_1 = require_errors();
     var fs_1 = require_fs();
     var extensions_1 = require_extensions();
-    var fs4 = __importStar2(require_fs());
+    var fs5 = __importStar2(require_fs());
     var path_1 = __importDefault2(require_path());
     var big_integer_1 = __importDefault2(require_BigInteger());
     var MIN_CHUNK_SIZE = 4096;
@@ -31884,7 +31884,7 @@ var require_downloads = __commonJS({
       if (writer instanceof extensions_1.BinaryWriter) {
         return writer.getValue();
       }
-      if (writer instanceof fs4.WriteStream) {
+      if (writer instanceof fs5.WriteStream) {
         if (typeof writer.path == "string") {
           return path_1.default.resolve(writer.path);
         } else {
@@ -32067,7 +32067,7 @@ var require_downloads = __commonJS({
       if (!file || typeof file != "string") {
         return file;
       }
-      if (fs4.existsSync(file) && fs4.lstatSync(file).isDirectory()) {
+      if (fs5.existsSync(file) && fs5.lstatSync(file).isDirectory()) {
         let fullName = fileType + date + extension;
         return path_1.default.join(file, fullName);
       }
@@ -35931,7 +35931,7 @@ var import_telegram = __toESM(require_telegram(), 1);
 var import_sessions = __toESM(require_sessions(), 1);
 var import_events = __toESM(require_events(), 1);
 var import_tl = __toESM(require_tl(), 1);
-var fs3 = __toESM(require("fs"), 1);
+var fs4 = __toESM(require("fs"), 1);
 var path4 = __toESM(require("path"), 1);
 
 // dist/config.js
@@ -35953,7 +35953,7 @@ function getSession() {
 
 // dist/notify.js
 var import_child_process = require("child_process");
-var fs2 = __toESM(require("fs"), 1);
+var fs3 = __toESM(require("fs"), 1);
 var path3 = __toESM(require("path"), 1);
 
 // dist/paths.js
@@ -35977,6 +35977,22 @@ var NOTIFIER_BUNDLE_ID = "com.telegram-mcp.notifier";
 var DEFAULT_POLICY_FILE = path2.join(HOME_DIR, "policy.json");
 function policyFile() {
   return process.env.TELEGRAM_POLICY_FILE || DEFAULT_POLICY_FILE;
+}
+
+// dist/policy.js
+var fs2 = __toESM(require("fs"), 1);
+function loadPolicy() {
+  try {
+    return JSON.parse(fs2.readFileSync(policyFile(), "utf-8"));
+  } catch {
+    return {};
+  }
+}
+function shouldNotify(event) {
+  const n = loadPolicy().notifications;
+  if (!n || !n.enabled)
+    return false;
+  return n.events?.[event] ?? true;
 }
 
 // dist/notify.js
@@ -36008,23 +36024,23 @@ function ensureNotifier() {
   if (tg)
     return tg;
   try {
-    if (!fs2.existsSync(RUNTIME_ICON))
+    if (!fs3.existsSync(RUNTIME_ICON))
       return null;
-    if (!fs2.existsSync(NOTIFIER_APP)) {
+    if (!fs3.existsSync(NOTIFIER_APP)) {
       const iconset = path3.join(RUNTIME_DIR, "icon.iconset");
-      fs2.rmSync(iconset, { recursive: true, force: true });
-      fs2.mkdirSync(iconset, { recursive: true });
+      fs3.rmSync(iconset, { recursive: true, force: true });
+      fs3.mkdirSync(iconset, { recursive: true });
       for (const s of [16, 32, 64, 128, 256, 512]) {
         (0, import_child_process.execFileSync)("sips", ["-z", String(s), String(s), RUNTIME_ICON, "--out", path3.join(iconset, `icon_${s}x${s}.png`)], { stdio: "ignore" });
         const d = s * 2;
         (0, import_child_process.execFileSync)("sips", ["-z", String(d), String(d), RUNTIME_ICON, "--out", path3.join(iconset, `icon_${s}x${s}@2x.png`)], { stdio: "ignore" });
       }
       const icns = path3.join(NOTIFIER_APP, "Contents", "Resources", "icon.icns");
-      fs2.mkdirSync(path3.join(NOTIFIER_APP, "Contents", "MacOS"), { recursive: true });
-      fs2.mkdirSync(path3.join(NOTIFIER_APP, "Contents", "Resources"), { recursive: true });
+      fs3.mkdirSync(path3.join(NOTIFIER_APP, "Contents", "MacOS"), { recursive: true });
+      fs3.mkdirSync(path3.join(NOTIFIER_APP, "Contents", "Resources"), { recursive: true });
       (0, import_child_process.execFileSync)("iconutil", ["-c", "icns", iconset, "-o", icns], { stdio: "ignore" });
-      fs2.rmSync(iconset, { recursive: true, force: true });
-      fs2.writeFileSync(path3.join(NOTIFIER_APP, "Contents", "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>
+      fs3.rmSync(iconset, { recursive: true, force: true });
+      fs3.writeFileSync(path3.join(NOTIFIER_APP, "Contents", "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Telegram Watcher</string>
@@ -36039,8 +36055,8 @@ function ensureNotifier() {
   <key>LSUIElement</key><true/>
 </dict></plist>`);
       const stub = path3.join(NOTIFIER_APP, "Contents", "MacOS", "stub");
-      fs2.writeFileSync(stub, "#!/bin/sh\nexit 0\n");
-      fs2.chmodSync(stub, 493);
+      fs3.writeFileSync(stub, "#!/bin/sh\nexit 0\n");
+      fs3.chmodSync(stub, 493);
     }
     const lsregister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
     try {
@@ -36080,6 +36096,12 @@ function notify(n, sender2) {
   }
   console.log(`[notify] ${n.title}${n.subtitle ? " \u2014 " + n.subtitle : ""}: ${n.message}`);
 }
+function notifyEvent(event, n, sender2) {
+  if (!shouldNotify(event))
+    return false;
+  notify(n, sender2);
+  return true;
+}
 
 // dist/watcher.js
 function log(msg) {
@@ -36088,14 +36110,14 @@ function log(msg) {
 function normId(id) {
   return id.replace(/\D/g, "");
 }
-function loadPolicy() {
+function loadPolicy2() {
   try {
-    return JSON.parse(fs3.readFileSync(policyFile(), "utf-8"));
+    return JSON.parse(fs4.readFileSync(policyFile(), "utf-8"));
   } catch {
     return {};
   }
 }
-var policy = loadPolicy();
+var policy = loadPolicy2();
 var watchedList = (policy.chats ?? []).filter((c) => c.listen);
 var watched = /* @__PURE__ */ new Map();
 for (const c of watchedList)
@@ -36103,11 +36125,11 @@ for (const c of watchedList)
 var keywords = (policy.keywords ?? []).map((k) => k.toLowerCase());
 var sound = policy.sound ?? "Glass";
 var incomingOnly = policy.incomingOnly ?? true;
-fs3.mkdirSync(QUEUE_DIR, { recursive: true });
+fs4.mkdirSync(QUEUE_DIR, { recursive: true });
 var sender = null;
 function enqueue(payload) {
   const stamp = `${Date.now()}-${process.hrtime.bigint()}`;
-  fs3.writeFileSync(path4.join(QUEUE_DIR, `${stamp}.json`), JSON.stringify(payload, null, 2));
+  fs4.writeFileSync(path4.join(QUEUE_DIR, `${stamp}.json`), JSON.stringify(payload, null, 2));
 }
 async function onNewMessage(event) {
   try {
@@ -36134,7 +36156,7 @@ async function onNewMessage(event) {
     const openUrl = senderUsername ? `tg://resolve?domain=${senderUsername}` : "";
     const context = senderName !== match.name ? `in ${match.name}` : "";
     log(`match chat="${match.name}" sender="${senderName}" msgId=${event.message.id}`);
-    notify({
+    notifyEvent("messages", {
       title: senderName,
       subtitle: context,
       message: preview,
@@ -36174,21 +36196,21 @@ async function main() {
     throw new Error("Telegram session invalid or expired \u2014 re-run telegram_qr_login");
   }
   try {
-    fs3.writeFileSync(PID_FILE, String(process.pid));
+    fs4.writeFileSync(PID_FILE, String(process.pid));
   } catch {
   }
   await client.getDialogs({ limit: 200 });
   client.addEventHandler(onNewMessage, new import_events.NewMessage({ incoming: incomingOnly }));
   const names = watchedList.map((c) => c.name).join(", ") || "(none \u2014 set listen:true in policy)";
   log(`watching ${watchedList.length} chat(s): ${names}`);
-  notify({ title: "\u{1F4E1} Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
+  notifyEvent("watcherStatus", { title: "\u{1F4E1} Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
   const shutdown = async (signal) => {
     log(`shutting down (${signal})`);
     try {
-      fs3.rmSync(PID_FILE, { force: true });
+      fs4.rmSync(PID_FILE, { force: true });
     } catch {
     }
-    notify({ title: "\u{1F4E1} Telegram watcher", subtitle: "stopped", message: `No longer watching: ${names}`, sound, sync: true }, sender);
+    notifyEvent("watcherStatus", { title: "\u{1F4E1} Telegram watcher", subtitle: "stopped", message: `No longer watching: ${names}`, sound, sync: true }, sender);
     try {
       await client.disconnect();
     } catch {
@@ -36202,7 +36224,7 @@ async function main() {
 main().catch((err) => {
   const msg = err instanceof Error ? err.message : String(err);
   log(`fatal: ${msg}`);
-  notify({ title: "\u{1F4E1} Telegram watcher", subtitle: "stopped (error)", message: msg.slice(0, 300), sync: true }, sender);
+  notifyEvent("errors", { title: "\u{1F4E1} Telegram watcher", subtitle: "stopped (error)", message: msg.slice(0, 300), sync: true }, sender);
   process.exit(1);
 });
 /*! Bundled license information:

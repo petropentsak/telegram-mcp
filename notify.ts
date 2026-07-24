@@ -12,6 +12,7 @@ import {
   RUNTIME_DIR,
   RUNTIME_ICON,
 } from "./paths.js"
+import { shouldNotify, type NotifyEvent } from "./policy.js"
 
 const isMac = process.platform === "darwin"
 
@@ -136,4 +137,14 @@ export function notify(n: Notification, sender?: string | null): void {
   }
   // Degraded fallback.
   console.log(`[notify] ${n.title}${n.subtitle ? " — " + n.subtitle : ""}: ${n.message}`)
+}
+
+// Consent-gated notify. Fires only if the user opted into this event category
+// (see policy.notifications). Returns whether it actually fired. Use this for
+// all routine notifications; call the raw notify() only for the consent test
+// banner, which must bypass the gate to prove delivery works.
+export function notifyEvent(event: NotifyEvent, n: Notification, sender?: string | null): boolean {
+  if (!shouldNotify(event)) return false
+  notify(n, sender)
+  return true
 }

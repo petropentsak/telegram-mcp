@@ -28,11 +28,25 @@ export type ChatPolicy = {
   replyMode?: ReplyMode
 }
 
+// Notification event categories the user can individually mute. The watcher
+// fires watcherStatus/errors/messages; the agent fires analysis/sendResult.
+export type NotifyEvent = "watcherStatus" | "errors" | "messages" | "analysis" | "sendResult"
+
+export const NOTIFY_EVENTS: NotifyEvent[] = ["watcherStatus", "errors", "messages", "analysis", "sendResult"]
+
+// Desktop-notification consent. Absent = undecided (deny-by-default): the agent
+// must ask the user and record their choice before anything fires.
+export type NotificationSettings = {
+  enabled: boolean
+  events?: Partial<Record<NotifyEvent, boolean>>
+}
+
 export type Policy = {
   chats?: ChatPolicy[]
   keywords?: string[]
   incomingOnly?: boolean
   sound?: string
+  notifications?: NotificationSettings
 }
 
 export function loadPolicy(): Policy {
@@ -72,6 +86,38 @@ export function upsertChats(entries: ChatPolicy[]): Policy {
 // Digits-only so -100xxxx / -xxxx / xxxx all compare equal.
 function normId(id: string): string {
   return id.replace(/\D/g, "")
+}
+
+// ── Notification consent ─────────────────────────────────────────────────────
+
+// True once the user has made a choice (the `notifications` key exists at all).
+// Until then, callers should ask before notifying.
+export function notificationConsentDecided(): boolean {
+  return loadPolicy().notifications !== undefined
+}
+
+// Current settings, or undefined if the user hasn't decided yet.
+export function getNotifications(): NotificationSettings | undefined {
+  return loadPolicy().notifications
+}
+
+// Record consent. Any category omitted from `events` defaults to on, so a bare
+// { enabled: true } opts into everything.
+export function setNotifications(enabled: boolean, events?: Partial<Record<NotifyEvent, boolean>>): NotificationSettings {
+  const p = loadPolicy()
+  const resolved: NotificationSettings = { enabled, events: {} }
+  for (const e of NOTIFY_EVENTS) resolved.events![e] = events?.[e] ?? true
+  p.notifications = resolved
+  savePolicy(p)
+  return resolved
+}
+
+// Hard gate for a single event. Deny-by-default: no consent, disabled, or a
+// muted category all return false.
+export function shouldNotify(event: NotifyEvent): boolean {
+  const n = loadPolicy().notifications
+  if (!n || !n.enabled) return false
+  return n.events?.[event] ?? true
 }
 
 export function loadChats(): ChatPolicy[] {

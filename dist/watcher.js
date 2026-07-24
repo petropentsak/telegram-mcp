@@ -11,7 +11,7 @@ import { Api } from "telegram/tl/index.js";
 import * as fs from "fs";
 import * as path from "path";
 import { getEnv, getSession } from "./config.js";
-import { ensureNotifier, notify } from "./notify.js";
+import { ensureNotifier, notifyEvent } from "./notify.js";
 import { QUEUE_DIR, PID_FILE, policyFile } from "./paths.js";
 function log(msg) {
     console.log(`[${new Date().toISOString()}] ${msg}`);
@@ -70,7 +70,7 @@ async function onNewMessage(event) {
         const openUrl = senderUsername ? `tg://resolve?domain=${senderUsername}` : "";
         const context = senderName !== match.name ? `in ${match.name}` : "";
         log(`match chat="${match.name}" sender="${senderName}" msgId=${event.message.id}`);
-        notify({
+        notifyEvent("messages", {
             title: senderName,
             subtitle: context,
             message: preview,
@@ -123,7 +123,7 @@ async function main() {
     client.addEventHandler(onNewMessage, new NewMessage({ incoming: incomingOnly }));
     const names = watchedList.map(c => c.name).join(", ") || "(none — set listen:true in policy)";
     log(`watching ${watchedList.length} chat(s): ${names}`);
-    notify({ title: "📡 Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
+    notifyEvent("watcherStatus", { title: "📡 Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
     const shutdown = async (signal) => {
         log(`shutting down (${signal})`);
         try {
@@ -132,7 +132,7 @@ async function main() {
         catch {
             // non-fatal
         }
-        notify({ title: "📡 Telegram watcher", subtitle: "stopped", message: `No longer watching: ${names}`, sound, sync: true }, sender);
+        notifyEvent("watcherStatus", { title: "📡 Telegram watcher", subtitle: "stopped", message: `No longer watching: ${names}`, sound, sync: true }, sender);
         try {
             await client.disconnect();
         }
@@ -148,6 +148,6 @@ async function main() {
 main().catch(err => {
     const msg = err instanceof Error ? err.message : String(err);
     log(`fatal: ${msg}`);
-    notify({ title: "📡 Telegram watcher", subtitle: "stopped (error)", message: msg.slice(0, 300), sync: true }, sender);
+    notifyEvent("errors", { title: "📡 Telegram watcher", subtitle: "stopped (error)", message: msg.slice(0, 300), sync: true }, sender);
     process.exit(1);
 });
