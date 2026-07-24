@@ -24,10 +24,30 @@ function has(cmd: string): boolean {
   }
 }
 
-// Build + register the notifier .app from RUNTIME_ICON so terminal-notifier's
-// -sender can show the custom icon. Idempotent; returns the bundle id or null.
+// macOS bundle ids for the official Telegram desktop apps.
+const TELEGRAM_BUNDLE_IDS = ["ru.keepcoder.Telegram", "org.telegram.desktop"]
+
+// If the official Telegram app is installed, notifications can post as it —
+// giving the real Telegram icon + identity and opening Telegram on click.
+function findTelegramSender(): string | null {
+  for (const id of TELEGRAM_BUNDLE_IDS) {
+    try {
+      const out = execFileSync("mdfind", [`kMDItemCFBundleIdentifier == '${id}'`], { encoding: "utf-8" })
+      if (out.trim()) return id
+    } catch {
+      // mdfind unavailable
+    }
+  }
+  return null
+}
+
+// Resolve the notification sender bundle id. Prefers the installed Telegram app
+// (official icon); otherwise builds + registers a small .app with the bundled
+// Telegram icon. Idempotent; returns the bundle id or null (non-mac / failure).
 export function ensureNotifier(): string | null {
   if (!isMac) return null
+  const tg = findTelegramSender()
+  if (tg) return tg
   try {
     if (!fs.existsSync(RUNTIME_ICON)) return null
     if (!fs.existsSync(NOTIFIER_APP)) {

@@ -2,7 +2,7 @@ import * as fs from "fs"
 import * as path from "path"
 import * as os from "os"
 
-const SESSION_DIR = path.join(os.homedir(), ".telegram-reader-mcp")
+const SESSION_DIR = path.join(os.homedir(), ".telegram-mcp")
 const SESSION_FILE = path.join(SESSION_DIR, "session")
 
 export function getEnv(key: string): string {

@@ -206,6 +206,30 @@ export async function readMessages(chat, limit = 20, offsetId) {
     }
     return { chatName, chatId, messages: results };
 }
+// Resolve a chat reference (name / username / id) to a stable { id, name }
+// for writing into the policy.
+export async function resolveChatRef(chat) {
+    const tg = await getClient();
+    const entity = await resolveChat(tg, chat);
+    let id = String(chat);
+    let name = String(chat);
+    try {
+        const e = await tg.getEntity(entity);
+        if ("id" in e)
+            id = String(e.id);
+        if ("title" in e) {
+            name = e.title ?? name;
+        }
+        else if ("firstName" in e) {
+            const u = e;
+            name = [u.firstName, u.lastName].filter(Boolean).join(" ") || name;
+        }
+    }
+    catch {
+        // keep raw fallback
+    }
+    return { id, name };
+}
 export async function sendMessage(chat, text) {
     const tg = await getClient();
     const entity = await resolveChat(tg, chat);

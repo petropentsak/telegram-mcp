@@ -35938,7 +35938,7 @@ var path4 = __toESM(require("path"), 1);
 var fs = __toESM(require("fs"), 1);
 var path = __toESM(require("path"), 1);
 var os = __toESM(require("os"), 1);
-var SESSION_DIR = path.join(os.homedir(), ".telegram-reader-mcp");
+var SESSION_DIR = path.join(os.homedir(), ".telegram-mcp");
 var SESSION_FILE = path.join(SESSION_DIR, "session");
 function getEnv(key) {
   return process.env[key] ?? "";
@@ -35989,9 +35989,24 @@ function has(cmd) {
     return false;
   }
 }
+var TELEGRAM_BUNDLE_IDS = ["ru.keepcoder.Telegram", "org.telegram.desktop"];
+function findTelegramSender() {
+  for (const id of TELEGRAM_BUNDLE_IDS) {
+    try {
+      const out = (0, import_child_process.execFileSync)("mdfind", [`kMDItemCFBundleIdentifier == '${id}'`], { encoding: "utf-8" });
+      if (out.trim())
+        return id;
+    } catch {
+    }
+  }
+  return null;
+}
 function ensureNotifier() {
   if (!isMac)
     return null;
+  const tg = findTelegramSender();
+  if (tg)
+    return tg;
   try {
     if (!fs2.existsSync(RUNTIME_ICON))
       return null;

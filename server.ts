@@ -1,8 +1,10 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js"
-import { listChats, readMessages, searchMessages, sendMessage, disconnectClient } from "./client.js"
+import { listChats, readMessages, searchMessages, sendMessage, resolveChatRef, disconnectClient } from "./client.js"
 import { watchStart, watchStop, watchStatus, installService, uninstallService } from "./watch.js"
+import { upsertChats } from "./policy.js"
+import type { ReplyMode } from "./policy.js"
 import { downloadMessageMedia, cleanupTempDir } from "./media.js"
 import { qrLogin, complete2fa } from "./auth.js"
 import { getEnv } from "./config.js"
@@ -115,8 +117,28 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
     {
       name: "telegram_watch_start",
       description:
-        "Start the real-time background listener that watches chats marked listen:true in the policy and fires a desktop notification on each new message. Runs as a detached process that survives this session ending (but not reboot — use telegram_watch_install_service for that). Idempotent.",
-      inputSchema: { type: "object", properties: {} },
+        "Start the real-time background listener. Fires a desktop notification on each new message in watched chats. Optionally pass `chats` to add chats to the watch list first — resolve each by name/username/id. IMPORTANT: before enabling auto-replies, ASK the user which chats (if any) should be auto-replied; default replyMode is 'off' (notify only). Runs as a detached process that survives this session (use telegram_watch_install_service for reboot persistence). Idempotent.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          chats: {
+            type: "array",
+            description: "Chats to add to the watch list before starting.",
+            items: {
+              type: "object",
+              required: ["chat"],
+              properties: {
+                chat: { type: "string", description: "Chat name, username, or numeric ID." },
+                replyMode: {
+                  type: "string",
+                  enum: ["off", "manual", "auto"],
+                  description: "off = notify only (default); manual = agent drafts, user sends; auto = agent may auto-reply.",
+                },
+              },
+            },
+          },
+        },
+      },
     },
     {
       name: "telegram_watch_stop",
@@ -244,8 +266,29 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     }
   }
 
+  if (name === "telegram_watch_start") {
+    try {
+      const { chats } = (args ?? {}) as { chats?: { chat: string; replyMode?: ReplyMode }[] }
+      const added: { id: string; name: string; replyMode: ReplyMode }[] = []
+      if (chats?.length) {
+        for (const c of chats) {
+          const ref = await resolveChatRef(c.chat)
+          const replyMode: ReplyMode = c.replyMode ?? "off"
+          added.push({ id: ref.id, name: ref.name, replyMode })
+          upsertChats([{ id: ref.id, name: ref.name, listen: true, replyMode }])
+        }
+      }
+      const result = watchStart()
+      return { content: [{ type: "text", text: JSON.stringify({ ...result, added }, null, 2) }] }
+    } catch (err) {
+      return {
+        content: [{ type: "text", text: `telegram_watch_start failed: ${err instanceof Error ? err.message : String(err)}` }],
+        isError: true,
+      }
+    }
+  }
+
   if (
-    name === "telegram_watch_start" ||
     name === "telegram_watch_stop" ||
     name === "telegram_watch_status" ||
     name === "telegram_watch_install_service" ||
@@ -253,7 +296,6 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
   ) {
     try {
       const fnMap: Record<string, () => unknown> = {
-        telegram_watch_start: watchStart,
         telegram_watch_stop: watchStop,
         telegram_watch_status: watchStatus,
         telegram_watch_install_service: installService,

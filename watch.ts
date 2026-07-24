@@ -68,6 +68,16 @@ function daemonEnv(): NodeJS.ProcessEnv {
   }
 }
 
+// Service definition files embed TELEGRAM_API_HASH — write them owner-only.
+function writeFileSecure(file: string, content: string): void {
+  const fd = fs.openSync(file, "w", 0o600)
+  try {
+    fs.writeFileSync(fd, content)
+  } finally {
+    fs.closeSync(fd)
+  }
+}
+
 function sleepSync(seconds: number): void {
   try {
     execFileSync("sleep", [String(seconds)])
@@ -98,11 +108,42 @@ function assertCreds(): void {
 
 export type WatchResult = Record<string, unknown>
 
+function restartService(): WatchResult {
+  stageRuntime()
+  if (process.platform === "darwin") {
+    const uid = process.getuid ? process.getuid() : 0
+    try {
+      execFileSync("launchctl", ["kickstart", "-k", `gui/${uid}/${LAUNCHD_LABEL}`], { stdio: "ignore" })
+    } catch {
+      /* best-effort */
+    }
+    return { status: "service_restarted", platform: "darwin", watching: watchedNames() }
+  }
+  if (process.platform === "linux") {
+    try {
+      execFileSync("systemctl", ["--user", "restart", SYSTEMD_UNIT], { stdio: "ignore" })
+    } catch {
+      /* best-effort */
+    }
+    return { status: "service_restarted", platform: "linux", watching: watchedNames() }
+  }
+  return { status: "unsupported", platform: process.platform }
+}
+
 export function watchStart(): WatchResult {
   assertCreds()
+  // If a service manages the listener, restart it so any policy changes apply.
+  if (serviceStatus() === "installed") return restartService()
+  // Restart any existing detached instance so policy changes apply and we don't
+  // spawn duplicates.
   const existing = readPid()
   if (existing && alive(existing)) {
-    return { status: "already_running", pid: existing, watching: watchedNames() }
+    try {
+      process.kill(existing, "SIGTERM")
+    } catch {
+      /* already gone */
+    }
+    sleepSync(0.5)
   }
   stageRuntime()
   const out = fs.openSync(OUT_LOG, "a")
@@ -212,7 +253,7 @@ export function installService(): WatchResult {
   <key>StandardErrorPath</key><string>${ERR_LOG}</string>
 </dict></plist>`
     fs.mkdirSync(path.dirname(launchdPlistPath()), { recursive: true })
-    fs.writeFileSync(launchdPlistPath(), plist)
+    writeFileSecure(launchdPlistPath(), plist)
     const uid = process.getuid ? process.getuid() : 0
     try {
       execFileSync("launchctl", ["bootout", `gui/${uid}/${LAUNCHD_LABEL}`], { stdio: "ignore" })
@@ -241,7 +282,7 @@ Environment=TELEGRAM_POLICY_FILE=${env.TELEGRAM_POLICY_FILE}
 [Install]
 WantedBy=default.target`
     fs.mkdirSync(path.dirname(systemdUnitPath()), { recursive: true })
-    fs.writeFileSync(systemdUnitPath(), unit)
+    writeFileSecure(systemdUnitPath(), unit)
     execFileSync("systemctl", ["--user", "daemon-reload"], { stdio: "ignore" })
     execFileSync("systemctl", ["--user", "enable", "--now", SYSTEMD_UNIT], { stdio: "ignore" })
     return { status: "service_installed", platform: "linux", unit: systemdUnitPath() }
