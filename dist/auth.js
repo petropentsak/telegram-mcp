@@ -8,7 +8,32 @@ import { execFileSync } from "child_process";
 import { tmpdir } from "os";
 import { join } from "path";
 import { saveSession } from "./config.js";
-const QR_HTML_PATH = join(tmpdir(), "telegram-qr-login.html");
+// QR HTML holds a short-lived login token — keep it in an owner-only temp dir.
+let qrHtmlPath = null;
+function qrHtmlFile() {
+    if (!qrHtmlPath) {
+        const dir = fs.mkdtempSync(join(tmpdir(), "tg-qr-"));
+        try {
+            fs.chmodSync(dir, 0o700);
+        }
+        catch {
+            // filesystem without POSIX modes
+        }
+        qrHtmlPath = join(dir, "login.html");
+    }
+    return qrHtmlPath;
+}
+function writeQrHtml(html) {
+    const p = qrHtmlFile();
+    const fd = fs.openSync(p, "w", 0o600);
+    try {
+        fs.writeFileSync(fd, html);
+    }
+    finally {
+        fs.closeSync(fd);
+    }
+    return p;
+}
 let pendingClient = null;
 // ── Browser helpers ──────────────────────────────────────────────────────────
 async function showQR(url) {
@@ -23,9 +48,9 @@ async function showQR(url) {
   <p style="color:#666;font-size:13px;margin-top:16px">Waiting for scan...</p>
 </body>
 </html>`;
-    fs.writeFileSync(QR_HTML_PATH, html);
+    const path = writeQrHtml(html);
     try {
-        execFileSync("open", [QR_HTML_PATH]);
+        execFileSync("open", [path]);
     }
     catch { }
 }
@@ -39,15 +64,16 @@ function showSuccess() {
   <p style="color:#888;margin-top:0">You can close this tab and return to the terminal.</p>
 </body>
 </html>`;
-    fs.writeFileSync(QR_HTML_PATH, html);
+    const path = writeQrHtml(html);
     try {
-        execFileSync("open", [QR_HTML_PATH]);
+        execFileSync("open", [path]);
     }
     catch { }
 }
 function cleanup() {
     try {
-        fs.unlinkSync(QR_HTML_PATH);
+        if (qrHtmlPath)
+            fs.unlinkSync(qrHtmlPath);
     }
     catch { }
 }

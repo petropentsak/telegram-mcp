@@ -18,6 +18,17 @@ export function getSession(): string {
 }
 
 export function saveSession(session: string): void {
-  fs.mkdirSync(SESSION_DIR, { recursive: true })
-  fs.writeFileSync(SESSION_FILE, session)
+  // The session string is a full-account credential — keep it owner-only.
+  fs.mkdirSync(SESSION_DIR, { recursive: true, mode: 0o700 })
+  try {
+    fs.chmodSync(SESSION_DIR, 0o700)
+  } catch {
+    // dir may pre-exist on a filesystem without POSIX modes
+  }
+  const fd = fs.openSync(SESSION_FILE, "w", 0o600)
+  try {
+    fs.writeFileSync(fd, session)
+  } finally {
+    fs.closeSync(fd)
+  }
 }
