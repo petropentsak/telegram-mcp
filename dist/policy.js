@@ -15,21 +15,14 @@
 // the same tool call. So the hard gate here is simply: is this chat sendable at
 // all (manual|auto)?  The manual-vs-auto nuance is honored by the triage layer.
 import * as fs from "fs";
-import * as os from "os";
-import * as path from "path";
-function expandHome(p) {
-    return p.startsWith("~") ? path.join(os.homedir(), p.slice(1)) : p;
-}
-function policyPath() {
-    return expandHome(process.env.TELEGRAM_POLICY_FILE ?? "~/.claude-jobs/telegram-watcher/policy.json");
-}
+import { policyFile } from "./paths.js";
 // Digits-only so -100xxxx / -xxxx / xxxx all compare equal.
 function normId(id) {
     return id.replace(/\D/g, "");
 }
 export function loadChats() {
     try {
-        const data = JSON.parse(fs.readFileSync(policyPath(), "utf-8"));
+        const data = JSON.parse(fs.readFileSync(policyFile(), "utf-8"));
         return data.chats ?? [];
     }
     catch {

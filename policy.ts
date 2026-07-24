@@ -16,8 +16,7 @@
 // all (manual|auto)?  The manual-vs-auto nuance is honored by the triage layer.
 
 import * as fs from "fs"
-import * as os from "os"
-import * as path from "path"
+import { policyFile } from "./paths.js"
 
 export type ReplyMode = "off" | "manual" | "auto"
 
@@ -28,16 +27,6 @@ export type ChatPolicy = {
   replyMode?: ReplyMode
 }
 
-function expandHome(p: string): string {
-  return p.startsWith("~") ? path.join(os.homedir(), p.slice(1)) : p
-}
-
-function policyPath(): string {
-  return expandHome(
-    process.env.TELEGRAM_POLICY_FILE ?? "~/.claude-jobs/telegram-watcher/policy.json",
-  )
-}
-
 // Digits-only so -100xxxx / -xxxx / xxxx all compare equal.
 function normId(id: string): string {
   return id.replace(/\D/g, "")
@@ -45,7 +34,7 @@ function normId(id: string): string {
 
 export function loadChats(): ChatPolicy[] {
   try {
-    const data = JSON.parse(fs.readFileSync(policyPath(), "utf-8")) as { chats?: ChatPolicy[] }
+    const data = JSON.parse(fs.readFileSync(policyFile(), "utf-8")) as { chats?: ChatPolicy[] }
     return data.chats ?? []
   } catch {
     return []

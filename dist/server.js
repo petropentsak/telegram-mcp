@@ -2,6 +2,7 @@ import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { listChats, readMessages, searchMessages, sendMessage, disconnectClient } from "./client.js";
+import { watchStart, watchStop, watchStatus, installService, uninstallService } from "./watch.js";
 import { downloadMessageMedia, cleanupTempDir } from "./media.js";
 import { qrLogin, complete2fa } from "./auth.js";
 import { getEnv } from "./config.js";
@@ -106,6 +107,31 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
             },
         },
         {
+            name: "telegram_watch_start",
+            description: "Start the real-time background listener that watches chats marked listen:true in the policy and fires a desktop notification on each new message. Runs as a detached process that survives this session ending (but not reboot — use telegram_watch_install_service for that). Idempotent.",
+            inputSchema: { type: "object", properties: {} },
+        },
+        {
+            name: "telegram_watch_stop",
+            description: "Stop the background listener started by telegram_watch_start.",
+            inputSchema: { type: "object", properties: {} },
+        },
+        {
+            name: "telegram_watch_status",
+            description: "Report whether the background listener is running, its pid, watched chats, service state, and recent log lines.",
+            inputSchema: { type: "object", properties: {} },
+        },
+        {
+            name: "telegram_watch_install_service",
+            description: "Install the listener as an OS service (launchd on macOS, systemd user unit on Linux) so it auto-starts on login/reboot. Stops any detached instance first.",
+            inputSchema: { type: "object", properties: {} },
+        },
+        {
+            name: "telegram_watch_uninstall_service",
+            description: "Remove the listener OS service installed by telegram_watch_install_service.",
+            inputSchema: { type: "object", properties: {} },
+        },
+        {
             name: "telegram_qr_login",
             description: "Start Telegram QR code login. Opens a QR code in the browser for the user to scan with their Telegram mobile app (Settings > Devices > Link Desktop Device). Polls for up to 90 seconds. Returns 'success', '2fa_required', or 'timeout'.",
             inputSchema: {
@@ -202,6 +228,29 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
         catch (err) {
             return {
                 content: [{ type: "text", text: `telegram_get_media failed: ${err instanceof Error ? err.message : String(err)}` }],
+                isError: true,
+            };
+        }
+    }
+    if (name === "telegram_watch_start" ||
+        name === "telegram_watch_stop" ||
+        name === "telegram_watch_status" ||
+        name === "telegram_watch_install_service" ||
+        name === "telegram_watch_uninstall_service") {
+        try {
+            const fnMap = {
+                telegram_watch_start: watchStart,
+                telegram_watch_stop: watchStop,
+                telegram_watch_status: watchStatus,
+                telegram_watch_install_service: installService,
+                telegram_watch_uninstall_service: uninstallService,
+            };
+            const result = fnMap[name]();
+            return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
+        }
+        catch (err) {
+            return {
+                content: [{ type: "text", text: `${name} failed: ${err instanceof Error ? err.message : String(err)}` }],
                 isError: true,
             };
         }
