@@ -25,6 +25,10 @@ export const HOME_DIR = path.join(os.homedir(), ".telegram-mcp")
 export const RUNTIME_DIR = path.join(HOME_DIR, "runtime")
 export const QUEUE_DIR = path.join(RUNTIME_DIR, "queue")
 export const PID_FILE = path.join(RUNTIME_DIR, "watcher.pid")
+// The daemon is the only Telegram connection; MCP servers and the CLI call it here.
+export const SOCKET_FILE = path.join(RUNTIME_DIR, "daemon.sock")
+// One JSON line per watched message, for `tail -F` consumers.
+export const EVENTS_LOG = path.join(RUNTIME_DIR, "events.jsonl")
 export const OUT_LOG = path.join(RUNTIME_DIR, "watcher.out.log")
 export const ERR_LOG = path.join(RUNTIME_DIR, "watcher.err.log")
 export const RUNTIME_ICON = path.join(RUNTIME_DIR, "icon.png")

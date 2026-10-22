@@ -131,6 +131,16 @@ export function watchStart() {
         }
         sleepSync(0.5);
     }
+    const pid = spawnDetached();
+    return {
+        status: "started",
+        pid,
+        watching: watchedNames(),
+        logs: OUT_LOG,
+        needsNotificationConsent: !notificationConsentDecided(),
+    };
+}
+function spawnDetached() {
     stageRuntime();
     const out = fs.openSync(OUT_LOG, "a");
     const err = fs.openSync(ERR_LOG, "a");
@@ -142,13 +152,34 @@ export function watchStart() {
     child.unref();
     if (child.pid)
         fs.writeFileSync(PID_FILE, String(child.pid));
-    return {
-        status: "started",
-        pid: child.pid,
-        watching: watchedNames(),
-        logs: OUT_LOG,
-        needsNotificationConsent: !notificationConsentDecided(),
-    };
+    return child.pid;
+}
+// Start the daemon if it is not running; never restarts a running one.
+export function ensureDaemon() {
+    if (serviceStatus() === "installed" && process.platform === "darwin") {
+        const uid = process.getuid ? process.getuid() : 0;
+        try {
+            execFileSync("launchctl", ["kickstart", `gui/${uid}/${LAUNCHD_LABEL}`], { stdio: "ignore" });
+        }
+        catch {
+            /* best-effort */
+        }
+        return;
+    }
+    if (serviceStatus() === "installed" && process.platform === "linux") {
+        try {
+            execFileSync("systemctl", ["--user", "start", SYSTEMD_UNIT], { stdio: "ignore" });
+        }
+        catch {
+            /* best-effort */
+        }
+        return;
+    }
+    const pid = readPid();
+    if (pid && alive(pid))
+        return;
+    assertCreds();
+    spawnDetached();
 }
 export function watchStop() {
     // If a service is managing the listener, killing the pid just triggers a
@@ -240,7 +271,7 @@ export function installService() {
     <key>PATH</key><string>${env.PATH}</string>
   </dict>
   <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
   <key>ThrottleInterval</key><integer>10</integer>
   <key>StandardOutPath</key><string>${OUT_LOG}</string>
   <key>StandardErrorPath</key><string>${ERR_LOG}</string>
@@ -266,7 +297,7 @@ After=network-online.target
 
 [Service]
 ExecStart=${process.execPath} ${RUNTIME_WATCHER}
-Restart=always
+Restart=on-failure
 RestartSec=5
 Environment=TELEGRAM_API_ID=${env.TELEGRAM_API_ID}
 Environment=TELEGRAM_API_HASH=${env.TELEGRAM_API_HASH}

@@ -1,10 +1,22 @@
 import * as fs from "fs";
 import * as path from "path";
 import * as os from "os";
+import { Logger, LogLevel } from "telegram/extensions/Logger.js";
 const SESSION_DIR = path.join(os.homedir(), ".telegram-mcp");
 const SESSION_FILE = path.join(SESSION_DIR, "session");
+export const VERSION = "0.5.0";
 export function getEnv(key) {
     return process.env[key] ?? "";
+}
+// Named device in Telegram › Settings › Devices (so it is not mistaken for an unknown
+// login and terminated), and gramjs logs limited to errors.
+export function clientOptions() {
+    return {
+        deviceModel: `telegram-mcp (${os.hostname().replace(/\.local$/, "")})`,
+        systemVersion: `${os.type()} ${os.release()}`,
+        appVersion: VERSION,
+        baseLogger: new Logger(LogLevel.ERROR),
+    };
 }
 export function getSession() {
     try {

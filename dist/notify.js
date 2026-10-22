@@ -111,16 +111,21 @@ export function notify(n, sender) {
             args.push("-group", n.group);
         if (sender)
             args.push("-sender", sender);
+        // terminal-notifier posts the banner in <1s but with -sender it never exits
+        // (impersonating a running app hangs its run loop). Bound every call with a
+        // timeout so the zombie is reaped instead of lingering forever. Killing it
+        // after the banner is posted does not remove the shown notification.
+        const opts = { stdio: "ignore", timeout: 8000, killSignal: "SIGKILL" };
         if (n.sync) {
             try {
-                execFileSync("terminal-notifier", args, { stdio: "ignore" });
+                execFileSync("terminal-notifier", args, opts);
             }
             catch {
-                /* best-effort */
+                /* best-effort (includes timeout kill) */
             }
         }
         else {
-            execFile("terminal-notifier", args, () => { });
+            execFile("terminal-notifier", args, opts, () => { });
         }
         return;
     }

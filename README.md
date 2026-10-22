@@ -26,9 +26,23 @@ Add to your MCP client config (e.g. `~/.claude.json`):
 }
 ```
 
-First run: call **`telegram_qr_login`** and scan the QR with Telegram
-(Settings → Devices → Link Desktop Device). The session is stored owner-only at
-`~/.telegram-mcp/session`; no re-login needed afterwards.
+First run: `npx github:petropentsak/telegram-mcp login` in a terminal (or the
+**`telegram_qr_login`** tool). A local page opens: scan the QR with Telegram
+(Settings → Devices → Link Desktop Device) and, if the account has two-step
+verification, type the password on that page. The session is stored owner-only at
+`~/.telegram-mcp/session`.
+
+### One connection: the daemon
+Telegram revokes an auth key that several processes use at once
+(`AUTH_KEY_DUPLICATED`, typically across a VPN or network switch) — and every agent
+session starts its own MCP server. So only the daemon (`dist/watcher.cjs`, launchd /
+systemd or detached) connects to Telegram; MCP servers and the CLI call it over the
+owner-only socket `~/.telegram-mcp/runtime/daemon.sock` and start it when it is not
+running. Its periodic `updates.getState` also keeps the session from expiring as
+inactive. It shows up in Telegram's Devices list as `telegram-mcp (<host>)`.
+
+CLI: `telegram-mcp login | status | chats [filter] | read <chat> [limit] [offsetId] | search <chat> <query>`.
+New messages in `listen` chats are appended to `~/.telegram-mcp/runtime/events.jsonl`.
 
 ## Tools
 
@@ -53,8 +67,7 @@ First run: call **`telegram_qr_login`** and scan the QR with Telegram
 ### Auth
 | Tool | Arguments | Description |
 |------|-----------|-------------|
-| `telegram_qr_login` | — | Start QR login (opens a QR in the browser). |
-| `telegram_complete_2fa` | `password` | Complete login when 2FA is required. |
+| `telegram_qr_login` | — | Login page in the browser: QR, then the 2FA password if the account has one. |
 
 ## Usage
 

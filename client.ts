@@ -1,7 +1,7 @@
 import { TelegramClient } from "telegram"
 import { StringSession } from "telegram/sessions/index.js"
 import { Api } from "telegram/tl/index.js"
-import { getEnv, getSession } from "./config.js"
+import { clientOptions, getEnv, getSession } from "./config.js"
 import { sendGate } from "./policy.js"
 
 export type ChatType = "group" | "channel" | "user"
@@ -51,13 +51,41 @@ export type ReadMessagesResult = {
   messages: MessageInfo[]
 }
 
-let client: TelegramClient | null = null
+// RPC errors meaning the server dropped this authorization; anything else (network,
+// FLOOD_WAIT) leaves the session valid.
+const AUTH_ERRORS = [
+  "AUTH_KEY_UNREGISTERED",
+  "AUTH_KEY_DUPLICATED",
+  "AUTH_KEY_INVALID",
+  "SESSION_REVOKED",
+  "SESSION_EXPIRED",
+  "USER_DEACTIVATED",
+  "USER_DEACTIVATED_BAN",
+]
 
-export async function getClient(): Promise<TelegramClient> {
-  if (client) {
-    return client
+export function authErrorOf(err: unknown): string | null {
+  const code = (err as { errorMessage?: string })?.errorMessage
+  return code && AUTH_ERRORS.includes(code) ? code : null
+}
+
+export class SessionRevokedError extends Error {
+  constructor(readonly code: string) {
+    super(`Telegram revoked this session (${code}). Log in again: run \`telegram-mcp login\` in a terminal.`)
   }
+}
 
+// Memoized so concurrent callers share one connection.
+let clientPromise: Promise<TelegramClient> | null = null
+
+export function getClient(): Promise<TelegramClient> {
+  clientPromise ??= connectClient().catch(err => {
+    clientPromise = null
+    throw err
+  })
+  return clientPromise
+}
+
+async function connectClient(): Promise<TelegramClient> {
   const apiId = getEnv("TELEGRAM_API_ID")
   const apiHash = getEnv("TELEGRAM_API_HASH")
   const sessionString = getSession()
@@ -70,33 +98,35 @@ export async function getClient(): Promise<TelegramClient> {
 
   if (!sessionString) {
     throw new Error(
-      "Missing Telegram session. Use the telegram_qr_login tool to authenticate.",
+      "Missing Telegram session. Run `telegram-mcp login` in a terminal (or the telegram_qr_login tool).",
     )
   }
 
-  const session = new StringSession(sessionString)
-
-  client = new TelegramClient(session, Number(apiId), apiHash, {
-    connectionRetries: 5,
+  const client = new TelegramClient(new StringSession(sessionString), Number(apiId), apiHash, {
+    ...clientOptions(),
+    connectionRetries: Infinity,
+    autoReconnect: true,
+    retryDelay: 2000,
   })
 
   await client.connect()
 
-  if (!(await client.isUserAuthorized())) {
-    client = null
-    throw new Error(
-      "Telegram session is invalid or expired. Run the telegram_qr_login tool to re-authenticate.",
-    )
+  try {
+    await client.invoke(new Api.updates.GetState())
+  } catch (err) {
+    await client.disconnect().catch(() => {})
+    const code = authErrorOf(err)
+    throw code ? new SessionRevokedError(code) : err
   }
 
   return client
 }
 
 export async function disconnectClient(): Promise<void> {
-  if (client) {
-    await client.disconnect()
-    client = null
-  }
+  const pending = clientPromise
+  clientPromise = null
+  const client = await pending?.catch(() => null)
+  await client?.disconnect()
 }
 
 export async function listChats(filter?: string, limit = 50): Promise<ChatInfo[]> {

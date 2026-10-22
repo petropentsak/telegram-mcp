@@ -1,18 +1,24 @@
-// Real-time Telegram watcher daemon (spawned detached by telegram_watch_start).
-// Listens for new messages in chats marked listen:true in the shared policy and
-// fires a macOS notification instantly, then drops the event into a queue dir
-// for later triage. Self-contained: notification + icon handled in-process.
+// Telegram daemon (launchd service or detached spawn) — the ONLY process that holds a
+// Telegram connection. One auth key used by several processes at once gets revoked by
+// Telegram (AUTH_KEY_DUPLICATED, e.g. across a VPN switch), so MCP servers and the CLI
+// call this daemon over a Unix socket instead of connecting themselves. Staying
+// connected with a periodic request also keeps the session from expiring as inactive.
+//
+// It also listens for new messages in chats marked listen:true in the shared policy:
+// macOS notification + queue file + one line in events.jsonl per message.
 //
 // Run: node dist/watcher.cjs   (bundled; policy via TELEGRAM_POLICY_FILE)
-import { TelegramClient } from "telegram";
-import { StringSession } from "telegram/sessions/index.js";
 import { NewMessage } from "telegram/events/index.js";
 import { Api } from "telegram/tl/index.js";
 import * as fs from "fs";
+import * as net from "net";
 import * as path from "path";
-import { getEnv, getSession } from "./config.js";
+import { getEnv, VERSION } from "./config.js";
+import { getClient, disconnectClient, authErrorOf, SessionRevokedError, listChats, readMessages, searchMessages, sendMessage, resolveChatRef, } from "./client.js";
+import { downloadMessageMedia } from "./media.js";
+import { qrLogin } from "./auth.js";
 import { ensureNotifier, notifyEvent } from "./notify.js";
-import { QUEUE_DIR, PID_FILE, policyFile } from "./paths.js";
+import { QUEUE_DIR, PID_FILE, SOCKET_FILE, EVENTS_LOG, policyFile } from "./paths.js";
 function log(msg) {
     console.log(`[${new Date().toISOString()}] ${msg}`);
 }
@@ -41,6 +47,7 @@ let sender = null;
 function enqueue(payload) {
     const stamp = `${Date.now()}-${process.hrtime.bigint()}`;
     fs.writeFileSync(path.join(QUEUE_DIR, `${stamp}.json`), JSON.stringify(payload, null, 2));
+    fs.appendFileSync(EVENTS_LOG, JSON.stringify(payload) + "\n");
 }
 async function onNewMessage(event) {
     try {
@@ -92,24 +99,138 @@ async function onNewMessage(event) {
         log(`handler error: ${err instanceof Error ? err.message : String(err)}`);
     }
 }
-async function main() {
-    const apiId = getEnv("TELEGRAM_API_ID");
-    const apiHash = getEnv("TELEGRAM_API_HASH");
-    const sessionString = getSession();
-    if (!apiId || !apiHash)
-        throw new Error("Missing TELEGRAM_API_ID / TELEGRAM_API_HASH");
-    if (!sessionString)
-        throw new Error("Missing session — run telegram_qr_login first");
-    sender = ensureNotifier();
-    const client = new TelegramClient(new StringSession(sessionString), Number(apiId), apiHash, {
-        connectionRetries: Infinity,
-        autoReconnect: true,
-        retryDelay: 2000,
-    });
-    await client.connect();
-    if (!(await client.isUserAuthorized())) {
-        throw new Error("Telegram session invalid or expired — re-run telegram_qr_login");
+let state = {
+    status: "connecting",
+    since: new Date().toISOString(),
+};
+const HEALTH_INTERVAL_MS = 30 * 60 * 1000;
+const RETRY_MS = 60 * 1000;
+const names = watchedList.map(c => c.name).join(", ") || "(none — set listen:true in policy)";
+function setState(status, error) {
+    const changed = state.status !== status;
+    state = { status, since: changed ? new Date().toISOString() : state.since, error, lastHealthOk: state.lastHealthOk };
+    if (!changed)
+        return;
+    log(`state ${status}${error ? `: ${error}` : ""}`);
+    if (status === "revoked") {
+        notifyEvent("errors", { title: "📡 Telegram", subtitle: "session revoked", message: `${error} — run: telegram-mcp login`, sound }, sender);
     }
+}
+async function attach() {
+    setState("connecting");
+    try {
+        const client = await getClient();
+        // Prime the entity cache so update routing + sender/chat resolution work.
+        await client.getDialogs({ limit: 200 });
+        client.addEventHandler(onNewMessage, new NewMessage({ incoming: incomingOnly }));
+        state.lastHealthOk = new Date().toISOString();
+        setState("ready");
+        log(`watching ${watchedList.length} chat(s): ${names}`);
+        notifyEvent("watcherStatus", { title: "📡 Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
+    }
+    catch (err) {
+        if (err instanceof SessionRevokedError) {
+            setState("revoked", err.code);
+            return;
+        }
+        setState("error", err instanceof Error ? err.message : String(err));
+        setTimeout(() => void attach(), RETRY_MS);
+    }
+}
+async function reattach() {
+    await disconnectClient();
+    await attach();
+}
+async function healthCheck() {
+    if (state.status !== "ready")
+        return;
+    try {
+        const client = await getClient();
+        await client.invoke(new Api.updates.GetState());
+        state.lastHealthOk = new Date().toISOString();
+    }
+    catch (err) {
+        const code = authErrorOf(err);
+        if (code) {
+            await disconnectClient();
+            setState("revoked", code);
+        }
+        else {
+            log(`health check failed: ${err instanceof Error ? err.message : String(err)}`);
+        }
+    }
+}
+const handlers = {
+    status: async () => ({ ...state, pid: process.pid, version: VERSION, watching: watchedList.map(c => c.name) }),
+    listChats: p => listChats(p.filter, p.limit ?? 20),
+    readMessages: p => readMessages(p.chat, p.limit ?? 20, p.offsetId),
+    searchMessages: p => searchMessages(p.chat, p.query, p.limit ?? 20),
+    sendMessage: p => sendMessage(p.chat, p.text),
+    resolveChatRef: p => resolveChatRef(p.chat),
+    getMedia: p => downloadMessageMedia(p.chat, p.messageId),
+    qrLogin: async () => {
+        const result = await qrLogin(Number(getEnv("TELEGRAM_API_ID")), getEnv("TELEGRAM_API_HASH"));
+        if (result.status === "success")
+            await reattach();
+        return result;
+    },
+};
+async function handle(line) {
+    try {
+        const { method, params } = JSON.parse(line);
+        const handler = handlers[method];
+        if (!handler)
+            throw new Error(`unknown method "${method}"`);
+        return { result: await handler(params ?? {}) };
+    }
+    catch (err) {
+        return {
+            error: err instanceof Error ? err.message : String(err),
+            code: err instanceof SessionRevokedError ? err.code : undefined,
+        };
+    }
+}
+function serve() {
+    fs.rmSync(SOCKET_FILE, { force: true });
+    const server = net.createServer(sock => {
+        let buf = "";
+        let handled = false;
+        sock.setEncoding("utf8");
+        sock.on("data", chunk => {
+            if (handled)
+                return;
+            buf += chunk;
+            const nl = buf.indexOf("\n");
+            if (nl < 0)
+                return;
+            handled = true;
+            void handle(buf.slice(0, nl)).then(res => sock.end(JSON.stringify(res) + "\n"));
+        });
+        sock.on("error", () => { });
+    });
+    server.listen(SOCKET_FILE, () => fs.chmodSync(SOCKET_FILE, 0o600));
+    return server;
+}
+// A second daemon would open a second connection on the same auth key — exactly what
+// gets it revoked. Exit cleanly if one already answers on the socket.
+function otherDaemonRunning() {
+    return new Promise(resolve => {
+        const sock = net.createConnection(SOCKET_FILE);
+        sock.on("connect", () => {
+            sock.destroy();
+            resolve(true);
+        });
+        sock.on("error", () => resolve(false));
+    });
+}
+async function main() {
+    if (!getEnv("TELEGRAM_API_ID") || !getEnv("TELEGRAM_API_HASH"))
+        throw new Error("Missing TELEGRAM_API_ID / TELEGRAM_API_HASH");
+    if (await otherDaemonRunning()) {
+        log("another daemon already answers on the socket — exiting");
+        process.exit(0);
+    }
+    sender = ensureNotifier();
     // Record our pid so the status/stop tools can find us regardless of how we
     // were launched (detached spawn or launchd/systemd service).
     try {
@@ -118,32 +239,26 @@ async function main() {
     catch {
         // non-fatal
     }
-    // Prime the entity cache so update routing + sender/chat resolution work.
-    await client.getDialogs({ limit: 200 });
-    client.addEventHandler(onNewMessage, new NewMessage({ incoming: incomingOnly }));
-    const names = watchedList.map(c => c.name).join(", ") || "(none — set listen:true in policy)";
-    log(`watching ${watchedList.length} chat(s): ${names}`);
-    notifyEvent("watcherStatus", { title: "📡 Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
+    const server = serve();
+    await attach();
     const shutdown = async (signal) => {
         log(`shutting down (${signal})`);
+        server.close();
         try {
             fs.rmSync(PID_FILE, { force: true });
+            fs.rmSync(SOCKET_FILE, { force: true });
         }
         catch {
             // non-fatal
         }
         notifyEvent("watcherStatus", { title: "📡 Telegram watcher", subtitle: "stopped", message: `No longer watching: ${names}`, sound, sync: true }, sender);
-        try {
-            await client.disconnect();
-        }
-        catch {
-            // ignore
-        }
+        await disconnectClient().catch(() => { });
         process.exit(0);
     };
     process.on("SIGTERM", () => void shutdown("SIGTERM"));
     process.on("SIGINT", () => void shutdown("SIGINT"));
-    setInterval(() => log("alive"), 15 * 60 * 1000);
+    setInterval(() => void healthCheck(), HEALTH_INTERVAL_MS);
+    setInterval(() => log(`alive (${state.status})`), 15 * 60 * 1000);
 }
 main().catch(err => {
     const msg = err instanceof Error ? err.message : String(err);

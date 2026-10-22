@@ -1,14 +1,11 @@
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { ListToolsRequestSchema, CallToolRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { listChats, readMessages, searchMessages, sendMessage, resolveChatRef, disconnectClient } from "./client.js";
+import { callDaemon } from "./daemonClient.js";
 import { watchStart, watchStop, watchStatus, installService, uninstallService } from "./watch.js";
 import { upsertChats, setNotifications, NOTIFY_EVENTS } from "./policy.js";
 import { ensureNotifier, notify, notifyEvent } from "./notify.js";
-import { downloadMessageMedia, cleanupTempDir } from "./media.js";
-import { qrLogin, complete2fa } from "./auth.js";
-import { getEnv } from "./config.js";
-const server = new Server({ name: "telegram", version: "0.2.0" }, { capabilities: { tools: {} } });
+const server = new Server({ name: "telegram", version: "0.5.0" }, { capabilities: { tools: {} } });
 server.setRequestHandler(ListToolsRequestSchema, async () => ({
     tools: [
         {
@@ -196,24 +193,10 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
         },
         {
             name: "telegram_qr_login",
-            description: "Start Telegram QR code login. Opens a QR code in the browser for the user to scan with their Telegram mobile app (Settings > Devices > Link Desktop Device). Polls for up to 90 seconds. Returns 'success', '2fa_required', or 'timeout'.",
+            description: "Start Telegram login. Opens a local page in the browser: the user scans the QR with their Telegram mobile app (Settings > Devices > Link Desktop Device) and, if the account has two-step verification, types the password on that page (never in chat). Waits up to 90 s for the scan and 5 min for the password. Returns 'success' or 'timeout'.",
             inputSchema: {
                 type: "object",
                 properties: {},
-            },
-        },
-        {
-            name: "telegram_complete_2fa",
-            description: "Complete Telegram login with 2FA password. Call this after telegram_qr_login returns '2fa_required'.",
-            inputSchema: {
-                type: "object",
-                required: ["password"],
-                properties: {
-                    password: {
-                        type: "string",
-                        description: "Two-factor authentication password.",
-                    },
-                },
             },
         },
     ],
@@ -223,7 +206,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (name === "telegram_list_chats") {
         try {
             const { filter, limit } = (args ?? {});
-            const chats = await listChats(filter, limit ?? 20);
+            const chats = await callDaemon("listChats", { filter, limit: limit ?? 20 });
             return {
                 content: [{ type: "text", text: JSON.stringify(chats, null, 2) }],
             };
@@ -238,7 +221,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (name === "telegram_read_messages") {
         try {
             const { chat, limit, offset_id } = (args ?? {});
-            const result = await readMessages(chat, limit ?? 20, offset_id);
+            const result = await callDaemon("readMessages", { chat, limit: limit ?? 20, offsetId: offset_id });
             return {
                 content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
             };
@@ -253,7 +236,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (name === "telegram_search_messages") {
         try {
             const { chat, query, limit } = (args ?? {});
-            const result = await searchMessages(chat, query, limit ?? 20);
+            const result = await callDaemon("searchMessages", { chat, query, limit: limit ?? 20 });
             return {
                 content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
             };
@@ -268,7 +251,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (name === "telegram_send_message") {
         try {
             const { chat, text } = (args ?? {});
-            const result = await sendMessage(chat, text);
+            const result = await callDaemon("sendMessage", { chat, text });
             return {
                 content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
             };
@@ -283,7 +266,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     if (name === "telegram_get_media") {
         try {
             const { chat, message_id } = (args ?? {});
-            const result = await downloadMessageMedia(chat, message_id);
+            const result = await callDaemon("getMedia", { chat, messageId: message_id }, { timeoutMs: 180_000 });
             return {
                 content: [{ type: "text", text: JSON.stringify({ file_path: result.filePath, type: result.type, size_bytes: result.sizeBytes }, null, 2) }],
             };
@@ -301,7 +284,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
             const added = [];
             if (chats?.length) {
                 for (const c of chats) {
-                    const ref = await resolveChatRef(c.chat);
+                    const ref = await callDaemon("resolveChatRef", { chat: c.chat });
                     const replyMode = c.replyMode ?? "off";
                     added.push({ id: ref.id, name: ref.name, replyMode });
                     upsertChats([{ id: ref.id, name: ref.name, listen: true, replyMode }]);
@@ -329,6 +312,9 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
                 telegram_watch_uninstall_service: uninstallService,
             };
             const result = fnMap[name]();
+            if (name === "telegram_watch_status") {
+                result.session = await callDaemon("status", {}, { timeoutMs: 5000, start: false }).catch(() => null);
+            }
             return { content: [{ type: "text", text: JSON.stringify(result, null, 2) }] };
         }
         catch (err) {
@@ -347,12 +333,14 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
                 // Raw notify (bypasses the gate) so the OS permission prompt appears and
                 // the user can confirm delivery works.
                 const sender = ensureNotifier();
+                // Fire-and-forget: the banner is delivered near-instantly, but the
+                // terminal-notifier process may not exit (see notify.ts). Async so the
+                // tool returns immediately rather than blocking on that process.
                 notify({
                     title: "📡 Telegram",
                     subtitle: "notifications enabled",
                     message: "If you can see this, notifications are working.",
                     sound: "Glass",
-                    sync: true,
                 }, sender);
                 testBannerFired = true;
             }
@@ -388,15 +376,7 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
     }
     if (name === "telegram_qr_login") {
         try {
-            const apiIdStr = getEnv("TELEGRAM_API_ID");
-            const apiHash = getEnv("TELEGRAM_API_HASH");
-            if (!apiIdStr || !apiHash) {
-                return {
-                    content: [{ type: "text", text: "Missing TELEGRAM_API_ID or TELEGRAM_API_HASH. Set them in .claude/settings.local.json under env." }],
-                    isError: true,
-                };
-            }
-            const result = await qrLogin(Number(apiIdStr), apiHash);
+            const result = await callDaemon("qrLogin", {}, { timeoutMs: 420_000 });
             return {
                 content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
             };
@@ -408,31 +388,15 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
             };
         }
     }
-    if (name === "telegram_complete_2fa") {
-        try {
-            const { password } = (args ?? {});
-            const result = await complete2fa(password);
-            return {
-                content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
-            };
-        }
-        catch (err) {
-            return {
-                content: [{ type: "text", text: `telegram_complete_2fa failed: ${err instanceof Error ? err.message : String(err)}` }],
-                isError: true,
-            };
-        }
-    }
     return {
         content: [{ type: "text", text: `Unknown tool: ${name}` }],
         isError: true,
     };
 });
+// Downloaded media in /tmp/telegram-mcp belongs to the shared daemon — other sessions may
+// still be reading it, so it is not cleaned up here.
 function shutdown() {
-    cleanupTempDir();
-    disconnectClient().finally(() => {
-        process.exit(0);
-    });
+    process.exit(0);
 }
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);

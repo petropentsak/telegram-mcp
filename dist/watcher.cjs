@@ -4189,8 +4189,8 @@ var require_api = __commonJS({
       }
       return [constructors, functions];
     }
-    function argToBytes(x, type, argName, requestName) {
-      switch (type) {
+    function argToBytes(x, type2, argName, requestName) {
+      switch (type2) {
         case "int":
           const i = Buffer.alloc(4);
           i.writeInt32LE(x, 0);
@@ -4296,15 +4296,15 @@ var require_api = __commonJS({
         }
       }
     }
-    function compareType(value, type) {
+    function compareType(value, type2) {
       let correct = true;
-      switch (type) {
+      switch (type2) {
         case "number":
           correct = typeof value === "number" || value === void 0;
           break;
         case "string":
         case "boolean":
-          correct = typeof value === type;
+          correct = typeof value === type2;
           break;
         case "bigInt":
           correct = bigInt.isInstance(value) || typeof value === "bigint" || typeof value === "number" || typeof value === "string" || value === void 0;
@@ -4318,7 +4318,7 @@ var require_api = __commonJS({
           correct = value && Object.prototype.toString.call(value) === "[object Date]" && !isNaN(value) || typeof value === "number";
           break;
         default:
-          console.error(new Error("Unknown type." + type));
+          console.error(new Error("Unknown type." + type2));
       }
       return correct;
     }
@@ -4575,5122 +4575,6 @@ var require_api = __commonJS({
   }
 });
 
-// node_modules/telegram/tl/custom/chatGetter.js
-var require_chatGetter = __commonJS({
-  "node_modules/telegram/tl/custom/chatGetter.js"(exports2) {
-    "use strict";
-    var __asyncValues2 = exports2 && exports2.__asyncValues || function(o) {
-      if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
-      var m = o[Symbol.asyncIterator], i;
-      return m ? m.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function() {
-        return this;
-      }, i);
-      function verb(n) {
-        i[n] = o[n] && function(v) {
-          return new Promise(function(resolve2, reject) {
-            v = o[n](v), settle(resolve2, reject, v.done, v.value);
-          });
-        };
-      }
-      function settle(resolve2, reject, d, v) {
-        Promise.resolve(v).then(function(v2) {
-          resolve2({ value: v2, done: d });
-        }, reject);
-      }
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ChatGetter = void 0;
-    var __1 = require_telegram();
-    var api_1 = require_api();
-    var Helpers_1 = require_Helpers();
-    var inspect_1 = require_inspect();
-    var ChatGetter = class {
-      [inspect_1.inspect.custom]() {
-        return (0, Helpers_1.betterConsoleLog)(this);
-      }
-      static initChatClass(c, { chatPeer, inputChat, chat, broadcast }) {
-        c._chatPeer = chatPeer;
-        c._inputChat = inputChat;
-        c._chat = chat;
-        c._broadcast = broadcast;
-        c._client = void 0;
-      }
-      get chat() {
-        return this._chat;
-      }
-      async getChat() {
-        var _a;
-        if (!this._chat || "min" in this._chat && await this.getInputChat()) {
-          try {
-            if (this._inputChat) {
-              this._chat = await ((_a = this._client) === null || _a === void 0 ? void 0 : _a.getEntity(this._inputChat));
-            }
-          } catch (e) {
-            await this._refetchChat();
-          }
-        }
-        return this._chat;
-      }
-      get inputChat() {
-        if (!this._inputChat && this._chatPeer && this._client) {
-          try {
-            this._inputChat = this._client._entityCache.get(__1.utils.getPeerId(this._chatPeer));
-          } catch (e) {
-          }
-        }
-        return this._inputChat;
-      }
-      async getInputChat() {
-        var _a, e_1, _b, _c;
-        if (!this.inputChat && this.chatId && this._client) {
-          try {
-            const target = this.chatId;
-            try {
-              for (var _d = true, _e = __asyncValues2(this._client.iterDialogs({
-                limit: 100
-              })), _f; _f = await _e.next(), _a = _f.done, !_a; _d = true) {
-                _c = _f.value;
-                _d = false;
-                const dialog = _c;
-                if (dialog.id.eq(target)) {
-                  this._chat = dialog.entity;
-                  this._inputChat = dialog.inputEntity;
-                  break;
-                }
-              }
-            } catch (e_1_1) {
-              e_1 = { error: e_1_1 };
-            } finally {
-              try {
-                if (!_d && !_a && (_b = _e.return)) await _b.call(_e);
-              } finally {
-                if (e_1) throw e_1.error;
-              }
-            }
-          } catch (e) {
-          }
-          return this._inputChat;
-        }
-        return this._inputChat;
-      }
-      get chatId() {
-        return this._chatPeer ? (0, Helpers_1.returnBigInt)(__1.utils.getPeerId(this._chatPeer)) : void 0;
-      }
-      get isPrivate() {
-        return this._chatPeer ? this._chatPeer instanceof api_1.Api.PeerUser : void 0;
-      }
-      get isGroup() {
-        if (!this._broadcast && this.chat && "broadcast" in this.chat) {
-          this._broadcast = Boolean(this.chat.broadcast);
-        }
-        if (this._chatPeer instanceof api_1.Api.PeerChannel) {
-          if (this._broadcast === void 0) {
-            return void 0;
-          } else {
-            return !this._broadcast;
-          }
-        }
-        return this._chatPeer instanceof api_1.Api.PeerChat;
-      }
-      get isChannel() {
-        return this._chatPeer instanceof api_1.Api.PeerChannel;
-      }
-      async _refetchChat() {
-      }
-    };
-    exports2.ChatGetter = ChatGetter;
-  }
-});
-
-// node_modules/telegram/tl/custom/senderGetter.js
-var require_senderGetter = __commonJS({
-  "node_modules/telegram/tl/custom/senderGetter.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.SenderGetter = void 0;
-    var api_1 = require_api();
-    var Helpers_1 = require_Helpers();
-    var chatGetter_1 = require_chatGetter();
-    var inspect_1 = require_inspect();
-    var SenderGetter = class extends chatGetter_1.ChatGetter {
-      [inspect_1.inspect.custom]() {
-        return (0, Helpers_1.betterConsoleLog)(this);
-      }
-      static initSenderClass(c, { senderId, sender: sender2, inputSender }) {
-        c._senderId = senderId;
-        c._sender = sender2;
-        c._inputSender = inputSender;
-        c._client = void 0;
-      }
-      get sender() {
-        return this._sender;
-      }
-      async getSender() {
-        if (this._client && (!this._sender || this._sender instanceof api_1.Api.Channel && this._sender.min) && await this.getInputSender()) {
-          try {
-            this._sender = await this._client.getEntity(this._inputSender);
-          } catch (e) {
-            await this._refetchSender();
-          }
-        }
-        return this._sender;
-      }
-      get inputSender() {
-        if (!this._inputSender && this._senderId && this._client) {
-          try {
-            this._inputSender = this._client._entityCache.get(this._senderId);
-          } catch (e) {
-          }
-        }
-        return this._inputSender;
-      }
-      async getInputSender() {
-        if (!this.inputSender && this._senderId && this._client) {
-          await this._refetchSender();
-        }
-        return this._inputSender;
-      }
-      get senderId() {
-        return this._senderId;
-      }
-      async _refetchSender() {
-      }
-    };
-    exports2.SenderGetter = SenderGetter;
-  }
-});
-
-// node_modules/mime/Mime.js
-var require_Mime = __commonJS({
-  "node_modules/mime/Mime.js"(exports2, module2) {
-    "use strict";
-    function Mime() {
-      this._types = /* @__PURE__ */ Object.create(null);
-      this._extensions = /* @__PURE__ */ Object.create(null);
-      for (let i = 0; i < arguments.length; i++) {
-        this.define(arguments[i]);
-      }
-      this.define = this.define.bind(this);
-      this.getType = this.getType.bind(this);
-      this.getExtension = this.getExtension.bind(this);
-    }
-    Mime.prototype.define = function(typeMap, force) {
-      for (let type in typeMap) {
-        let extensions = typeMap[type].map(function(t) {
-          return t.toLowerCase();
-        });
-        type = type.toLowerCase();
-        for (let i = 0; i < extensions.length; i++) {
-          const ext = extensions[i];
-          if (ext[0] === "*") {
-            continue;
-          }
-          if (!force && ext in this._types) {
-            throw new Error(
-              'Attempt to change mapping for "' + ext + '" extension from "' + this._types[ext] + '" to "' + type + '". Pass `force=true` to allow this, otherwise remove "' + ext + '" from the list of extensions for "' + type + '".'
-            );
-          }
-          this._types[ext] = type;
-        }
-        if (force || !this._extensions[type]) {
-          const ext = extensions[0];
-          this._extensions[type] = ext[0] !== "*" ? ext : ext.substr(1);
-        }
-      }
-    };
-    Mime.prototype.getType = function(path5) {
-      path5 = String(path5);
-      let last = path5.replace(/^.*[/\\]/, "").toLowerCase();
-      let ext = last.replace(/^.*\./, "").toLowerCase();
-      let hasPath = last.length < path5.length;
-      let hasDot = ext.length < last.length - 1;
-      return (hasDot || !hasPath) && this._types[ext] || null;
-    };
-    Mime.prototype.getExtension = function(type) {
-      type = /^\s*([^;\s]*)/.test(type) && RegExp.$1;
-      return type && this._extensions[type.toLowerCase()] || null;
-    };
-    module2.exports = Mime;
-  }
-});
-
-// node_modules/mime/types/standard.js
-var require_standard = __commonJS({
-  "node_modules/mime/types/standard.js"(exports2, module2) {
-    module2.exports = { "application/andrew-inset": ["ez"], "application/applixware": ["aw"], "application/atom+xml": ["atom"], "application/atomcat+xml": ["atomcat"], "application/atomdeleted+xml": ["atomdeleted"], "application/atomsvc+xml": ["atomsvc"], "application/atsc-dwd+xml": ["dwd"], "application/atsc-held+xml": ["held"], "application/atsc-rsat+xml": ["rsat"], "application/bdoc": ["bdoc"], "application/calendar+xml": ["xcs"], "application/ccxml+xml": ["ccxml"], "application/cdfx+xml": ["cdfx"], "application/cdmi-capability": ["cdmia"], "application/cdmi-container": ["cdmic"], "application/cdmi-domain": ["cdmid"], "application/cdmi-object": ["cdmio"], "application/cdmi-queue": ["cdmiq"], "application/cu-seeme": ["cu"], "application/dash+xml": ["mpd"], "application/davmount+xml": ["davmount"], "application/docbook+xml": ["dbk"], "application/dssc+der": ["dssc"], "application/dssc+xml": ["xdssc"], "application/ecmascript": ["es", "ecma"], "application/emma+xml": ["emma"], "application/emotionml+xml": ["emotionml"], "application/epub+zip": ["epub"], "application/exi": ["exi"], "application/express": ["exp"], "application/fdt+xml": ["fdt"], "application/font-tdpfr": ["pfr"], "application/geo+json": ["geojson"], "application/gml+xml": ["gml"], "application/gpx+xml": ["gpx"], "application/gxf": ["gxf"], "application/gzip": ["gz"], "application/hjson": ["hjson"], "application/hyperstudio": ["stk"], "application/inkml+xml": ["ink", "inkml"], "application/ipfix": ["ipfix"], "application/its+xml": ["its"], "application/java-archive": ["jar", "war", "ear"], "application/java-serialized-object": ["ser"], "application/java-vm": ["class"], "application/javascript": ["js", "mjs"], "application/json": ["json", "map"], "application/json5": ["json5"], "application/jsonml+json": ["jsonml"], "application/ld+json": ["jsonld"], "application/lgr+xml": ["lgr"], "application/lost+xml": ["lostxml"], "application/mac-binhex40": ["hqx"], "application/mac-compactpro": ["cpt"], "application/mads+xml": ["mads"], "application/manifest+json": ["webmanifest"], "application/marc": ["mrc"], "application/marcxml+xml": ["mrcx"], "application/mathematica": ["ma", "nb", "mb"], "application/mathml+xml": ["mathml"], "application/mbox": ["mbox"], "application/mediaservercontrol+xml": ["mscml"], "application/metalink+xml": ["metalink"], "application/metalink4+xml": ["meta4"], "application/mets+xml": ["mets"], "application/mmt-aei+xml": ["maei"], "application/mmt-usd+xml": ["musd"], "application/mods+xml": ["mods"], "application/mp21": ["m21", "mp21"], "application/mp4": ["mp4s", "m4p"], "application/msword": ["doc", "dot"], "application/mxf": ["mxf"], "application/n-quads": ["nq"], "application/n-triples": ["nt"], "application/node": ["cjs"], "application/octet-stream": ["bin", "dms", "lrf", "mar", "so", "dist", "distz", "pkg", "bpk", "dump", "elc", "deploy", "exe", "dll", "deb", "dmg", "iso", "img", "msi", "msp", "msm", "buffer"], "application/oda": ["oda"], "application/oebps-package+xml": ["opf"], "application/ogg": ["ogx"], "application/omdoc+xml": ["omdoc"], "application/onenote": ["onetoc", "onetoc2", "onetmp", "onepkg"], "application/oxps": ["oxps"], "application/p2p-overlay+xml": ["relo"], "application/patch-ops-error+xml": ["xer"], "application/pdf": ["pdf"], "application/pgp-encrypted": ["pgp"], "application/pgp-signature": ["asc", "sig"], "application/pics-rules": ["prf"], "application/pkcs10": ["p10"], "application/pkcs7-mime": ["p7m", "p7c"], "application/pkcs7-signature": ["p7s"], "application/pkcs8": ["p8"], "application/pkix-attr-cert": ["ac"], "application/pkix-cert": ["cer"], "application/pkix-crl": ["crl"], "application/pkix-pkipath": ["pkipath"], "application/pkixcmp": ["pki"], "application/pls+xml": ["pls"], "application/postscript": ["ai", "eps", "ps"], "application/provenance+xml": ["provx"], "application/pskc+xml": ["pskcxml"], "application/raml+yaml": ["raml"], "application/rdf+xml": ["rdf", "owl"], "application/reginfo+xml": ["rif"], "application/relax-ng-compact-syntax": ["rnc"], "application/resource-lists+xml": ["rl"], "application/resource-lists-diff+xml": ["rld"], "application/rls-services+xml": ["rs"], "application/route-apd+xml": ["rapd"], "application/route-s-tsid+xml": ["sls"], "application/route-usd+xml": ["rusd"], "application/rpki-ghostbusters": ["gbr"], "application/rpki-manifest": ["mft"], "application/rpki-roa": ["roa"], "application/rsd+xml": ["rsd"], "application/rss+xml": ["rss"], "application/rtf": ["rtf"], "application/sbml+xml": ["sbml"], "application/scvp-cv-request": ["scq"], "application/scvp-cv-response": ["scs"], "application/scvp-vp-request": ["spq"], "application/scvp-vp-response": ["spp"], "application/sdp": ["sdp"], "application/senml+xml": ["senmlx"], "application/sensml+xml": ["sensmlx"], "application/set-payment-initiation": ["setpay"], "application/set-registration-initiation": ["setreg"], "application/shf+xml": ["shf"], "application/sieve": ["siv", "sieve"], "application/smil+xml": ["smi", "smil"], "application/sparql-query": ["rq"], "application/sparql-results+xml": ["srx"], "application/srgs": ["gram"], "application/srgs+xml": ["grxml"], "application/sru+xml": ["sru"], "application/ssdl+xml": ["ssdl"], "application/ssml+xml": ["ssml"], "application/swid+xml": ["swidtag"], "application/tei+xml": ["tei", "teicorpus"], "application/thraud+xml": ["tfi"], "application/timestamped-data": ["tsd"], "application/toml": ["toml"], "application/trig": ["trig"], "application/ttml+xml": ["ttml"], "application/ubjson": ["ubj"], "application/urc-ressheet+xml": ["rsheet"], "application/urc-targetdesc+xml": ["td"], "application/voicexml+xml": ["vxml"], "application/wasm": ["wasm"], "application/widget": ["wgt"], "application/winhlp": ["hlp"], "application/wsdl+xml": ["wsdl"], "application/wspolicy+xml": ["wspolicy"], "application/xaml+xml": ["xaml"], "application/xcap-att+xml": ["xav"], "application/xcap-caps+xml": ["xca"], "application/xcap-diff+xml": ["xdf"], "application/xcap-el+xml": ["xel"], "application/xcap-ns+xml": ["xns"], "application/xenc+xml": ["xenc"], "application/xhtml+xml": ["xhtml", "xht"], "application/xliff+xml": ["xlf"], "application/xml": ["xml", "xsl", "xsd", "rng"], "application/xml-dtd": ["dtd"], "application/xop+xml": ["xop"], "application/xproc+xml": ["xpl"], "application/xslt+xml": ["*xsl", "xslt"], "application/xspf+xml": ["xspf"], "application/xv+xml": ["mxml", "xhvml", "xvml", "xvm"], "application/yang": ["yang"], "application/yin+xml": ["yin"], "application/zip": ["zip"], "audio/3gpp": ["*3gpp"], "audio/adpcm": ["adp"], "audio/amr": ["amr"], "audio/basic": ["au", "snd"], "audio/midi": ["mid", "midi", "kar", "rmi"], "audio/mobile-xmf": ["mxmf"], "audio/mp3": ["*mp3"], "audio/mp4": ["m4a", "mp4a"], "audio/mpeg": ["mpga", "mp2", "mp2a", "mp3", "m2a", "m3a"], "audio/ogg": ["oga", "ogg", "spx", "opus"], "audio/s3m": ["s3m"], "audio/silk": ["sil"], "audio/wav": ["wav"], "audio/wave": ["*wav"], "audio/webm": ["weba"], "audio/xm": ["xm"], "font/collection": ["ttc"], "font/otf": ["otf"], "font/ttf": ["ttf"], "font/woff": ["woff"], "font/woff2": ["woff2"], "image/aces": ["exr"], "image/apng": ["apng"], "image/avif": ["avif"], "image/bmp": ["bmp"], "image/cgm": ["cgm"], "image/dicom-rle": ["drle"], "image/emf": ["emf"], "image/fits": ["fits"], "image/g3fax": ["g3"], "image/gif": ["gif"], "image/heic": ["heic"], "image/heic-sequence": ["heics"], "image/heif": ["heif"], "image/heif-sequence": ["heifs"], "image/hej2k": ["hej2"], "image/hsj2": ["hsj2"], "image/ief": ["ief"], "image/jls": ["jls"], "image/jp2": ["jp2", "jpg2"], "image/jpeg": ["jpeg", "jpg", "jpe"], "image/jph": ["jph"], "image/jphc": ["jhc"], "image/jpm": ["jpm"], "image/jpx": ["jpx", "jpf"], "image/jxr": ["jxr"], "image/jxra": ["jxra"], "image/jxrs": ["jxrs"], "image/jxs": ["jxs"], "image/jxsc": ["jxsc"], "image/jxsi": ["jxsi"], "image/jxss": ["jxss"], "image/ktx": ["ktx"], "image/ktx2": ["ktx2"], "image/png": ["png"], "image/sgi": ["sgi"], "image/svg+xml": ["svg", "svgz"], "image/t38": ["t38"], "image/tiff": ["tif", "tiff"], "image/tiff-fx": ["tfx"], "image/webp": ["webp"], "image/wmf": ["wmf"], "message/disposition-notification": ["disposition-notification"], "message/global": ["u8msg"], "message/global-delivery-status": ["u8dsn"], "message/global-disposition-notification": ["u8mdn"], "message/global-headers": ["u8hdr"], "message/rfc822": ["eml", "mime"], "model/3mf": ["3mf"], "model/gltf+json": ["gltf"], "model/gltf-binary": ["glb"], "model/iges": ["igs", "iges"], "model/mesh": ["msh", "mesh", "silo"], "model/mtl": ["mtl"], "model/obj": ["obj"], "model/step+xml": ["stpx"], "model/step+zip": ["stpz"], "model/step-xml+zip": ["stpxz"], "model/stl": ["stl"], "model/vrml": ["wrl", "vrml"], "model/x3d+binary": ["*x3db", "x3dbz"], "model/x3d+fastinfoset": ["x3db"], "model/x3d+vrml": ["*x3dv", "x3dvz"], "model/x3d+xml": ["x3d", "x3dz"], "model/x3d-vrml": ["x3dv"], "text/cache-manifest": ["appcache", "manifest"], "text/calendar": ["ics", "ifb"], "text/coffeescript": ["coffee", "litcoffee"], "text/css": ["css"], "text/csv": ["csv"], "text/html": ["html", "htm", "shtml"], "text/jade": ["jade"], "text/jsx": ["jsx"], "text/less": ["less"], "text/markdown": ["markdown", "md"], "text/mathml": ["mml"], "text/mdx": ["mdx"], "text/n3": ["n3"], "text/plain": ["txt", "text", "conf", "def", "list", "log", "in", "ini"], "text/richtext": ["rtx"], "text/rtf": ["*rtf"], "text/sgml": ["sgml", "sgm"], "text/shex": ["shex"], "text/slim": ["slim", "slm"], "text/spdx": ["spdx"], "text/stylus": ["stylus", "styl"], "text/tab-separated-values": ["tsv"], "text/troff": ["t", "tr", "roff", "man", "me", "ms"], "text/turtle": ["ttl"], "text/uri-list": ["uri", "uris", "urls"], "text/vcard": ["vcard"], "text/vtt": ["vtt"], "text/xml": ["*xml"], "text/yaml": ["yaml", "yml"], "video/3gpp": ["3gp", "3gpp"], "video/3gpp2": ["3g2"], "video/h261": ["h261"], "video/h263": ["h263"], "video/h264": ["h264"], "video/iso.segment": ["m4s"], "video/jpeg": ["jpgv"], "video/jpm": ["*jpm", "jpgm"], "video/mj2": ["mj2", "mjp2"], "video/mp2t": ["ts"], "video/mp4": ["mp4", "mp4v", "mpg4"], "video/mpeg": ["mpeg", "mpg", "mpe", "m1v", "m2v"], "video/ogg": ["ogv"], "video/quicktime": ["qt", "mov"], "video/webm": ["webm"] };
-  }
-});
-
-// node_modules/mime/types/other.js
-var require_other = __commonJS({
-  "node_modules/mime/types/other.js"(exports2, module2) {
-    module2.exports = { "application/prs.cww": ["cww"], "application/vnd.1000minds.decision-model+xml": ["1km"], "application/vnd.3gpp.pic-bw-large": ["plb"], "application/vnd.3gpp.pic-bw-small": ["psb"], "application/vnd.3gpp.pic-bw-var": ["pvb"], "application/vnd.3gpp2.tcap": ["tcap"], "application/vnd.3m.post-it-notes": ["pwn"], "application/vnd.accpac.simply.aso": ["aso"], "application/vnd.accpac.simply.imp": ["imp"], "application/vnd.acucobol": ["acu"], "application/vnd.acucorp": ["atc", "acutc"], "application/vnd.adobe.air-application-installer-package+zip": ["air"], "application/vnd.adobe.formscentral.fcdt": ["fcdt"], "application/vnd.adobe.fxp": ["fxp", "fxpl"], "application/vnd.adobe.xdp+xml": ["xdp"], "application/vnd.adobe.xfdf": ["xfdf"], "application/vnd.ahead.space": ["ahead"], "application/vnd.airzip.filesecure.azf": ["azf"], "application/vnd.airzip.filesecure.azs": ["azs"], "application/vnd.amazon.ebook": ["azw"], "application/vnd.americandynamics.acc": ["acc"], "application/vnd.amiga.ami": ["ami"], "application/vnd.android.package-archive": ["apk"], "application/vnd.anser-web-certificate-issue-initiation": ["cii"], "application/vnd.anser-web-funds-transfer-initiation": ["fti"], "application/vnd.antix.game-component": ["atx"], "application/vnd.apple.installer+xml": ["mpkg"], "application/vnd.apple.keynote": ["key"], "application/vnd.apple.mpegurl": ["m3u8"], "application/vnd.apple.numbers": ["numbers"], "application/vnd.apple.pages": ["pages"], "application/vnd.apple.pkpass": ["pkpass"], "application/vnd.aristanetworks.swi": ["swi"], "application/vnd.astraea-software.iota": ["iota"], "application/vnd.audiograph": ["aep"], "application/vnd.balsamiq.bmml+xml": ["bmml"], "application/vnd.blueice.multipass": ["mpm"], "application/vnd.bmi": ["bmi"], "application/vnd.businessobjects": ["rep"], "application/vnd.chemdraw+xml": ["cdxml"], "application/vnd.chipnuts.karaoke-mmd": ["mmd"], "application/vnd.cinderella": ["cdy"], "application/vnd.citationstyles.style+xml": ["csl"], "application/vnd.claymore": ["cla"], "application/vnd.cloanto.rp9": ["rp9"], "application/vnd.clonk.c4group": ["c4g", "c4d", "c4f", "c4p", "c4u"], "application/vnd.cluetrust.cartomobile-config": ["c11amc"], "application/vnd.cluetrust.cartomobile-config-pkg": ["c11amz"], "application/vnd.commonspace": ["csp"], "application/vnd.contact.cmsg": ["cdbcmsg"], "application/vnd.cosmocaller": ["cmc"], "application/vnd.crick.clicker": ["clkx"], "application/vnd.crick.clicker.keyboard": ["clkk"], "application/vnd.crick.clicker.palette": ["clkp"], "application/vnd.crick.clicker.template": ["clkt"], "application/vnd.crick.clicker.wordbank": ["clkw"], "application/vnd.criticaltools.wbs+xml": ["wbs"], "application/vnd.ctc-posml": ["pml"], "application/vnd.cups-ppd": ["ppd"], "application/vnd.curl.car": ["car"], "application/vnd.curl.pcurl": ["pcurl"], "application/vnd.dart": ["dart"], "application/vnd.data-vision.rdz": ["rdz"], "application/vnd.dbf": ["dbf"], "application/vnd.dece.data": ["uvf", "uvvf", "uvd", "uvvd"], "application/vnd.dece.ttml+xml": ["uvt", "uvvt"], "application/vnd.dece.unspecified": ["uvx", "uvvx"], "application/vnd.dece.zip": ["uvz", "uvvz"], "application/vnd.denovo.fcselayout-link": ["fe_launch"], "application/vnd.dna": ["dna"], "application/vnd.dolby.mlp": ["mlp"], "application/vnd.dpgraph": ["dpg"], "application/vnd.dreamfactory": ["dfac"], "application/vnd.ds-keypoint": ["kpxx"], "application/vnd.dvb.ait": ["ait"], "application/vnd.dvb.service": ["svc"], "application/vnd.dynageo": ["geo"], "application/vnd.ecowin.chart": ["mag"], "application/vnd.enliven": ["nml"], "application/vnd.epson.esf": ["esf"], "application/vnd.epson.msf": ["msf"], "application/vnd.epson.quickanime": ["qam"], "application/vnd.epson.salt": ["slt"], "application/vnd.epson.ssf": ["ssf"], "application/vnd.eszigno3+xml": ["es3", "et3"], "application/vnd.ezpix-album": ["ez2"], "application/vnd.ezpix-package": ["ez3"], "application/vnd.fdf": ["fdf"], "application/vnd.fdsn.mseed": ["mseed"], "application/vnd.fdsn.seed": ["seed", "dataless"], "application/vnd.flographit": ["gph"], "application/vnd.fluxtime.clip": ["ftc"], "application/vnd.framemaker": ["fm", "frame", "maker", "book"], "application/vnd.frogans.fnc": ["fnc"], "application/vnd.frogans.ltf": ["ltf"], "application/vnd.fsc.weblaunch": ["fsc"], "application/vnd.fujitsu.oasys": ["oas"], "application/vnd.fujitsu.oasys2": ["oa2"], "application/vnd.fujitsu.oasys3": ["oa3"], "application/vnd.fujitsu.oasysgp": ["fg5"], "application/vnd.fujitsu.oasysprs": ["bh2"], "application/vnd.fujixerox.ddd": ["ddd"], "application/vnd.fujixerox.docuworks": ["xdw"], "application/vnd.fujixerox.docuworks.binder": ["xbd"], "application/vnd.fuzzysheet": ["fzs"], "application/vnd.genomatix.tuxedo": ["txd"], "application/vnd.geogebra.file": ["ggb"], "application/vnd.geogebra.tool": ["ggt"], "application/vnd.geometry-explorer": ["gex", "gre"], "application/vnd.geonext": ["gxt"], "application/vnd.geoplan": ["g2w"], "application/vnd.geospace": ["g3w"], "application/vnd.gmx": ["gmx"], "application/vnd.google-apps.document": ["gdoc"], "application/vnd.google-apps.presentation": ["gslides"], "application/vnd.google-apps.spreadsheet": ["gsheet"], "application/vnd.google-earth.kml+xml": ["kml"], "application/vnd.google-earth.kmz": ["kmz"], "application/vnd.grafeq": ["gqf", "gqs"], "application/vnd.groove-account": ["gac"], "application/vnd.groove-help": ["ghf"], "application/vnd.groove-identity-message": ["gim"], "application/vnd.groove-injector": ["grv"], "application/vnd.groove-tool-message": ["gtm"], "application/vnd.groove-tool-template": ["tpl"], "application/vnd.groove-vcard": ["vcg"], "application/vnd.hal+xml": ["hal"], "application/vnd.handheld-entertainment+xml": ["zmm"], "application/vnd.hbci": ["hbci"], "application/vnd.hhe.lesson-player": ["les"], "application/vnd.hp-hpgl": ["hpgl"], "application/vnd.hp-hpid": ["hpid"], "application/vnd.hp-hps": ["hps"], "application/vnd.hp-jlyt": ["jlt"], "application/vnd.hp-pcl": ["pcl"], "application/vnd.hp-pclxl": ["pclxl"], "application/vnd.hydrostatix.sof-data": ["sfd-hdstx"], "application/vnd.ibm.minipay": ["mpy"], "application/vnd.ibm.modcap": ["afp", "listafp", "list3820"], "application/vnd.ibm.rights-management": ["irm"], "application/vnd.ibm.secure-container": ["sc"], "application/vnd.iccprofile": ["icc", "icm"], "application/vnd.igloader": ["igl"], "application/vnd.immervision-ivp": ["ivp"], "application/vnd.immervision-ivu": ["ivu"], "application/vnd.insors.igm": ["igm"], "application/vnd.intercon.formnet": ["xpw", "xpx"], "application/vnd.intergeo": ["i2g"], "application/vnd.intu.qbo": ["qbo"], "application/vnd.intu.qfx": ["qfx"], "application/vnd.ipunplugged.rcprofile": ["rcprofile"], "application/vnd.irepository.package+xml": ["irp"], "application/vnd.is-xpr": ["xpr"], "application/vnd.isac.fcs": ["fcs"], "application/vnd.jam": ["jam"], "application/vnd.jcp.javame.midlet-rms": ["rms"], "application/vnd.jisp": ["jisp"], "application/vnd.joost.joda-archive": ["joda"], "application/vnd.kahootz": ["ktz", "ktr"], "application/vnd.kde.karbon": ["karbon"], "application/vnd.kde.kchart": ["chrt"], "application/vnd.kde.kformula": ["kfo"], "application/vnd.kde.kivio": ["flw"], "application/vnd.kde.kontour": ["kon"], "application/vnd.kde.kpresenter": ["kpr", "kpt"], "application/vnd.kde.kspread": ["ksp"], "application/vnd.kde.kword": ["kwd", "kwt"], "application/vnd.kenameaapp": ["htke"], "application/vnd.kidspiration": ["kia"], "application/vnd.kinar": ["kne", "knp"], "application/vnd.koan": ["skp", "skd", "skt", "skm"], "application/vnd.kodak-descriptor": ["sse"], "application/vnd.las.las+xml": ["lasxml"], "application/vnd.llamagraphics.life-balance.desktop": ["lbd"], "application/vnd.llamagraphics.life-balance.exchange+xml": ["lbe"], "application/vnd.lotus-1-2-3": ["123"], "application/vnd.lotus-approach": ["apr"], "application/vnd.lotus-freelance": ["pre"], "application/vnd.lotus-notes": ["nsf"], "application/vnd.lotus-organizer": ["org"], "application/vnd.lotus-screencam": ["scm"], "application/vnd.lotus-wordpro": ["lwp"], "application/vnd.macports.portpkg": ["portpkg"], "application/vnd.mapbox-vector-tile": ["mvt"], "application/vnd.mcd": ["mcd"], "application/vnd.medcalcdata": ["mc1"], "application/vnd.mediastation.cdkey": ["cdkey"], "application/vnd.mfer": ["mwf"], "application/vnd.mfmp": ["mfm"], "application/vnd.micrografx.flo": ["flo"], "application/vnd.micrografx.igx": ["igx"], "application/vnd.mif": ["mif"], "application/vnd.mobius.daf": ["daf"], "application/vnd.mobius.dis": ["dis"], "application/vnd.mobius.mbk": ["mbk"], "application/vnd.mobius.mqy": ["mqy"], "application/vnd.mobius.msl": ["msl"], "application/vnd.mobius.plc": ["plc"], "application/vnd.mobius.txf": ["txf"], "application/vnd.mophun.application": ["mpn"], "application/vnd.mophun.certificate": ["mpc"], "application/vnd.mozilla.xul+xml": ["xul"], "application/vnd.ms-artgalry": ["cil"], "application/vnd.ms-cab-compressed": ["cab"], "application/vnd.ms-excel": ["xls", "xlm", "xla", "xlc", "xlt", "xlw"], "application/vnd.ms-excel.addin.macroenabled.12": ["xlam"], "application/vnd.ms-excel.sheet.binary.macroenabled.12": ["xlsb"], "application/vnd.ms-excel.sheet.macroenabled.12": ["xlsm"], "application/vnd.ms-excel.template.macroenabled.12": ["xltm"], "application/vnd.ms-fontobject": ["eot"], "application/vnd.ms-htmlhelp": ["chm"], "application/vnd.ms-ims": ["ims"], "application/vnd.ms-lrm": ["lrm"], "application/vnd.ms-officetheme": ["thmx"], "application/vnd.ms-outlook": ["msg"], "application/vnd.ms-pki.seccat": ["cat"], "application/vnd.ms-pki.stl": ["*stl"], "application/vnd.ms-powerpoint": ["ppt", "pps", "pot"], "application/vnd.ms-powerpoint.addin.macroenabled.12": ["ppam"], "application/vnd.ms-powerpoint.presentation.macroenabled.12": ["pptm"], "application/vnd.ms-powerpoint.slide.macroenabled.12": ["sldm"], "application/vnd.ms-powerpoint.slideshow.macroenabled.12": ["ppsm"], "application/vnd.ms-powerpoint.template.macroenabled.12": ["potm"], "application/vnd.ms-project": ["mpp", "mpt"], "application/vnd.ms-word.document.macroenabled.12": ["docm"], "application/vnd.ms-word.template.macroenabled.12": ["dotm"], "application/vnd.ms-works": ["wps", "wks", "wcm", "wdb"], "application/vnd.ms-wpl": ["wpl"], "application/vnd.ms-xpsdocument": ["xps"], "application/vnd.mseq": ["mseq"], "application/vnd.musician": ["mus"], "application/vnd.muvee.style": ["msty"], "application/vnd.mynfc": ["taglet"], "application/vnd.neurolanguage.nlu": ["nlu"], "application/vnd.nitf": ["ntf", "nitf"], "application/vnd.noblenet-directory": ["nnd"], "application/vnd.noblenet-sealer": ["nns"], "application/vnd.noblenet-web": ["nnw"], "application/vnd.nokia.n-gage.ac+xml": ["*ac"], "application/vnd.nokia.n-gage.data": ["ngdat"], "application/vnd.nokia.n-gage.symbian.install": ["n-gage"], "application/vnd.nokia.radio-preset": ["rpst"], "application/vnd.nokia.radio-presets": ["rpss"], "application/vnd.novadigm.edm": ["edm"], "application/vnd.novadigm.edx": ["edx"], "application/vnd.novadigm.ext": ["ext"], "application/vnd.oasis.opendocument.chart": ["odc"], "application/vnd.oasis.opendocument.chart-template": ["otc"], "application/vnd.oasis.opendocument.database": ["odb"], "application/vnd.oasis.opendocument.formula": ["odf"], "application/vnd.oasis.opendocument.formula-template": ["odft"], "application/vnd.oasis.opendocument.graphics": ["odg"], "application/vnd.oasis.opendocument.graphics-template": ["otg"], "application/vnd.oasis.opendocument.image": ["odi"], "application/vnd.oasis.opendocument.image-template": ["oti"], "application/vnd.oasis.opendocument.presentation": ["odp"], "application/vnd.oasis.opendocument.presentation-template": ["otp"], "application/vnd.oasis.opendocument.spreadsheet": ["ods"], "application/vnd.oasis.opendocument.spreadsheet-template": ["ots"], "application/vnd.oasis.opendocument.text": ["odt"], "application/vnd.oasis.opendocument.text-master": ["odm"], "application/vnd.oasis.opendocument.text-template": ["ott"], "application/vnd.oasis.opendocument.text-web": ["oth"], "application/vnd.olpc-sugar": ["xo"], "application/vnd.oma.dd2+xml": ["dd2"], "application/vnd.openblox.game+xml": ["obgx"], "application/vnd.openofficeorg.extension": ["oxt"], "application/vnd.openstreetmap.data+xml": ["osm"], "application/vnd.openxmlformats-officedocument.presentationml.presentation": ["pptx"], "application/vnd.openxmlformats-officedocument.presentationml.slide": ["sldx"], "application/vnd.openxmlformats-officedocument.presentationml.slideshow": ["ppsx"], "application/vnd.openxmlformats-officedocument.presentationml.template": ["potx"], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ["xlsx"], "application/vnd.openxmlformats-officedocument.spreadsheetml.template": ["xltx"], "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ["docx"], "application/vnd.openxmlformats-officedocument.wordprocessingml.template": ["dotx"], "application/vnd.osgeo.mapguide.package": ["mgp"], "application/vnd.osgi.dp": ["dp"], "application/vnd.osgi.subsystem": ["esa"], "application/vnd.palm": ["pdb", "pqa", "oprc"], "application/vnd.pawaafile": ["paw"], "application/vnd.pg.format": ["str"], "application/vnd.pg.osasli": ["ei6"], "application/vnd.picsel": ["efif"], "application/vnd.pmi.widget": ["wg"], "application/vnd.pocketlearn": ["plf"], "application/vnd.powerbuilder6": ["pbd"], "application/vnd.previewsystems.box": ["box"], "application/vnd.proteus.magazine": ["mgz"], "application/vnd.publishare-delta-tree": ["qps"], "application/vnd.pvi.ptid1": ["ptid"], "application/vnd.quark.quarkxpress": ["qxd", "qxt", "qwd", "qwt", "qxl", "qxb"], "application/vnd.rar": ["rar"], "application/vnd.realvnc.bed": ["bed"], "application/vnd.recordare.musicxml": ["mxl"], "application/vnd.recordare.musicxml+xml": ["musicxml"], "application/vnd.rig.cryptonote": ["cryptonote"], "application/vnd.rim.cod": ["cod"], "application/vnd.rn-realmedia": ["rm"], "application/vnd.rn-realmedia-vbr": ["rmvb"], "application/vnd.route66.link66+xml": ["link66"], "application/vnd.sailingtracker.track": ["st"], "application/vnd.seemail": ["see"], "application/vnd.sema": ["sema"], "application/vnd.semd": ["semd"], "application/vnd.semf": ["semf"], "application/vnd.shana.informed.formdata": ["ifm"], "application/vnd.shana.informed.formtemplate": ["itp"], "application/vnd.shana.informed.interchange": ["iif"], "application/vnd.shana.informed.package": ["ipk"], "application/vnd.simtech-mindmapper": ["twd", "twds"], "application/vnd.smaf": ["mmf"], "application/vnd.smart.teacher": ["teacher"], "application/vnd.software602.filler.form+xml": ["fo"], "application/vnd.solent.sdkm+xml": ["sdkm", "sdkd"], "application/vnd.spotfire.dxp": ["dxp"], "application/vnd.spotfire.sfs": ["sfs"], "application/vnd.stardivision.calc": ["sdc"], "application/vnd.stardivision.draw": ["sda"], "application/vnd.stardivision.impress": ["sdd"], "application/vnd.stardivision.math": ["smf"], "application/vnd.stardivision.writer": ["sdw", "vor"], "application/vnd.stardivision.writer-global": ["sgl"], "application/vnd.stepmania.package": ["smzip"], "application/vnd.stepmania.stepchart": ["sm"], "application/vnd.sun.wadl+xml": ["wadl"], "application/vnd.sun.xml.calc": ["sxc"], "application/vnd.sun.xml.calc.template": ["stc"], "application/vnd.sun.xml.draw": ["sxd"], "application/vnd.sun.xml.draw.template": ["std"], "application/vnd.sun.xml.impress": ["sxi"], "application/vnd.sun.xml.impress.template": ["sti"], "application/vnd.sun.xml.math": ["sxm"], "application/vnd.sun.xml.writer": ["sxw"], "application/vnd.sun.xml.writer.global": ["sxg"], "application/vnd.sun.xml.writer.template": ["stw"], "application/vnd.sus-calendar": ["sus", "susp"], "application/vnd.svd": ["svd"], "application/vnd.symbian.install": ["sis", "sisx"], "application/vnd.syncml+xml": ["xsm"], "application/vnd.syncml.dm+wbxml": ["bdm"], "application/vnd.syncml.dm+xml": ["xdm"], "application/vnd.syncml.dmddf+xml": ["ddf"], "application/vnd.tao.intent-module-archive": ["tao"], "application/vnd.tcpdump.pcap": ["pcap", "cap", "dmp"], "application/vnd.tmobile-livetv": ["tmo"], "application/vnd.trid.tpt": ["tpt"], "application/vnd.triscape.mxs": ["mxs"], "application/vnd.trueapp": ["tra"], "application/vnd.ufdl": ["ufd", "ufdl"], "application/vnd.uiq.theme": ["utz"], "application/vnd.umajin": ["umj"], "application/vnd.unity": ["unityweb"], "application/vnd.uoml+xml": ["uoml"], "application/vnd.vcx": ["vcx"], "application/vnd.visio": ["vsd", "vst", "vss", "vsw"], "application/vnd.visionary": ["vis"], "application/vnd.vsf": ["vsf"], "application/vnd.wap.wbxml": ["wbxml"], "application/vnd.wap.wmlc": ["wmlc"], "application/vnd.wap.wmlscriptc": ["wmlsc"], "application/vnd.webturbo": ["wtb"], "application/vnd.wolfram.player": ["nbp"], "application/vnd.wordperfect": ["wpd"], "application/vnd.wqd": ["wqd"], "application/vnd.wt.stf": ["stf"], "application/vnd.xara": ["xar"], "application/vnd.xfdl": ["xfdl"], "application/vnd.yamaha.hv-dic": ["hvd"], "application/vnd.yamaha.hv-script": ["hvs"], "application/vnd.yamaha.hv-voice": ["hvp"], "application/vnd.yamaha.openscoreformat": ["osf"], "application/vnd.yamaha.openscoreformat.osfpvg+xml": ["osfpvg"], "application/vnd.yamaha.smaf-audio": ["saf"], "application/vnd.yamaha.smaf-phrase": ["spf"], "application/vnd.yellowriver-custom-menu": ["cmp"], "application/vnd.zul": ["zir", "zirz"], "application/vnd.zzazz.deck+xml": ["zaz"], "application/x-7z-compressed": ["7z"], "application/x-abiword": ["abw"], "application/x-ace-compressed": ["ace"], "application/x-apple-diskimage": ["*dmg"], "application/x-arj": ["arj"], "application/x-authorware-bin": ["aab", "x32", "u32", "vox"], "application/x-authorware-map": ["aam"], "application/x-authorware-seg": ["aas"], "application/x-bcpio": ["bcpio"], "application/x-bdoc": ["*bdoc"], "application/x-bittorrent": ["torrent"], "application/x-blorb": ["blb", "blorb"], "application/x-bzip": ["bz"], "application/x-bzip2": ["bz2", "boz"], "application/x-cbr": ["cbr", "cba", "cbt", "cbz", "cb7"], "application/x-cdlink": ["vcd"], "application/x-cfs-compressed": ["cfs"], "application/x-chat": ["chat"], "application/x-chess-pgn": ["pgn"], "application/x-chrome-extension": ["crx"], "application/x-cocoa": ["cco"], "application/x-conference": ["nsc"], "application/x-cpio": ["cpio"], "application/x-csh": ["csh"], "application/x-debian-package": ["*deb", "udeb"], "application/x-dgc-compressed": ["dgc"], "application/x-director": ["dir", "dcr", "dxr", "cst", "cct", "cxt", "w3d", "fgd", "swa"], "application/x-doom": ["wad"], "application/x-dtbncx+xml": ["ncx"], "application/x-dtbook+xml": ["dtb"], "application/x-dtbresource+xml": ["res"], "application/x-dvi": ["dvi"], "application/x-envoy": ["evy"], "application/x-eva": ["eva"], "application/x-font-bdf": ["bdf"], "application/x-font-ghostscript": ["gsf"], "application/x-font-linux-psf": ["psf"], "application/x-font-pcf": ["pcf"], "application/x-font-snf": ["snf"], "application/x-font-type1": ["pfa", "pfb", "pfm", "afm"], "application/x-freearc": ["arc"], "application/x-futuresplash": ["spl"], "application/x-gca-compressed": ["gca"], "application/x-glulx": ["ulx"], "application/x-gnumeric": ["gnumeric"], "application/x-gramps-xml": ["gramps"], "application/x-gtar": ["gtar"], "application/x-hdf": ["hdf"], "application/x-httpd-php": ["php"], "application/x-install-instructions": ["install"], "application/x-iso9660-image": ["*iso"], "application/x-iwork-keynote-sffkey": ["*key"], "application/x-iwork-numbers-sffnumbers": ["*numbers"], "application/x-iwork-pages-sffpages": ["*pages"], "application/x-java-archive-diff": ["jardiff"], "application/x-java-jnlp-file": ["jnlp"], "application/x-keepass2": ["kdbx"], "application/x-latex": ["latex"], "application/x-lua-bytecode": ["luac"], "application/x-lzh-compressed": ["lzh", "lha"], "application/x-makeself": ["run"], "application/x-mie": ["mie"], "application/x-mobipocket-ebook": ["prc", "mobi"], "application/x-ms-application": ["application"], "application/x-ms-shortcut": ["lnk"], "application/x-ms-wmd": ["wmd"], "application/x-ms-wmz": ["wmz"], "application/x-ms-xbap": ["xbap"], "application/x-msaccess": ["mdb"], "application/x-msbinder": ["obd"], "application/x-mscardfile": ["crd"], "application/x-msclip": ["clp"], "application/x-msdos-program": ["*exe"], "application/x-msdownload": ["*exe", "*dll", "com", "bat", "*msi"], "application/x-msmediaview": ["mvb", "m13", "m14"], "application/x-msmetafile": ["*wmf", "*wmz", "*emf", "emz"], "application/x-msmoney": ["mny"], "application/x-mspublisher": ["pub"], "application/x-msschedule": ["scd"], "application/x-msterminal": ["trm"], "application/x-mswrite": ["wri"], "application/x-netcdf": ["nc", "cdf"], "application/x-ns-proxy-autoconfig": ["pac"], "application/x-nzb": ["nzb"], "application/x-perl": ["pl", "pm"], "application/x-pilot": ["*prc", "*pdb"], "application/x-pkcs12": ["p12", "pfx"], "application/x-pkcs7-certificates": ["p7b", "spc"], "application/x-pkcs7-certreqresp": ["p7r"], "application/x-rar-compressed": ["*rar"], "application/x-redhat-package-manager": ["rpm"], "application/x-research-info-systems": ["ris"], "application/x-sea": ["sea"], "application/x-sh": ["sh"], "application/x-shar": ["shar"], "application/x-shockwave-flash": ["swf"], "application/x-silverlight-app": ["xap"], "application/x-sql": ["sql"], "application/x-stuffit": ["sit"], "application/x-stuffitx": ["sitx"], "application/x-subrip": ["srt"], "application/x-sv4cpio": ["sv4cpio"], "application/x-sv4crc": ["sv4crc"], "application/x-t3vm-image": ["t3"], "application/x-tads": ["gam"], "application/x-tar": ["tar"], "application/x-tcl": ["tcl", "tk"], "application/x-tex": ["tex"], "application/x-tex-tfm": ["tfm"], "application/x-texinfo": ["texinfo", "texi"], "application/x-tgif": ["*obj"], "application/x-ustar": ["ustar"], "application/x-virtualbox-hdd": ["hdd"], "application/x-virtualbox-ova": ["ova"], "application/x-virtualbox-ovf": ["ovf"], "application/x-virtualbox-vbox": ["vbox"], "application/x-virtualbox-vbox-extpack": ["vbox-extpack"], "application/x-virtualbox-vdi": ["vdi"], "application/x-virtualbox-vhd": ["vhd"], "application/x-virtualbox-vmdk": ["vmdk"], "application/x-wais-source": ["src"], "application/x-web-app-manifest+json": ["webapp"], "application/x-x509-ca-cert": ["der", "crt", "pem"], "application/x-xfig": ["fig"], "application/x-xliff+xml": ["*xlf"], "application/x-xpinstall": ["xpi"], "application/x-xz": ["xz"], "application/x-zmachine": ["z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8"], "audio/vnd.dece.audio": ["uva", "uvva"], "audio/vnd.digital-winds": ["eol"], "audio/vnd.dra": ["dra"], "audio/vnd.dts": ["dts"], "audio/vnd.dts.hd": ["dtshd"], "audio/vnd.lucent.voice": ["lvp"], "audio/vnd.ms-playready.media.pya": ["pya"], "audio/vnd.nuera.ecelp4800": ["ecelp4800"], "audio/vnd.nuera.ecelp7470": ["ecelp7470"], "audio/vnd.nuera.ecelp9600": ["ecelp9600"], "audio/vnd.rip": ["rip"], "audio/x-aac": ["aac"], "audio/x-aiff": ["aif", "aiff", "aifc"], "audio/x-caf": ["caf"], "audio/x-flac": ["flac"], "audio/x-m4a": ["*m4a"], "audio/x-matroska": ["mka"], "audio/x-mpegurl": ["m3u"], "audio/x-ms-wax": ["wax"], "audio/x-ms-wma": ["wma"], "audio/x-pn-realaudio": ["ram", "ra"], "audio/x-pn-realaudio-plugin": ["rmp"], "audio/x-realaudio": ["*ra"], "audio/x-wav": ["*wav"], "chemical/x-cdx": ["cdx"], "chemical/x-cif": ["cif"], "chemical/x-cmdf": ["cmdf"], "chemical/x-cml": ["cml"], "chemical/x-csml": ["csml"], "chemical/x-xyz": ["xyz"], "image/prs.btif": ["btif"], "image/prs.pti": ["pti"], "image/vnd.adobe.photoshop": ["psd"], "image/vnd.airzip.accelerator.azv": ["azv"], "image/vnd.dece.graphic": ["uvi", "uvvi", "uvg", "uvvg"], "image/vnd.djvu": ["djvu", "djv"], "image/vnd.dvb.subtitle": ["*sub"], "image/vnd.dwg": ["dwg"], "image/vnd.dxf": ["dxf"], "image/vnd.fastbidsheet": ["fbs"], "image/vnd.fpx": ["fpx"], "image/vnd.fst": ["fst"], "image/vnd.fujixerox.edmics-mmr": ["mmr"], "image/vnd.fujixerox.edmics-rlc": ["rlc"], "image/vnd.microsoft.icon": ["ico"], "image/vnd.ms-dds": ["dds"], "image/vnd.ms-modi": ["mdi"], "image/vnd.ms-photo": ["wdp"], "image/vnd.net-fpx": ["npx"], "image/vnd.pco.b16": ["b16"], "image/vnd.tencent.tap": ["tap"], "image/vnd.valve.source.texture": ["vtf"], "image/vnd.wap.wbmp": ["wbmp"], "image/vnd.xiff": ["xif"], "image/vnd.zbrush.pcx": ["pcx"], "image/x-3ds": ["3ds"], "image/x-cmu-raster": ["ras"], "image/x-cmx": ["cmx"], "image/x-freehand": ["fh", "fhc", "fh4", "fh5", "fh7"], "image/x-icon": ["*ico"], "image/x-jng": ["jng"], "image/x-mrsid-image": ["sid"], "image/x-ms-bmp": ["*bmp"], "image/x-pcx": ["*pcx"], "image/x-pict": ["pic", "pct"], "image/x-portable-anymap": ["pnm"], "image/x-portable-bitmap": ["pbm"], "image/x-portable-graymap": ["pgm"], "image/x-portable-pixmap": ["ppm"], "image/x-rgb": ["rgb"], "image/x-tga": ["tga"], "image/x-xbitmap": ["xbm"], "image/x-xpixmap": ["xpm"], "image/x-xwindowdump": ["xwd"], "message/vnd.wfa.wsc": ["wsc"], "model/vnd.collada+xml": ["dae"], "model/vnd.dwf": ["dwf"], "model/vnd.gdl": ["gdl"], "model/vnd.gtw": ["gtw"], "model/vnd.mts": ["mts"], "model/vnd.opengex": ["ogex"], "model/vnd.parasolid.transmit.binary": ["x_b"], "model/vnd.parasolid.transmit.text": ["x_t"], "model/vnd.sap.vds": ["vds"], "model/vnd.usdz+zip": ["usdz"], "model/vnd.valve.source.compiled-map": ["bsp"], "model/vnd.vtu": ["vtu"], "text/prs.lines.tag": ["dsc"], "text/vnd.curl": ["curl"], "text/vnd.curl.dcurl": ["dcurl"], "text/vnd.curl.mcurl": ["mcurl"], "text/vnd.curl.scurl": ["scurl"], "text/vnd.dvb.subtitle": ["sub"], "text/vnd.fly": ["fly"], "text/vnd.fmi.flexstor": ["flx"], "text/vnd.graphviz": ["gv"], "text/vnd.in3d.3dml": ["3dml"], "text/vnd.in3d.spot": ["spot"], "text/vnd.sun.j2me.app-descriptor": ["jad"], "text/vnd.wap.wml": ["wml"], "text/vnd.wap.wmlscript": ["wmls"], "text/x-asm": ["s", "asm"], "text/x-c": ["c", "cc", "cxx", "cpp", "h", "hh", "dic"], "text/x-component": ["htc"], "text/x-fortran": ["f", "for", "f77", "f90"], "text/x-handlebars-template": ["hbs"], "text/x-java-source": ["java"], "text/x-lua": ["lua"], "text/x-markdown": ["mkd"], "text/x-nfo": ["nfo"], "text/x-opml": ["opml"], "text/x-org": ["*org"], "text/x-pascal": ["p", "pas"], "text/x-processing": ["pde"], "text/x-sass": ["sass"], "text/x-scss": ["scss"], "text/x-setext": ["etx"], "text/x-sfv": ["sfv"], "text/x-suse-ymp": ["ymp"], "text/x-uuencode": ["uu"], "text/x-vcalendar": ["vcs"], "text/x-vcard": ["vcf"], "video/vnd.dece.hd": ["uvh", "uvvh"], "video/vnd.dece.mobile": ["uvm", "uvvm"], "video/vnd.dece.pd": ["uvp", "uvvp"], "video/vnd.dece.sd": ["uvs", "uvvs"], "video/vnd.dece.video": ["uvv", "uvvv"], "video/vnd.dvb.file": ["dvb"], "video/vnd.fvt": ["fvt"], "video/vnd.mpegurl": ["mxu", "m4u"], "video/vnd.ms-playready.media.pyv": ["pyv"], "video/vnd.uvvu.mp4": ["uvu", "uvvu"], "video/vnd.vivo": ["viv"], "video/x-f4v": ["f4v"], "video/x-fli": ["fli"], "video/x-flv": ["flv"], "video/x-m4v": ["m4v"], "video/x-matroska": ["mkv", "mk3d", "mks"], "video/x-mng": ["mng"], "video/x-ms-asf": ["asf", "asx"], "video/x-ms-vob": ["vob"], "video/x-ms-wm": ["wm"], "video/x-ms-wmv": ["wmv"], "video/x-ms-wmx": ["wmx"], "video/x-ms-wvx": ["wvx"], "video/x-msvideo": ["avi"], "video/x-sgi-movie": ["movie"], "video/x-smv": ["smv"], "x-conference/x-cooltalk": ["ice"] };
-  }
-});
-
-// node_modules/mime/index.js
-var require_mime = __commonJS({
-  "node_modules/mime/index.js"(exports2, module2) {
-    "use strict";
-    var Mime = require_Mime();
-    module2.exports = new Mime(require_standard(), require_other());
-  }
-});
-
-// node_modules/entities/lib/maps/decode.json
-var require_decode = __commonJS({
-  "node_modules/entities/lib/maps/decode.json"(exports2, module2) {
-    module2.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
-  }
-});
-
-// node_modules/entities/lib/decode_codepoint.js
-var require_decode_codepoint = __commonJS({
-  "node_modules/entities/lib/decode_codepoint.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    var decode_json_1 = __importDefault2(require_decode());
-    var fromCodePoint = (
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      String.fromCodePoint || function(codePoint) {
-        var output = "";
-        if (codePoint > 65535) {
-          codePoint -= 65536;
-          output += String.fromCharCode(codePoint >>> 10 & 1023 | 55296);
-          codePoint = 56320 | codePoint & 1023;
-        }
-        output += String.fromCharCode(codePoint);
-        return output;
-      }
-    );
-    function decodeCodePoint(codePoint) {
-      if (codePoint >= 55296 && codePoint <= 57343 || codePoint > 1114111) {
-        return "\uFFFD";
-      }
-      if (codePoint in decode_json_1.default) {
-        codePoint = decode_json_1.default[codePoint];
-      }
-      return fromCodePoint(codePoint);
-    }
-    exports2.default = decodeCodePoint;
-  }
-});
-
-// node_modules/entities/lib/maps/entities.json
-var require_entities = __commonJS({
-  "node_modules/entities/lib/maps/entities.json"(exports2, module2) {
-    module2.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
-  }
-});
-
-// node_modules/entities/lib/maps/legacy.json
-var require_legacy = __commonJS({
-  "node_modules/entities/lib/maps/legacy.json"(exports2, module2) {
-    module2.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
-  }
-});
-
-// node_modules/entities/lib/maps/xml.json
-var require_xml = __commonJS({
-  "node_modules/entities/lib/maps/xml.json"(exports2, module2) {
-    module2.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
-  }
-});
-
-// node_modules/htmlparser2/lib/Tokenizer.js
-var require_Tokenizer = __commonJS({
-  "node_modules/htmlparser2/lib/Tokenizer.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    var decode_codepoint_1 = __importDefault2(require_decode_codepoint());
-    var entities_json_1 = __importDefault2(require_entities());
-    var legacy_json_1 = __importDefault2(require_legacy());
-    var xml_json_1 = __importDefault2(require_xml());
-    function whitespace(c) {
-      return c === " " || c === "\n" || c === "	" || c === "\f" || c === "\r";
-    }
-    function isASCIIAlpha(c) {
-      return c >= "a" && c <= "z" || c >= "A" && c <= "Z";
-    }
-    function ifElseState(upper, SUCCESS, FAILURE) {
-      var lower = upper.toLowerCase();
-      if (upper === lower) {
-        return function(t, c) {
-          if (c === lower) {
-            t._state = SUCCESS;
-          } else {
-            t._state = FAILURE;
-            t._index--;
-          }
-        };
-      }
-      return function(t, c) {
-        if (c === lower || c === upper) {
-          t._state = SUCCESS;
-        } else {
-          t._state = FAILURE;
-          t._index--;
-        }
-      };
-    }
-    function consumeSpecialNameChar(upper, NEXT_STATE) {
-      var lower = upper.toLowerCase();
-      return function(t, c) {
-        if (c === lower || c === upper) {
-          t._state = NEXT_STATE;
-        } else {
-          t._state = 3;
-          t._index--;
-        }
-      };
-    }
-    var stateBeforeCdata1 = ifElseState(
-      "C",
-      24,
-      16
-      /* InDeclaration */
-    );
-    var stateBeforeCdata2 = ifElseState(
-      "D",
-      25,
-      16
-      /* InDeclaration */
-    );
-    var stateBeforeCdata3 = ifElseState(
-      "A",
-      26,
-      16
-      /* InDeclaration */
-    );
-    var stateBeforeCdata4 = ifElseState(
-      "T",
-      27,
-      16
-      /* InDeclaration */
-    );
-    var stateBeforeCdata5 = ifElseState(
-      "A",
-      28,
-      16
-      /* InDeclaration */
-    );
-    var stateBeforeScript1 = consumeSpecialNameChar(
-      "R",
-      35
-      /* BeforeScript2 */
-    );
-    var stateBeforeScript2 = consumeSpecialNameChar(
-      "I",
-      36
-      /* BeforeScript3 */
-    );
-    var stateBeforeScript3 = consumeSpecialNameChar(
-      "P",
-      37
-      /* BeforeScript4 */
-    );
-    var stateBeforeScript4 = consumeSpecialNameChar(
-      "T",
-      38
-      /* BeforeScript5 */
-    );
-    var stateAfterScript1 = ifElseState(
-      "R",
-      40,
-      1
-      /* Text */
-    );
-    var stateAfterScript2 = ifElseState(
-      "I",
-      41,
-      1
-      /* Text */
-    );
-    var stateAfterScript3 = ifElseState(
-      "P",
-      42,
-      1
-      /* Text */
-    );
-    var stateAfterScript4 = ifElseState(
-      "T",
-      43,
-      1
-      /* Text */
-    );
-    var stateBeforeStyle1 = consumeSpecialNameChar(
-      "Y",
-      45
-      /* BeforeStyle2 */
-    );
-    var stateBeforeStyle2 = consumeSpecialNameChar(
-      "L",
-      46
-      /* BeforeStyle3 */
-    );
-    var stateBeforeStyle3 = consumeSpecialNameChar(
-      "E",
-      47
-      /* BeforeStyle4 */
-    );
-    var stateAfterStyle1 = ifElseState(
-      "Y",
-      49,
-      1
-      /* Text */
-    );
-    var stateAfterStyle2 = ifElseState(
-      "L",
-      50,
-      1
-      /* Text */
-    );
-    var stateAfterStyle3 = ifElseState(
-      "E",
-      51,
-      1
-      /* Text */
-    );
-    var stateBeforeSpecialT = consumeSpecialNameChar(
-      "I",
-      54
-      /* BeforeTitle1 */
-    );
-    var stateBeforeTitle1 = consumeSpecialNameChar(
-      "T",
-      55
-      /* BeforeTitle2 */
-    );
-    var stateBeforeTitle2 = consumeSpecialNameChar(
-      "L",
-      56
-      /* BeforeTitle3 */
-    );
-    var stateBeforeTitle3 = consumeSpecialNameChar(
-      "E",
-      57
-      /* BeforeTitle4 */
-    );
-    var stateAfterSpecialTEnd = ifElseState(
-      "I",
-      58,
-      1
-      /* Text */
-    );
-    var stateAfterTitle1 = ifElseState(
-      "T",
-      59,
-      1
-      /* Text */
-    );
-    var stateAfterTitle2 = ifElseState(
-      "L",
-      60,
-      1
-      /* Text */
-    );
-    var stateAfterTitle3 = ifElseState(
-      "E",
-      61,
-      1
-      /* Text */
-    );
-    var stateBeforeEntity = ifElseState(
-      "#",
-      63,
-      64
-      /* InNamedEntity */
-    );
-    var stateBeforeNumericEntity = ifElseState(
-      "X",
-      66,
-      65
-      /* InNumericEntity */
-    );
-    var Tokenizer = (
-      /** @class */
-      (function() {
-        function Tokenizer2(options, cbs) {
-          var _a;
-          this._state = 1;
-          this.buffer = "";
-          this.sectionStart = 0;
-          this._index = 0;
-          this.bufferOffset = 0;
-          this.baseState = 1;
-          this.special = 1;
-          this.running = true;
-          this.ended = false;
-          this.cbs = cbs;
-          this.xmlMode = !!(options === null || options === void 0 ? void 0 : options.xmlMode);
-          this.decodeEntities = (_a = options === null || options === void 0 ? void 0 : options.decodeEntities) !== null && _a !== void 0 ? _a : true;
-        }
-        Tokenizer2.prototype.reset = function() {
-          this._state = 1;
-          this.buffer = "";
-          this.sectionStart = 0;
-          this._index = 0;
-          this.bufferOffset = 0;
-          this.baseState = 1;
-          this.special = 1;
-          this.running = true;
-          this.ended = false;
-        };
-        Tokenizer2.prototype.write = function(chunk) {
-          if (this.ended)
-            this.cbs.onerror(Error(".write() after done!"));
-          this.buffer += chunk;
-          this.parse();
-        };
-        Tokenizer2.prototype.end = function(chunk) {
-          if (this.ended)
-            this.cbs.onerror(Error(".end() after done!"));
-          if (chunk)
-            this.write(chunk);
-          this.ended = true;
-          if (this.running)
-            this.finish();
-        };
-        Tokenizer2.prototype.pause = function() {
-          this.running = false;
-        };
-        Tokenizer2.prototype.resume = function() {
-          this.running = true;
-          if (this._index < this.buffer.length) {
-            this.parse();
-          }
-          if (this.ended) {
-            this.finish();
-          }
-        };
-        Tokenizer2.prototype.getAbsoluteIndex = function() {
-          return this.bufferOffset + this._index;
-        };
-        Tokenizer2.prototype.stateText = function(c) {
-          if (c === "<") {
-            if (this._index > this.sectionStart) {
-              this.cbs.ontext(this.getSection());
-            }
-            this._state = 2;
-            this.sectionStart = this._index;
-          } else if (this.decodeEntities && c === "&" && (this.special === 1 || this.special === 4)) {
-            if (this._index > this.sectionStart) {
-              this.cbs.ontext(this.getSection());
-            }
-            this.baseState = 1;
-            this._state = 62;
-            this.sectionStart = this._index;
-          }
-        };
-        Tokenizer2.prototype.isTagStartChar = function(c) {
-          return isASCIIAlpha(c) || this.xmlMode && !whitespace(c) && c !== "/" && c !== ">";
-        };
-        Tokenizer2.prototype.stateBeforeTagName = function(c) {
-          if (c === "/") {
-            this._state = 5;
-          } else if (c === "<") {
-            this.cbs.ontext(this.getSection());
-            this.sectionStart = this._index;
-          } else if (c === ">" || this.special !== 1 || whitespace(c)) {
-            this._state = 1;
-          } else if (c === "!") {
-            this._state = 15;
-            this.sectionStart = this._index + 1;
-          } else if (c === "?") {
-            this._state = 17;
-            this.sectionStart = this._index + 1;
-          } else if (!this.isTagStartChar(c)) {
-            this._state = 1;
-          } else {
-            this._state = !this.xmlMode && (c === "s" || c === "S") ? 32 : !this.xmlMode && (c === "t" || c === "T") ? 52 : 3;
-            this.sectionStart = this._index;
-          }
-        };
-        Tokenizer2.prototype.stateInTagName = function(c) {
-          if (c === "/" || c === ">" || whitespace(c)) {
-            this.emitToken("onopentagname");
-            this._state = 8;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeClosingTagName = function(c) {
-          if (whitespace(c)) {
-          } else if (c === ">") {
-            this._state = 1;
-          } else if (this.special !== 1) {
-            if (this.special !== 4 && (c === "s" || c === "S")) {
-              this._state = 33;
-            } else if (this.special === 4 && (c === "t" || c === "T")) {
-              this._state = 53;
-            } else {
-              this._state = 1;
-              this._index--;
-            }
-          } else if (!this.isTagStartChar(c)) {
-            this._state = 20;
-            this.sectionStart = this._index;
-          } else {
-            this._state = 6;
-            this.sectionStart = this._index;
-          }
-        };
-        Tokenizer2.prototype.stateInClosingTagName = function(c) {
-          if (c === ">" || whitespace(c)) {
-            this.emitToken("onclosetag");
-            this._state = 7;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.stateAfterClosingTagName = function(c) {
-          if (c === ">") {
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeAttributeName = function(c) {
-          if (c === ">") {
-            this.cbs.onopentagend();
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-          } else if (c === "/") {
-            this._state = 4;
-          } else if (!whitespace(c)) {
-            this._state = 9;
-            this.sectionStart = this._index;
-          }
-        };
-        Tokenizer2.prototype.stateInSelfClosingTag = function(c) {
-          if (c === ">") {
-            this.cbs.onselfclosingtag();
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-            this.special = 1;
-          } else if (!whitespace(c)) {
-            this._state = 8;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.stateInAttributeName = function(c) {
-          if (c === "=" || c === "/" || c === ">" || whitespace(c)) {
-            this.cbs.onattribname(this.getSection());
-            this.sectionStart = -1;
-            this._state = 10;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.stateAfterAttributeName = function(c) {
-          if (c === "=") {
-            this._state = 11;
-          } else if (c === "/" || c === ">") {
-            this.cbs.onattribend(void 0);
-            this._state = 8;
-            this._index--;
-          } else if (!whitespace(c)) {
-            this.cbs.onattribend(void 0);
-            this._state = 9;
-            this.sectionStart = this._index;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeAttributeValue = function(c) {
-          if (c === '"') {
-            this._state = 12;
-            this.sectionStart = this._index + 1;
-          } else if (c === "'") {
-            this._state = 13;
-            this.sectionStart = this._index + 1;
-          } else if (!whitespace(c)) {
-            this._state = 14;
-            this.sectionStart = this._index;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.handleInAttributeValue = function(c, quote) {
-          if (c === quote) {
-            this.emitToken("onattribdata");
-            this.cbs.onattribend(quote);
-            this._state = 8;
-          } else if (this.decodeEntities && c === "&") {
-            this.emitToken("onattribdata");
-            this.baseState = this._state;
-            this._state = 62;
-            this.sectionStart = this._index;
-          }
-        };
-        Tokenizer2.prototype.stateInAttributeValueDoubleQuotes = function(c) {
-          this.handleInAttributeValue(c, '"');
-        };
-        Tokenizer2.prototype.stateInAttributeValueSingleQuotes = function(c) {
-          this.handleInAttributeValue(c, "'");
-        };
-        Tokenizer2.prototype.stateInAttributeValueNoQuotes = function(c) {
-          if (whitespace(c) || c === ">") {
-            this.emitToken("onattribdata");
-            this.cbs.onattribend(null);
-            this._state = 8;
-            this._index--;
-          } else if (this.decodeEntities && c === "&") {
-            this.emitToken("onattribdata");
-            this.baseState = this._state;
-            this._state = 62;
-            this.sectionStart = this._index;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeDeclaration = function(c) {
-          this._state = c === "[" ? 23 : c === "-" ? 18 : 16;
-        };
-        Tokenizer2.prototype.stateInDeclaration = function(c) {
-          if (c === ">") {
-            this.cbs.ondeclaration(this.getSection());
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-          }
-        };
-        Tokenizer2.prototype.stateInProcessingInstruction = function(c) {
-          if (c === ">") {
-            this.cbs.onprocessinginstruction(this.getSection());
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeComment = function(c) {
-          if (c === "-") {
-            this._state = 19;
-            this.sectionStart = this._index + 1;
-          } else {
-            this._state = 16;
-          }
-        };
-        Tokenizer2.prototype.stateInComment = function(c) {
-          if (c === "-")
-            this._state = 21;
-        };
-        Tokenizer2.prototype.stateInSpecialComment = function(c) {
-          if (c === ">") {
-            this.cbs.oncomment(this.buffer.substring(this.sectionStart, this._index));
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-          }
-        };
-        Tokenizer2.prototype.stateAfterComment1 = function(c) {
-          if (c === "-") {
-            this._state = 22;
-          } else {
-            this._state = 19;
-          }
-        };
-        Tokenizer2.prototype.stateAfterComment2 = function(c) {
-          if (c === ">") {
-            this.cbs.oncomment(this.buffer.substring(this.sectionStart, this._index - 2));
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-          } else if (c !== "-") {
-            this._state = 19;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeCdata6 = function(c) {
-          if (c === "[") {
-            this._state = 29;
-            this.sectionStart = this._index + 1;
-          } else {
-            this._state = 16;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.stateInCdata = function(c) {
-          if (c === "]")
-            this._state = 30;
-        };
-        Tokenizer2.prototype.stateAfterCdata1 = function(c) {
-          if (c === "]")
-            this._state = 31;
-          else
-            this._state = 29;
-        };
-        Tokenizer2.prototype.stateAfterCdata2 = function(c) {
-          if (c === ">") {
-            this.cbs.oncdata(this.buffer.substring(this.sectionStart, this._index - 2));
-            this._state = 1;
-            this.sectionStart = this._index + 1;
-          } else if (c !== "]") {
-            this._state = 29;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeSpecialS = function(c) {
-          if (c === "c" || c === "C") {
-            this._state = 34;
-          } else if (c === "t" || c === "T") {
-            this._state = 44;
-          } else {
-            this._state = 3;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.stateBeforeSpecialSEnd = function(c) {
-          if (this.special === 2 && (c === "c" || c === "C")) {
-            this._state = 39;
-          } else if (this.special === 3 && (c === "t" || c === "T")) {
-            this._state = 48;
-          } else
-            this._state = 1;
-        };
-        Tokenizer2.prototype.stateBeforeSpecialLast = function(c, special) {
-          if (c === "/" || c === ">" || whitespace(c)) {
-            this.special = special;
-          }
-          this._state = 3;
-          this._index--;
-        };
-        Tokenizer2.prototype.stateAfterSpecialLast = function(c, sectionStartOffset) {
-          if (c === ">" || whitespace(c)) {
-            this.special = 1;
-            this._state = 6;
-            this.sectionStart = this._index - sectionStartOffset;
-            this._index--;
-          } else
-            this._state = 1;
-        };
-        Tokenizer2.prototype.parseFixedEntity = function(map) {
-          if (map === void 0) {
-            map = this.xmlMode ? xml_json_1.default : entities_json_1.default;
-          }
-          if (this.sectionStart + 1 < this._index) {
-            var entity = this.buffer.substring(this.sectionStart + 1, this._index);
-            if (Object.prototype.hasOwnProperty.call(map, entity)) {
-              this.emitPartial(map[entity]);
-              this.sectionStart = this._index + 1;
-            }
-          }
-        };
-        Tokenizer2.prototype.parseLegacyEntity = function() {
-          var start = this.sectionStart + 1;
-          var limit = Math.min(this._index - start, 6);
-          while (limit >= 2) {
-            var entity = this.buffer.substr(start, limit);
-            if (Object.prototype.hasOwnProperty.call(legacy_json_1.default, entity)) {
-              this.emitPartial(legacy_json_1.default[entity]);
-              this.sectionStart += limit + 1;
-              return;
-            }
-            limit--;
-          }
-        };
-        Tokenizer2.prototype.stateInNamedEntity = function(c) {
-          if (c === ";") {
-            this.parseFixedEntity();
-            if (this.baseState === 1 && this.sectionStart + 1 < this._index && !this.xmlMode) {
-              this.parseLegacyEntity();
-            }
-            this._state = this.baseState;
-          } else if ((c < "0" || c > "9") && !isASCIIAlpha(c)) {
-            if (this.xmlMode || this.sectionStart + 1 === this._index) {
-            } else if (this.baseState !== 1) {
-              if (c !== "=") {
-                this.parseFixedEntity(legacy_json_1.default);
-              }
-            } else {
-              this.parseLegacyEntity();
-            }
-            this._state = this.baseState;
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.decodeNumericEntity = function(offset, base, strict) {
-          var sectionStart = this.sectionStart + offset;
-          if (sectionStart !== this._index) {
-            var entity = this.buffer.substring(sectionStart, this._index);
-            var parsed = parseInt(entity, base);
-            this.emitPartial(decode_codepoint_1.default(parsed));
-            this.sectionStart = strict ? this._index + 1 : this._index;
-          }
-          this._state = this.baseState;
-        };
-        Tokenizer2.prototype.stateInNumericEntity = function(c) {
-          if (c === ";") {
-            this.decodeNumericEntity(2, 10, true);
-          } else if (c < "0" || c > "9") {
-            if (!this.xmlMode) {
-              this.decodeNumericEntity(2, 10, false);
-            } else {
-              this._state = this.baseState;
-            }
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.stateInHexEntity = function(c) {
-          if (c === ";") {
-            this.decodeNumericEntity(3, 16, true);
-          } else if ((c < "a" || c > "f") && (c < "A" || c > "F") && (c < "0" || c > "9")) {
-            if (!this.xmlMode) {
-              this.decodeNumericEntity(3, 16, false);
-            } else {
-              this._state = this.baseState;
-            }
-            this._index--;
-          }
-        };
-        Tokenizer2.prototype.cleanup = function() {
-          if (this.sectionStart < 0) {
-            this.buffer = "";
-            this.bufferOffset += this._index;
-            this._index = 0;
-          } else if (this.running) {
-            if (this._state === 1) {
-              if (this.sectionStart !== this._index) {
-                this.cbs.ontext(this.buffer.substr(this.sectionStart));
-              }
-              this.buffer = "";
-              this.bufferOffset += this._index;
-              this._index = 0;
-            } else if (this.sectionStart === this._index) {
-              this.buffer = "";
-              this.bufferOffset += this._index;
-              this._index = 0;
-            } else {
-              this.buffer = this.buffer.substr(this.sectionStart);
-              this._index -= this.sectionStart;
-              this.bufferOffset += this.sectionStart;
-            }
-            this.sectionStart = 0;
-          }
-        };
-        Tokenizer2.prototype.parse = function() {
-          while (this._index < this.buffer.length && this.running) {
-            var c = this.buffer.charAt(this._index);
-            if (this._state === 1) {
-              this.stateText(c);
-            } else if (this._state === 12) {
-              this.stateInAttributeValueDoubleQuotes(c);
-            } else if (this._state === 9) {
-              this.stateInAttributeName(c);
-            } else if (this._state === 19) {
-              this.stateInComment(c);
-            } else if (this._state === 20) {
-              this.stateInSpecialComment(c);
-            } else if (this._state === 8) {
-              this.stateBeforeAttributeName(c);
-            } else if (this._state === 3) {
-              this.stateInTagName(c);
-            } else if (this._state === 6) {
-              this.stateInClosingTagName(c);
-            } else if (this._state === 2) {
-              this.stateBeforeTagName(c);
-            } else if (this._state === 10) {
-              this.stateAfterAttributeName(c);
-            } else if (this._state === 13) {
-              this.stateInAttributeValueSingleQuotes(c);
-            } else if (this._state === 11) {
-              this.stateBeforeAttributeValue(c);
-            } else if (this._state === 5) {
-              this.stateBeforeClosingTagName(c);
-            } else if (this._state === 7) {
-              this.stateAfterClosingTagName(c);
-            } else if (this._state === 32) {
-              this.stateBeforeSpecialS(c);
-            } else if (this._state === 21) {
-              this.stateAfterComment1(c);
-            } else if (this._state === 14) {
-              this.stateInAttributeValueNoQuotes(c);
-            } else if (this._state === 4) {
-              this.stateInSelfClosingTag(c);
-            } else if (this._state === 16) {
-              this.stateInDeclaration(c);
-            } else if (this._state === 15) {
-              this.stateBeforeDeclaration(c);
-            } else if (this._state === 22) {
-              this.stateAfterComment2(c);
-            } else if (this._state === 18) {
-              this.stateBeforeComment(c);
-            } else if (this._state === 33) {
-              this.stateBeforeSpecialSEnd(c);
-            } else if (this._state === 53) {
-              stateAfterSpecialTEnd(this, c);
-            } else if (this._state === 39) {
-              stateAfterScript1(this, c);
-            } else if (this._state === 40) {
-              stateAfterScript2(this, c);
-            } else if (this._state === 41) {
-              stateAfterScript3(this, c);
-            } else if (this._state === 34) {
-              stateBeforeScript1(this, c);
-            } else if (this._state === 35) {
-              stateBeforeScript2(this, c);
-            } else if (this._state === 36) {
-              stateBeforeScript3(this, c);
-            } else if (this._state === 37) {
-              stateBeforeScript4(this, c);
-            } else if (this._state === 38) {
-              this.stateBeforeSpecialLast(
-                c,
-                2
-                /* Script */
-              );
-            } else if (this._state === 42) {
-              stateAfterScript4(this, c);
-            } else if (this._state === 43) {
-              this.stateAfterSpecialLast(c, 6);
-            } else if (this._state === 44) {
-              stateBeforeStyle1(this, c);
-            } else if (this._state === 29) {
-              this.stateInCdata(c);
-            } else if (this._state === 45) {
-              stateBeforeStyle2(this, c);
-            } else if (this._state === 46) {
-              stateBeforeStyle3(this, c);
-            } else if (this._state === 47) {
-              this.stateBeforeSpecialLast(
-                c,
-                3
-                /* Style */
-              );
-            } else if (this._state === 48) {
-              stateAfterStyle1(this, c);
-            } else if (this._state === 49) {
-              stateAfterStyle2(this, c);
-            } else if (this._state === 50) {
-              stateAfterStyle3(this, c);
-            } else if (this._state === 51) {
-              this.stateAfterSpecialLast(c, 5);
-            } else if (this._state === 52) {
-              stateBeforeSpecialT(this, c);
-            } else if (this._state === 54) {
-              stateBeforeTitle1(this, c);
-            } else if (this._state === 55) {
-              stateBeforeTitle2(this, c);
-            } else if (this._state === 56) {
-              stateBeforeTitle3(this, c);
-            } else if (this._state === 57) {
-              this.stateBeforeSpecialLast(
-                c,
-                4
-                /* Title */
-              );
-            } else if (this._state === 58) {
-              stateAfterTitle1(this, c);
-            } else if (this._state === 59) {
-              stateAfterTitle2(this, c);
-            } else if (this._state === 60) {
-              stateAfterTitle3(this, c);
-            } else if (this._state === 61) {
-              this.stateAfterSpecialLast(c, 5);
-            } else if (this._state === 17) {
-              this.stateInProcessingInstruction(c);
-            } else if (this._state === 64) {
-              this.stateInNamedEntity(c);
-            } else if (this._state === 23) {
-              stateBeforeCdata1(this, c);
-            } else if (this._state === 62) {
-              stateBeforeEntity(this, c);
-            } else if (this._state === 24) {
-              stateBeforeCdata2(this, c);
-            } else if (this._state === 25) {
-              stateBeforeCdata3(this, c);
-            } else if (this._state === 30) {
-              this.stateAfterCdata1(c);
-            } else if (this._state === 31) {
-              this.stateAfterCdata2(c);
-            } else if (this._state === 26) {
-              stateBeforeCdata4(this, c);
-            } else if (this._state === 27) {
-              stateBeforeCdata5(this, c);
-            } else if (this._state === 28) {
-              this.stateBeforeCdata6(c);
-            } else if (this._state === 66) {
-              this.stateInHexEntity(c);
-            } else if (this._state === 65) {
-              this.stateInNumericEntity(c);
-            } else if (this._state === 63) {
-              stateBeforeNumericEntity(this, c);
-            } else {
-              this.cbs.onerror(Error("unknown _state"), this._state);
-            }
-            this._index++;
-          }
-          this.cleanup();
-        };
-        Tokenizer2.prototype.finish = function() {
-          if (this.sectionStart < this._index) {
-            this.handleTrailingData();
-          }
-          this.cbs.onend();
-        };
-        Tokenizer2.prototype.handleTrailingData = function() {
-          var data = this.buffer.substr(this.sectionStart);
-          if (this._state === 29 || this._state === 30 || this._state === 31) {
-            this.cbs.oncdata(data);
-          } else if (this._state === 19 || this._state === 21 || this._state === 22) {
-            this.cbs.oncomment(data);
-          } else if (this._state === 64 && !this.xmlMode) {
-            this.parseLegacyEntity();
-            if (this.sectionStart < this._index) {
-              this._state = this.baseState;
-              this.handleTrailingData();
-            }
-          } else if (this._state === 65 && !this.xmlMode) {
-            this.decodeNumericEntity(2, 10, false);
-            if (this.sectionStart < this._index) {
-              this._state = this.baseState;
-              this.handleTrailingData();
-            }
-          } else if (this._state === 66 && !this.xmlMode) {
-            this.decodeNumericEntity(3, 16, false);
-            if (this.sectionStart < this._index) {
-              this._state = this.baseState;
-              this.handleTrailingData();
-            }
-          } else if (this._state !== 3 && this._state !== 8 && this._state !== 11 && this._state !== 10 && this._state !== 9 && this._state !== 13 && this._state !== 12 && this._state !== 14 && this._state !== 6) {
-            this.cbs.ontext(data);
-          }
-        };
-        Tokenizer2.prototype.getSection = function() {
-          return this.buffer.substring(this.sectionStart, this._index);
-        };
-        Tokenizer2.prototype.emitToken = function(name) {
-          this.cbs[name](this.getSection());
-          this.sectionStart = -1;
-        };
-        Tokenizer2.prototype.emitPartial = function(value) {
-          if (this.baseState !== 1) {
-            this.cbs.onattribdata(value);
-          } else {
-            this.cbs.ontext(value);
-          }
-        };
-        return Tokenizer2;
-      })()
-    );
-    exports2.default = Tokenizer;
-  }
-});
-
-// node_modules/htmlparser2/lib/Parser.js
-var require_Parser = __commonJS({
-  "node_modules/htmlparser2/lib/Parser.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Parser = void 0;
-    var Tokenizer_1 = __importDefault2(require_Tokenizer());
-    var formTags = /* @__PURE__ */ new Set([
-      "input",
-      "option",
-      "optgroup",
-      "select",
-      "button",
-      "datalist",
-      "textarea"
-    ]);
-    var pTag = /* @__PURE__ */ new Set(["p"]);
-    var openImpliesClose = {
-      tr: /* @__PURE__ */ new Set(["tr", "th", "td"]),
-      th: /* @__PURE__ */ new Set(["th"]),
-      td: /* @__PURE__ */ new Set(["thead", "th", "td"]),
-      body: /* @__PURE__ */ new Set(["head", "link", "script"]),
-      li: /* @__PURE__ */ new Set(["li"]),
-      p: pTag,
-      h1: pTag,
-      h2: pTag,
-      h3: pTag,
-      h4: pTag,
-      h5: pTag,
-      h6: pTag,
-      select: formTags,
-      input: formTags,
-      output: formTags,
-      button: formTags,
-      datalist: formTags,
-      textarea: formTags,
-      option: /* @__PURE__ */ new Set(["option"]),
-      optgroup: /* @__PURE__ */ new Set(["optgroup", "option"]),
-      dd: /* @__PURE__ */ new Set(["dt", "dd"]),
-      dt: /* @__PURE__ */ new Set(["dt", "dd"]),
-      address: pTag,
-      article: pTag,
-      aside: pTag,
-      blockquote: pTag,
-      details: pTag,
-      div: pTag,
-      dl: pTag,
-      fieldset: pTag,
-      figcaption: pTag,
-      figure: pTag,
-      footer: pTag,
-      form: pTag,
-      header: pTag,
-      hr: pTag,
-      main: pTag,
-      nav: pTag,
-      ol: pTag,
-      pre: pTag,
-      section: pTag,
-      table: pTag,
-      ul: pTag,
-      rt: /* @__PURE__ */ new Set(["rt", "rp"]),
-      rp: /* @__PURE__ */ new Set(["rt", "rp"]),
-      tbody: /* @__PURE__ */ new Set(["thead", "tbody"]),
-      tfoot: /* @__PURE__ */ new Set(["thead", "tbody"])
-    };
-    var voidElements = /* @__PURE__ */ new Set([
-      "area",
-      "base",
-      "basefont",
-      "br",
-      "col",
-      "command",
-      "embed",
-      "frame",
-      "hr",
-      "img",
-      "input",
-      "isindex",
-      "keygen",
-      "link",
-      "meta",
-      "param",
-      "source",
-      "track",
-      "wbr"
-    ]);
-    var foreignContextElements = /* @__PURE__ */ new Set(["math", "svg"]);
-    var htmlIntegrationElements = /* @__PURE__ */ new Set([
-      "mi",
-      "mo",
-      "mn",
-      "ms",
-      "mtext",
-      "annotation-xml",
-      "foreignObject",
-      "desc",
-      "title"
-    ]);
-    var reNameEnd = /\s|\//;
-    var Parser = (
-      /** @class */
-      (function() {
-        function Parser2(cbs, options) {
-          if (options === void 0) {
-            options = {};
-          }
-          var _a, _b, _c, _d, _e;
-          this.startIndex = 0;
-          this.endIndex = null;
-          this.tagname = "";
-          this.attribname = "";
-          this.attribvalue = "";
-          this.attribs = null;
-          this.stack = [];
-          this.foreignContext = [];
-          this.options = options;
-          this.cbs = cbs !== null && cbs !== void 0 ? cbs : {};
-          this.lowerCaseTagNames = (_a = options.lowerCaseTags) !== null && _a !== void 0 ? _a : !options.xmlMode;
-          this.lowerCaseAttributeNames = (_b = options.lowerCaseAttributeNames) !== null && _b !== void 0 ? _b : !options.xmlMode;
-          this.tokenizer = new ((_c = options.Tokenizer) !== null && _c !== void 0 ? _c : Tokenizer_1.default)(this.options, this);
-          (_e = (_d = this.cbs).onparserinit) === null || _e === void 0 ? void 0 : _e.call(_d, this);
-        }
-        Parser2.prototype.updatePosition = function(initialOffset) {
-          if (this.endIndex === null) {
-            if (this.tokenizer.sectionStart <= initialOffset) {
-              this.startIndex = 0;
-            } else {
-              this.startIndex = this.tokenizer.sectionStart - initialOffset;
-            }
-          } else {
-            this.startIndex = this.endIndex + 1;
-          }
-          this.endIndex = this.tokenizer.getAbsoluteIndex();
-        };
-        Parser2.prototype.ontext = function(data) {
-          var _a, _b;
-          this.updatePosition(1);
-          this.endIndex--;
-          (_b = (_a = this.cbs).ontext) === null || _b === void 0 ? void 0 : _b.call(_a, data);
-        };
-        Parser2.prototype.onopentagname = function(name) {
-          var _a, _b;
-          if (this.lowerCaseTagNames) {
-            name = name.toLowerCase();
-          }
-          this.tagname = name;
-          if (!this.options.xmlMode && Object.prototype.hasOwnProperty.call(openImpliesClose, name)) {
-            var el = void 0;
-            while (this.stack.length > 0 && openImpliesClose[name].has(el = this.stack[this.stack.length - 1])) {
-              this.onclosetag(el);
-            }
-          }
-          if (this.options.xmlMode || !voidElements.has(name)) {
-            this.stack.push(name);
-            if (foreignContextElements.has(name)) {
-              this.foreignContext.push(true);
-            } else if (htmlIntegrationElements.has(name)) {
-              this.foreignContext.push(false);
-            }
-          }
-          (_b = (_a = this.cbs).onopentagname) === null || _b === void 0 ? void 0 : _b.call(_a, name);
-          if (this.cbs.onopentag)
-            this.attribs = {};
-        };
-        Parser2.prototype.onopentagend = function() {
-          var _a, _b;
-          this.updatePosition(1);
-          if (this.attribs) {
-            (_b = (_a = this.cbs).onopentag) === null || _b === void 0 ? void 0 : _b.call(_a, this.tagname, this.attribs);
-            this.attribs = null;
-          }
-          if (!this.options.xmlMode && this.cbs.onclosetag && voidElements.has(this.tagname)) {
-            this.cbs.onclosetag(this.tagname);
-          }
-          this.tagname = "";
-        };
-        Parser2.prototype.onclosetag = function(name) {
-          this.updatePosition(1);
-          if (this.lowerCaseTagNames) {
-            name = name.toLowerCase();
-          }
-          if (foreignContextElements.has(name) || htmlIntegrationElements.has(name)) {
-            this.foreignContext.pop();
-          }
-          if (this.stack.length && (this.options.xmlMode || !voidElements.has(name))) {
-            var pos = this.stack.lastIndexOf(name);
-            if (pos !== -1) {
-              if (this.cbs.onclosetag) {
-                pos = this.stack.length - pos;
-                while (pos--) {
-                  this.cbs.onclosetag(this.stack.pop());
-                }
-              } else
-                this.stack.length = pos;
-            } else if (name === "p" && !this.options.xmlMode) {
-              this.onopentagname(name);
-              this.closeCurrentTag();
-            }
-          } else if (!this.options.xmlMode && (name === "br" || name === "p")) {
-            this.onopentagname(name);
-            this.closeCurrentTag();
-          }
-        };
-        Parser2.prototype.onselfclosingtag = function() {
-          if (this.options.xmlMode || this.options.recognizeSelfClosing || this.foreignContext[this.foreignContext.length - 1]) {
-            this.closeCurrentTag();
-          } else {
-            this.onopentagend();
-          }
-        };
-        Parser2.prototype.closeCurrentTag = function() {
-          var _a, _b;
-          var name = this.tagname;
-          this.onopentagend();
-          if (this.stack[this.stack.length - 1] === name) {
-            (_b = (_a = this.cbs).onclosetag) === null || _b === void 0 ? void 0 : _b.call(_a, name);
-            this.stack.pop();
-          }
-        };
-        Parser2.prototype.onattribname = function(name) {
-          if (this.lowerCaseAttributeNames) {
-            name = name.toLowerCase();
-          }
-          this.attribname = name;
-        };
-        Parser2.prototype.onattribdata = function(value) {
-          this.attribvalue += value;
-        };
-        Parser2.prototype.onattribend = function(quote) {
-          var _a, _b;
-          (_b = (_a = this.cbs).onattribute) === null || _b === void 0 ? void 0 : _b.call(_a, this.attribname, this.attribvalue, quote);
-          if (this.attribs && !Object.prototype.hasOwnProperty.call(this.attribs, this.attribname)) {
-            this.attribs[this.attribname] = this.attribvalue;
-          }
-          this.attribname = "";
-          this.attribvalue = "";
-        };
-        Parser2.prototype.getInstructionName = function(value) {
-          var idx = value.search(reNameEnd);
-          var name = idx < 0 ? value : value.substr(0, idx);
-          if (this.lowerCaseTagNames) {
-            name = name.toLowerCase();
-          }
-          return name;
-        };
-        Parser2.prototype.ondeclaration = function(value) {
-          if (this.cbs.onprocessinginstruction) {
-            var name_1 = this.getInstructionName(value);
-            this.cbs.onprocessinginstruction("!" + name_1, "!" + value);
-          }
-        };
-        Parser2.prototype.onprocessinginstruction = function(value) {
-          if (this.cbs.onprocessinginstruction) {
-            var name_2 = this.getInstructionName(value);
-            this.cbs.onprocessinginstruction("?" + name_2, "?" + value);
-          }
-        };
-        Parser2.prototype.oncomment = function(value) {
-          var _a, _b, _c, _d;
-          this.updatePosition(4);
-          (_b = (_a = this.cbs).oncomment) === null || _b === void 0 ? void 0 : _b.call(_a, value);
-          (_d = (_c = this.cbs).oncommentend) === null || _d === void 0 ? void 0 : _d.call(_c);
-        };
-        Parser2.prototype.oncdata = function(value) {
-          var _a, _b, _c, _d, _e, _f;
-          this.updatePosition(1);
-          if (this.options.xmlMode || this.options.recognizeCDATA) {
-            (_b = (_a = this.cbs).oncdatastart) === null || _b === void 0 ? void 0 : _b.call(_a);
-            (_d = (_c = this.cbs).ontext) === null || _d === void 0 ? void 0 : _d.call(_c, value);
-            (_f = (_e = this.cbs).oncdataend) === null || _f === void 0 ? void 0 : _f.call(_e);
-          } else {
-            this.oncomment("[CDATA[" + value + "]]");
-          }
-        };
-        Parser2.prototype.onerror = function(err) {
-          var _a, _b;
-          (_b = (_a = this.cbs).onerror) === null || _b === void 0 ? void 0 : _b.call(_a, err);
-        };
-        Parser2.prototype.onend = function() {
-          var _a, _b;
-          if (this.cbs.onclosetag) {
-            for (var i = this.stack.length; i > 0; this.cbs.onclosetag(this.stack[--i]))
-              ;
-          }
-          (_b = (_a = this.cbs).onend) === null || _b === void 0 ? void 0 : _b.call(_a);
-        };
-        Parser2.prototype.reset = function() {
-          var _a, _b, _c, _d;
-          (_b = (_a = this.cbs).onreset) === null || _b === void 0 ? void 0 : _b.call(_a);
-          this.tokenizer.reset();
-          this.tagname = "";
-          this.attribname = "";
-          this.attribs = null;
-          this.stack = [];
-          (_d = (_c = this.cbs).onparserinit) === null || _d === void 0 ? void 0 : _d.call(_c, this);
-        };
-        Parser2.prototype.parseComplete = function(data) {
-          this.reset();
-          this.end(data);
-        };
-        Parser2.prototype.write = function(chunk) {
-          this.tokenizer.write(chunk);
-        };
-        Parser2.prototype.end = function(chunk) {
-          this.tokenizer.end(chunk);
-        };
-        Parser2.prototype.pause = function() {
-          this.tokenizer.pause();
-        };
-        Parser2.prototype.resume = function() {
-          this.tokenizer.resume();
-        };
-        Parser2.prototype.parseChunk = function(chunk) {
-          this.write(chunk);
-        };
-        Parser2.prototype.done = function(chunk) {
-          this.end(chunk);
-        };
-        return Parser2;
-      })()
-    );
-    exports2.Parser = Parser;
-  }
-});
-
-// node_modules/domelementtype/lib/index.js
-var require_lib = __commonJS({
-  "node_modules/domelementtype/lib/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Doctype = exports2.CDATA = exports2.Tag = exports2.Style = exports2.Script = exports2.Comment = exports2.Directive = exports2.Text = exports2.Root = exports2.isTag = exports2.ElementType = void 0;
-    var ElementType;
-    (function(ElementType2) {
-      ElementType2["Root"] = "root";
-      ElementType2["Text"] = "text";
-      ElementType2["Directive"] = "directive";
-      ElementType2["Comment"] = "comment";
-      ElementType2["Script"] = "script";
-      ElementType2["Style"] = "style";
-      ElementType2["Tag"] = "tag";
-      ElementType2["CDATA"] = "cdata";
-      ElementType2["Doctype"] = "doctype";
-    })(ElementType = exports2.ElementType || (exports2.ElementType = {}));
-    function isTag(elem) {
-      return elem.type === ElementType.Tag || elem.type === ElementType.Script || elem.type === ElementType.Style;
-    }
-    exports2.isTag = isTag;
-    exports2.Root = ElementType.Root;
-    exports2.Text = ElementType.Text;
-    exports2.Directive = ElementType.Directive;
-    exports2.Comment = ElementType.Comment;
-    exports2.Script = ElementType.Script;
-    exports2.Style = ElementType.Style;
-    exports2.Tag = ElementType.Tag;
-    exports2.CDATA = ElementType.CDATA;
-    exports2.Doctype = ElementType.Doctype;
-  }
-});
-
-// node_modules/domhandler/lib/node.js
-var require_node = __commonJS({
-  "node_modules/domhandler/lib/node.js"(exports2) {
-    "use strict";
-    var __extends2 = exports2 && exports2.__extends || /* @__PURE__ */ (function() {
-      var extendStatics2 = function(d, b) {
-        extendStatics2 = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d2, b2) {
-          d2.__proto__ = b2;
-        } || function(d2, b2) {
-          for (var p in b2) if (Object.prototype.hasOwnProperty.call(b2, p)) d2[p] = b2[p];
-        };
-        return extendStatics2(d, b);
-      };
-      return function(d, b) {
-        if (typeof b !== "function" && b !== null)
-          throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
-        extendStatics2(d, b);
-        function __() {
-          this.constructor = d;
-        }
-        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-      };
-    })();
-    var __assign2 = exports2 && exports2.__assign || function() {
-      __assign2 = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-          s = arguments[i];
-          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-            t[p] = s[p];
-        }
-        return t;
-      };
-      return __assign2.apply(this, arguments);
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.cloneNode = exports2.hasChildren = exports2.isDocument = exports2.isDirective = exports2.isComment = exports2.isText = exports2.isCDATA = exports2.isTag = exports2.Element = exports2.Document = exports2.NodeWithChildren = exports2.ProcessingInstruction = exports2.Comment = exports2.Text = exports2.DataNode = exports2.Node = void 0;
-    var domelementtype_1 = require_lib();
-    var nodeTypes = /* @__PURE__ */ new Map([
-      [domelementtype_1.ElementType.Tag, 1],
-      [domelementtype_1.ElementType.Script, 1],
-      [domelementtype_1.ElementType.Style, 1],
-      [domelementtype_1.ElementType.Directive, 1],
-      [domelementtype_1.ElementType.Text, 3],
-      [domelementtype_1.ElementType.CDATA, 4],
-      [domelementtype_1.ElementType.Comment, 8],
-      [domelementtype_1.ElementType.Root, 9]
-    ]);
-    var Node = (
-      /** @class */
-      (function() {
-        function Node2(type) {
-          this.type = type;
-          this.parent = null;
-          this.prev = null;
-          this.next = null;
-          this.startIndex = null;
-          this.endIndex = null;
-        }
-        Object.defineProperty(Node2.prototype, "nodeType", {
-          // Read-only aliases
-          /**
-           * [DOM spec](https://dom.spec.whatwg.org/#dom-node-nodetype)-compatible
-           * node {@link type}.
-           */
-          get: function() {
-            var _a;
-            return (_a = nodeTypes.get(this.type)) !== null && _a !== void 0 ? _a : 1;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        Object.defineProperty(Node2.prototype, "parentNode", {
-          // Read-write aliases for properties
-          /**
-           * Same as {@link parent}.
-           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
-           */
-          get: function() {
-            return this.parent;
-          },
-          set: function(parent) {
-            this.parent = parent;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        Object.defineProperty(Node2.prototype, "previousSibling", {
-          /**
-           * Same as {@link prev}.
-           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
-           */
-          get: function() {
-            return this.prev;
-          },
-          set: function(prev) {
-            this.prev = prev;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        Object.defineProperty(Node2.prototype, "nextSibling", {
-          /**
-           * Same as {@link next}.
-           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
-           */
-          get: function() {
-            return this.next;
-          },
-          set: function(next) {
-            this.next = next;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        Node2.prototype.cloneNode = function(recursive) {
-          if (recursive === void 0) {
-            recursive = false;
-          }
-          return cloneNode(this, recursive);
-        };
-        return Node2;
-      })()
-    );
-    exports2.Node = Node;
-    var DataNode = (
-      /** @class */
-      (function(_super) {
-        __extends2(DataNode2, _super);
-        function DataNode2(type, data) {
-          var _this = _super.call(this, type) || this;
-          _this.data = data;
-          return _this;
-        }
-        Object.defineProperty(DataNode2.prototype, "nodeValue", {
-          /**
-           * Same as {@link data}.
-           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
-           */
-          get: function() {
-            return this.data;
-          },
-          set: function(data) {
-            this.data = data;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        return DataNode2;
-      })(Node)
-    );
-    exports2.DataNode = DataNode;
-    var Text = (
-      /** @class */
-      (function(_super) {
-        __extends2(Text2, _super);
-        function Text2(data) {
-          return _super.call(this, domelementtype_1.ElementType.Text, data) || this;
-        }
-        return Text2;
-      })(DataNode)
-    );
-    exports2.Text = Text;
-    var Comment = (
-      /** @class */
-      (function(_super) {
-        __extends2(Comment2, _super);
-        function Comment2(data) {
-          return _super.call(this, domelementtype_1.ElementType.Comment, data) || this;
-        }
-        return Comment2;
-      })(DataNode)
-    );
-    exports2.Comment = Comment;
-    var ProcessingInstruction = (
-      /** @class */
-      (function(_super) {
-        __extends2(ProcessingInstruction2, _super);
-        function ProcessingInstruction2(name, data) {
-          var _this = _super.call(this, domelementtype_1.ElementType.Directive, data) || this;
-          _this.name = name;
-          return _this;
-        }
-        return ProcessingInstruction2;
-      })(DataNode)
-    );
-    exports2.ProcessingInstruction = ProcessingInstruction;
-    var NodeWithChildren = (
-      /** @class */
-      (function(_super) {
-        __extends2(NodeWithChildren2, _super);
-        function NodeWithChildren2(type, children) {
-          var _this = _super.call(this, type) || this;
-          _this.children = children;
-          return _this;
-        }
-        Object.defineProperty(NodeWithChildren2.prototype, "firstChild", {
-          // Aliases
-          /** First child of the node. */
-          get: function() {
-            var _a;
-            return (_a = this.children[0]) !== null && _a !== void 0 ? _a : null;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        Object.defineProperty(NodeWithChildren2.prototype, "lastChild", {
-          /** Last child of the node. */
-          get: function() {
-            return this.children.length > 0 ? this.children[this.children.length - 1] : null;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        Object.defineProperty(NodeWithChildren2.prototype, "childNodes", {
-          /**
-           * Same as {@link children}.
-           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
-           */
-          get: function() {
-            return this.children;
-          },
-          set: function(children) {
-            this.children = children;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        return NodeWithChildren2;
-      })(Node)
-    );
-    exports2.NodeWithChildren = NodeWithChildren;
-    var Document = (
-      /** @class */
-      (function(_super) {
-        __extends2(Document2, _super);
-        function Document2(children) {
-          return _super.call(this, domelementtype_1.ElementType.Root, children) || this;
-        }
-        return Document2;
-      })(NodeWithChildren)
-    );
-    exports2.Document = Document;
-    var Element = (
-      /** @class */
-      (function(_super) {
-        __extends2(Element2, _super);
-        function Element2(name, attribs, children, type) {
-          if (children === void 0) {
-            children = [];
-          }
-          if (type === void 0) {
-            type = name === "script" ? domelementtype_1.ElementType.Script : name === "style" ? domelementtype_1.ElementType.Style : domelementtype_1.ElementType.Tag;
-          }
-          var _this = _super.call(this, type, children) || this;
-          _this.name = name;
-          _this.attribs = attribs;
-          return _this;
-        }
-        Object.defineProperty(Element2.prototype, "tagName", {
-          // DOM Level 1 aliases
-          /**
-           * Same as {@link name}.
-           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
-           */
-          get: function() {
-            return this.name;
-          },
-          set: function(name) {
-            this.name = name;
-          },
-          enumerable: false,
-          configurable: true
-        });
-        Object.defineProperty(Element2.prototype, "attributes", {
-          get: function() {
-            var _this = this;
-            return Object.keys(this.attribs).map(function(name) {
-              var _a, _b;
-              return {
-                name,
-                value: _this.attribs[name],
-                namespace: (_a = _this["x-attribsNamespace"]) === null || _a === void 0 ? void 0 : _a[name],
-                prefix: (_b = _this["x-attribsPrefix"]) === null || _b === void 0 ? void 0 : _b[name]
-              };
-            });
-          },
-          enumerable: false,
-          configurable: true
-        });
-        return Element2;
-      })(NodeWithChildren)
-    );
-    exports2.Element = Element;
-    function isTag(node) {
-      return (0, domelementtype_1.isTag)(node);
-    }
-    exports2.isTag = isTag;
-    function isCDATA(node) {
-      return node.type === domelementtype_1.ElementType.CDATA;
-    }
-    exports2.isCDATA = isCDATA;
-    function isText(node) {
-      return node.type === domelementtype_1.ElementType.Text;
-    }
-    exports2.isText = isText;
-    function isComment(node) {
-      return node.type === domelementtype_1.ElementType.Comment;
-    }
-    exports2.isComment = isComment;
-    function isDirective(node) {
-      return node.type === domelementtype_1.ElementType.Directive;
-    }
-    exports2.isDirective = isDirective;
-    function isDocument(node) {
-      return node.type === domelementtype_1.ElementType.Root;
-    }
-    exports2.isDocument = isDocument;
-    function hasChildren(node) {
-      return Object.prototype.hasOwnProperty.call(node, "children");
-    }
-    exports2.hasChildren = hasChildren;
-    function cloneNode(node, recursive) {
-      if (recursive === void 0) {
-        recursive = false;
-      }
-      var result;
-      if (isText(node)) {
-        result = new Text(node.data);
-      } else if (isComment(node)) {
-        result = new Comment(node.data);
-      } else if (isTag(node)) {
-        var children = recursive ? cloneChildren(node.children) : [];
-        var clone_1 = new Element(node.name, __assign2({}, node.attribs), children);
-        children.forEach(function(child) {
-          return child.parent = clone_1;
-        });
-        if (node.namespace != null) {
-          clone_1.namespace = node.namespace;
-        }
-        if (node["x-attribsNamespace"]) {
-          clone_1["x-attribsNamespace"] = __assign2({}, node["x-attribsNamespace"]);
-        }
-        if (node["x-attribsPrefix"]) {
-          clone_1["x-attribsPrefix"] = __assign2({}, node["x-attribsPrefix"]);
-        }
-        result = clone_1;
-      } else if (isCDATA(node)) {
-        var children = recursive ? cloneChildren(node.children) : [];
-        var clone_2 = new NodeWithChildren(domelementtype_1.ElementType.CDATA, children);
-        children.forEach(function(child) {
-          return child.parent = clone_2;
-        });
-        result = clone_2;
-      } else if (isDocument(node)) {
-        var children = recursive ? cloneChildren(node.children) : [];
-        var clone_3 = new Document(children);
-        children.forEach(function(child) {
-          return child.parent = clone_3;
-        });
-        if (node["x-mode"]) {
-          clone_3["x-mode"] = node["x-mode"];
-        }
-        result = clone_3;
-      } else if (isDirective(node)) {
-        var instruction = new ProcessingInstruction(node.name, node.data);
-        if (node["x-name"] != null) {
-          instruction["x-name"] = node["x-name"];
-          instruction["x-publicId"] = node["x-publicId"];
-          instruction["x-systemId"] = node["x-systemId"];
-        }
-        result = instruction;
-      } else {
-        throw new Error("Not implemented yet: ".concat(node.type));
-      }
-      result.startIndex = node.startIndex;
-      result.endIndex = node.endIndex;
-      if (node.sourceCodeLocation != null) {
-        result.sourceCodeLocation = node.sourceCodeLocation;
-      }
-      return result;
-    }
-    exports2.cloneNode = cloneNode;
-    function cloneChildren(childs) {
-      var children = childs.map(function(child) {
-        return cloneNode(child, true);
-      });
-      for (var i = 1; i < children.length; i++) {
-        children[i].prev = children[i - 1];
-        children[i - 1].next = children[i];
-      }
-      return children;
-    }
-  }
-});
-
-// node_modules/domhandler/lib/index.js
-var require_lib2 = __commonJS({
-  "node_modules/domhandler/lib/index.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __exportStar2 = exports2 && exports2.__exportStar || function(m, exports3) {
-      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding2(exports3, m, p);
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.DomHandler = void 0;
-    var domelementtype_1 = require_lib();
-    var node_1 = require_node();
-    __exportStar2(require_node(), exports2);
-    var reWhitespace = /\s+/g;
-    var defaultOpts = {
-      normalizeWhitespace: false,
-      withStartIndices: false,
-      withEndIndices: false,
-      xmlMode: false
-    };
-    var DomHandler = (
-      /** @class */
-      (function() {
-        function DomHandler2(callback, options, elementCB) {
-          this.dom = [];
-          this.root = new node_1.Document(this.dom);
-          this.done = false;
-          this.tagStack = [this.root];
-          this.lastNode = null;
-          this.parser = null;
-          if (typeof options === "function") {
-            elementCB = options;
-            options = defaultOpts;
-          }
-          if (typeof callback === "object") {
-            options = callback;
-            callback = void 0;
-          }
-          this.callback = callback !== null && callback !== void 0 ? callback : null;
-          this.options = options !== null && options !== void 0 ? options : defaultOpts;
-          this.elementCB = elementCB !== null && elementCB !== void 0 ? elementCB : null;
-        }
-        DomHandler2.prototype.onparserinit = function(parser) {
-          this.parser = parser;
-        };
-        DomHandler2.prototype.onreset = function() {
-          this.dom = [];
-          this.root = new node_1.Document(this.dom);
-          this.done = false;
-          this.tagStack = [this.root];
-          this.lastNode = null;
-          this.parser = null;
-        };
-        DomHandler2.prototype.onend = function() {
-          if (this.done)
-            return;
-          this.done = true;
-          this.parser = null;
-          this.handleCallback(null);
-        };
-        DomHandler2.prototype.onerror = function(error) {
-          this.handleCallback(error);
-        };
-        DomHandler2.prototype.onclosetag = function() {
-          this.lastNode = null;
-          var elem = this.tagStack.pop();
-          if (this.options.withEndIndices) {
-            elem.endIndex = this.parser.endIndex;
-          }
-          if (this.elementCB)
-            this.elementCB(elem);
-        };
-        DomHandler2.prototype.onopentag = function(name, attribs) {
-          var type = this.options.xmlMode ? domelementtype_1.ElementType.Tag : void 0;
-          var element = new node_1.Element(name, attribs, void 0, type);
-          this.addNode(element);
-          this.tagStack.push(element);
-        };
-        DomHandler2.prototype.ontext = function(data) {
-          var normalizeWhitespace = this.options.normalizeWhitespace;
-          var lastNode = this.lastNode;
-          if (lastNode && lastNode.type === domelementtype_1.ElementType.Text) {
-            if (normalizeWhitespace) {
-              lastNode.data = (lastNode.data + data).replace(reWhitespace, " ");
-            } else {
-              lastNode.data += data;
-            }
-            if (this.options.withEndIndices) {
-              lastNode.endIndex = this.parser.endIndex;
-            }
-          } else {
-            if (normalizeWhitespace) {
-              data = data.replace(reWhitespace, " ");
-            }
-            var node = new node_1.Text(data);
-            this.addNode(node);
-            this.lastNode = node;
-          }
-        };
-        DomHandler2.prototype.oncomment = function(data) {
-          if (this.lastNode && this.lastNode.type === domelementtype_1.ElementType.Comment) {
-            this.lastNode.data += data;
-            return;
-          }
-          var node = new node_1.Comment(data);
-          this.addNode(node);
-          this.lastNode = node;
-        };
-        DomHandler2.prototype.oncommentend = function() {
-          this.lastNode = null;
-        };
-        DomHandler2.prototype.oncdatastart = function() {
-          var text = new node_1.Text("");
-          var node = new node_1.NodeWithChildren(domelementtype_1.ElementType.CDATA, [text]);
-          this.addNode(node);
-          text.parent = node;
-          this.lastNode = text;
-        };
-        DomHandler2.prototype.oncdataend = function() {
-          this.lastNode = null;
-        };
-        DomHandler2.prototype.onprocessinginstruction = function(name, data) {
-          var node = new node_1.ProcessingInstruction(name, data);
-          this.addNode(node);
-        };
-        DomHandler2.prototype.handleCallback = function(error) {
-          if (typeof this.callback === "function") {
-            this.callback(error, this.dom);
-          } else if (error) {
-            throw error;
-          }
-        };
-        DomHandler2.prototype.addNode = function(node) {
-          var parent = this.tagStack[this.tagStack.length - 1];
-          var previousSibling = parent.children[parent.children.length - 1];
-          if (this.options.withStartIndices) {
-            node.startIndex = this.parser.startIndex;
-          }
-          if (this.options.withEndIndices) {
-            node.endIndex = this.parser.endIndex;
-          }
-          parent.children.push(node);
-          if (previousSibling) {
-            node.prev = previousSibling;
-            previousSibling.next = node;
-          }
-          node.parent = parent;
-          this.lastNode = null;
-        };
-        return DomHandler2;
-      })()
-    );
-    exports2.DomHandler = DomHandler;
-    exports2.default = DomHandler;
-  }
-});
-
-// node_modules/entities/lib/decode.js
-var require_decode2 = __commonJS({
-  "node_modules/entities/lib/decode.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.decodeHTML = exports2.decodeHTMLStrict = exports2.decodeXML = void 0;
-    var entities_json_1 = __importDefault2(require_entities());
-    var legacy_json_1 = __importDefault2(require_legacy());
-    var xml_json_1 = __importDefault2(require_xml());
-    var decode_codepoint_1 = __importDefault2(require_decode_codepoint());
-    var strictEntityRe = /&(?:[a-zA-Z0-9]+|#[xX][\da-fA-F]+|#\d+);/g;
-    exports2.decodeXML = getStrictDecoder(xml_json_1.default);
-    exports2.decodeHTMLStrict = getStrictDecoder(entities_json_1.default);
-    function getStrictDecoder(map) {
-      var replace = getReplacer(map);
-      return function(str) {
-        return String(str).replace(strictEntityRe, replace);
-      };
-    }
-    var sorter = function(a, b) {
-      return a < b ? 1 : -1;
-    };
-    exports2.decodeHTML = (function() {
-      var legacy = Object.keys(legacy_json_1.default).sort(sorter);
-      var keys = Object.keys(entities_json_1.default).sort(sorter);
-      for (var i = 0, j = 0; i < keys.length; i++) {
-        if (legacy[j] === keys[i]) {
-          keys[i] += ";?";
-          j++;
-        } else {
-          keys[i] += ";";
-        }
-      }
-      var re = new RegExp("&(?:" + keys.join("|") + "|#[xX][\\da-fA-F]+;?|#\\d+;?)", "g");
-      var replace = getReplacer(entities_json_1.default);
-      function replacer(str) {
-        if (str.substr(-1) !== ";")
-          str += ";";
-        return replace(str);
-      }
-      return function(str) {
-        return String(str).replace(re, replacer);
-      };
-    })();
-    function getReplacer(map) {
-      return function replace(str) {
-        if (str.charAt(1) === "#") {
-          var secondChar = str.charAt(2);
-          if (secondChar === "X" || secondChar === "x") {
-            return decode_codepoint_1.default(parseInt(str.substr(3), 16));
-          }
-          return decode_codepoint_1.default(parseInt(str.substr(2), 10));
-        }
-        return map[str.slice(1, -1)] || str;
-      };
-    }
-  }
-});
-
-// node_modules/entities/lib/encode.js
-var require_encode = __commonJS({
-  "node_modules/entities/lib/encode.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.escapeUTF8 = exports2.escape = exports2.encodeNonAsciiHTML = exports2.encodeHTML = exports2.encodeXML = void 0;
-    var xml_json_1 = __importDefault2(require_xml());
-    var inverseXML = getInverseObj(xml_json_1.default);
-    var xmlReplacer = getInverseReplacer(inverseXML);
-    exports2.encodeXML = getASCIIEncoder(inverseXML);
-    var entities_json_1 = __importDefault2(require_entities());
-    var inverseHTML = getInverseObj(entities_json_1.default);
-    var htmlReplacer = getInverseReplacer(inverseHTML);
-    exports2.encodeHTML = getInverse(inverseHTML, htmlReplacer);
-    exports2.encodeNonAsciiHTML = getASCIIEncoder(inverseHTML);
-    function getInverseObj(obj) {
-      return Object.keys(obj).sort().reduce(function(inverse, name) {
-        inverse[obj[name]] = "&" + name + ";";
-        return inverse;
-      }, {});
-    }
-    function getInverseReplacer(inverse) {
-      var single = [];
-      var multiple = [];
-      for (var _i = 0, _a = Object.keys(inverse); _i < _a.length; _i++) {
-        var k = _a[_i];
-        if (k.length === 1) {
-          single.push("\\" + k);
-        } else {
-          multiple.push(k);
-        }
-      }
-      single.sort();
-      for (var start = 0; start < single.length - 1; start++) {
-        var end = start;
-        while (end < single.length - 1 && single[end].charCodeAt(1) + 1 === single[end + 1].charCodeAt(1)) {
-          end += 1;
-        }
-        var count = 1 + end - start;
-        if (count < 3)
-          continue;
-        single.splice(start, count, single[start] + "-" + single[end]);
-      }
-      multiple.unshift("[" + single.join("") + "]");
-      return new RegExp(multiple.join("|"), "g");
-    }
-    var reNonASCII = /(?:[\x80-\uD7FF\uE000-\uFFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/g;
-    var getCodePoint = (
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-      String.prototype.codePointAt != null ? (
-        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-        function(str) {
-          return str.codePointAt(0);
-        }
-      ) : (
-        // http://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
-        function(c) {
-          return (c.charCodeAt(0) - 55296) * 1024 + c.charCodeAt(1) - 56320 + 65536;
-        }
-      )
-    );
-    function singleCharReplacer(c) {
-      return "&#x" + (c.length > 1 ? getCodePoint(c) : c.charCodeAt(0)).toString(16).toUpperCase() + ";";
-    }
-    function getInverse(inverse, re) {
-      return function(data) {
-        return data.replace(re, function(name) {
-          return inverse[name];
-        }).replace(reNonASCII, singleCharReplacer);
-      };
-    }
-    var reEscapeChars = new RegExp(xmlReplacer.source + "|" + reNonASCII.source, "g");
-    function escape2(data) {
-      return data.replace(reEscapeChars, singleCharReplacer);
-    }
-    exports2.escape = escape2;
-    function escapeUTF8(data) {
-      return data.replace(xmlReplacer, singleCharReplacer);
-    }
-    exports2.escapeUTF8 = escapeUTF8;
-    function getASCIIEncoder(obj) {
-      return function(data) {
-        return data.replace(reEscapeChars, function(c) {
-          return obj[c] || singleCharReplacer(c);
-        });
-      };
-    }
-  }
-});
-
-// node_modules/entities/lib/index.js
-var require_lib3 = __commonJS({
-  "node_modules/entities/lib/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.decodeXMLStrict = exports2.decodeHTML5Strict = exports2.decodeHTML4Strict = exports2.decodeHTML5 = exports2.decodeHTML4 = exports2.decodeHTMLStrict = exports2.decodeHTML = exports2.decodeXML = exports2.encodeHTML5 = exports2.encodeHTML4 = exports2.escapeUTF8 = exports2.escape = exports2.encodeNonAsciiHTML = exports2.encodeHTML = exports2.encodeXML = exports2.encode = exports2.decodeStrict = exports2.decode = void 0;
-    var decode_1 = require_decode2();
-    var encode_1 = require_encode();
-    function decode(data, level) {
-      return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTML)(data);
-    }
-    exports2.decode = decode;
-    function decodeStrict(data, level) {
-      return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTMLStrict)(data);
-    }
-    exports2.decodeStrict = decodeStrict;
-    function encode(data, level) {
-      return (!level || level <= 0 ? encode_1.encodeXML : encode_1.encodeHTML)(data);
-    }
-    exports2.encode = encode;
-    var encode_2 = require_encode();
-    Object.defineProperty(exports2, "encodeXML", { enumerable: true, get: function() {
-      return encode_2.encodeXML;
-    } });
-    Object.defineProperty(exports2, "encodeHTML", { enumerable: true, get: function() {
-      return encode_2.encodeHTML;
-    } });
-    Object.defineProperty(exports2, "encodeNonAsciiHTML", { enumerable: true, get: function() {
-      return encode_2.encodeNonAsciiHTML;
-    } });
-    Object.defineProperty(exports2, "escape", { enumerable: true, get: function() {
-      return encode_2.escape;
-    } });
-    Object.defineProperty(exports2, "escapeUTF8", { enumerable: true, get: function() {
-      return encode_2.escapeUTF8;
-    } });
-    Object.defineProperty(exports2, "encodeHTML4", { enumerable: true, get: function() {
-      return encode_2.encodeHTML;
-    } });
-    Object.defineProperty(exports2, "encodeHTML5", { enumerable: true, get: function() {
-      return encode_2.encodeHTML;
-    } });
-    var decode_2 = require_decode2();
-    Object.defineProperty(exports2, "decodeXML", { enumerable: true, get: function() {
-      return decode_2.decodeXML;
-    } });
-    Object.defineProperty(exports2, "decodeHTML", { enumerable: true, get: function() {
-      return decode_2.decodeHTML;
-    } });
-    Object.defineProperty(exports2, "decodeHTMLStrict", { enumerable: true, get: function() {
-      return decode_2.decodeHTMLStrict;
-    } });
-    Object.defineProperty(exports2, "decodeHTML4", { enumerable: true, get: function() {
-      return decode_2.decodeHTML;
-    } });
-    Object.defineProperty(exports2, "decodeHTML5", { enumerable: true, get: function() {
-      return decode_2.decodeHTML;
-    } });
-    Object.defineProperty(exports2, "decodeHTML4Strict", { enumerable: true, get: function() {
-      return decode_2.decodeHTMLStrict;
-    } });
-    Object.defineProperty(exports2, "decodeHTML5Strict", { enumerable: true, get: function() {
-      return decode_2.decodeHTMLStrict;
-    } });
-    Object.defineProperty(exports2, "decodeXMLStrict", { enumerable: true, get: function() {
-      return decode_2.decodeXML;
-    } });
-  }
-});
-
-// node_modules/dom-serializer/lib/foreignNames.js
-var require_foreignNames = __commonJS({
-  "node_modules/dom-serializer/lib/foreignNames.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.attributeNames = exports2.elementNames = void 0;
-    exports2.elementNames = /* @__PURE__ */ new Map([
-      ["altglyph", "altGlyph"],
-      ["altglyphdef", "altGlyphDef"],
-      ["altglyphitem", "altGlyphItem"],
-      ["animatecolor", "animateColor"],
-      ["animatemotion", "animateMotion"],
-      ["animatetransform", "animateTransform"],
-      ["clippath", "clipPath"],
-      ["feblend", "feBlend"],
-      ["fecolormatrix", "feColorMatrix"],
-      ["fecomponenttransfer", "feComponentTransfer"],
-      ["fecomposite", "feComposite"],
-      ["feconvolvematrix", "feConvolveMatrix"],
-      ["fediffuselighting", "feDiffuseLighting"],
-      ["fedisplacementmap", "feDisplacementMap"],
-      ["fedistantlight", "feDistantLight"],
-      ["fedropshadow", "feDropShadow"],
-      ["feflood", "feFlood"],
-      ["fefunca", "feFuncA"],
-      ["fefuncb", "feFuncB"],
-      ["fefuncg", "feFuncG"],
-      ["fefuncr", "feFuncR"],
-      ["fegaussianblur", "feGaussianBlur"],
-      ["feimage", "feImage"],
-      ["femerge", "feMerge"],
-      ["femergenode", "feMergeNode"],
-      ["femorphology", "feMorphology"],
-      ["feoffset", "feOffset"],
-      ["fepointlight", "fePointLight"],
-      ["fespecularlighting", "feSpecularLighting"],
-      ["fespotlight", "feSpotLight"],
-      ["fetile", "feTile"],
-      ["feturbulence", "feTurbulence"],
-      ["foreignobject", "foreignObject"],
-      ["glyphref", "glyphRef"],
-      ["lineargradient", "linearGradient"],
-      ["radialgradient", "radialGradient"],
-      ["textpath", "textPath"]
-    ]);
-    exports2.attributeNames = /* @__PURE__ */ new Map([
-      ["definitionurl", "definitionURL"],
-      ["attributename", "attributeName"],
-      ["attributetype", "attributeType"],
-      ["basefrequency", "baseFrequency"],
-      ["baseprofile", "baseProfile"],
-      ["calcmode", "calcMode"],
-      ["clippathunits", "clipPathUnits"],
-      ["diffuseconstant", "diffuseConstant"],
-      ["edgemode", "edgeMode"],
-      ["filterunits", "filterUnits"],
-      ["glyphref", "glyphRef"],
-      ["gradienttransform", "gradientTransform"],
-      ["gradientunits", "gradientUnits"],
-      ["kernelmatrix", "kernelMatrix"],
-      ["kernelunitlength", "kernelUnitLength"],
-      ["keypoints", "keyPoints"],
-      ["keysplines", "keySplines"],
-      ["keytimes", "keyTimes"],
-      ["lengthadjust", "lengthAdjust"],
-      ["limitingconeangle", "limitingConeAngle"],
-      ["markerheight", "markerHeight"],
-      ["markerunits", "markerUnits"],
-      ["markerwidth", "markerWidth"],
-      ["maskcontentunits", "maskContentUnits"],
-      ["maskunits", "maskUnits"],
-      ["numoctaves", "numOctaves"],
-      ["pathlength", "pathLength"],
-      ["patterncontentunits", "patternContentUnits"],
-      ["patterntransform", "patternTransform"],
-      ["patternunits", "patternUnits"],
-      ["pointsatx", "pointsAtX"],
-      ["pointsaty", "pointsAtY"],
-      ["pointsatz", "pointsAtZ"],
-      ["preservealpha", "preserveAlpha"],
-      ["preserveaspectratio", "preserveAspectRatio"],
-      ["primitiveunits", "primitiveUnits"],
-      ["refx", "refX"],
-      ["refy", "refY"],
-      ["repeatcount", "repeatCount"],
-      ["repeatdur", "repeatDur"],
-      ["requiredextensions", "requiredExtensions"],
-      ["requiredfeatures", "requiredFeatures"],
-      ["specularconstant", "specularConstant"],
-      ["specularexponent", "specularExponent"],
-      ["spreadmethod", "spreadMethod"],
-      ["startoffset", "startOffset"],
-      ["stddeviation", "stdDeviation"],
-      ["stitchtiles", "stitchTiles"],
-      ["surfacescale", "surfaceScale"],
-      ["systemlanguage", "systemLanguage"],
-      ["tablevalues", "tableValues"],
-      ["targetx", "targetX"],
-      ["targety", "targetY"],
-      ["textlength", "textLength"],
-      ["viewbox", "viewBox"],
-      ["viewtarget", "viewTarget"],
-      ["xchannelselector", "xChannelSelector"],
-      ["ychannelselector", "yChannelSelector"],
-      ["zoomandpan", "zoomAndPan"]
-    ]);
-  }
-});
-
-// node_modules/dom-serializer/lib/index.js
-var require_lib4 = __commonJS({
-  "node_modules/dom-serializer/lib/index.js"(exports2) {
-    "use strict";
-    var __assign2 = exports2 && exports2.__assign || function() {
-      __assign2 = Object.assign || function(t) {
-        for (var s, i = 1, n = arguments.length; i < n; i++) {
-          s = arguments[i];
-          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
-            t[p] = s[p];
-        }
-        return t;
-      };
-      return __assign2.apply(this, arguments);
-    };
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      Object.defineProperty(o, k2, { enumerable: true, get: function() {
-        return m[k];
-      } });
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
-      }
-      __setModuleDefault2(result, mod);
-      return result;
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    var ElementType = __importStar2(require_lib());
-    var entities_1 = require_lib3();
-    var foreignNames_1 = require_foreignNames();
-    var unencodedElements = /* @__PURE__ */ new Set([
-      "style",
-      "script",
-      "xmp",
-      "iframe",
-      "noembed",
-      "noframes",
-      "plaintext",
-      "noscript"
-    ]);
-    function formatAttributes(attributes, opts) {
-      if (!attributes)
-        return;
-      return Object.keys(attributes).map(function(key) {
-        var _a, _b;
-        var value = (_a = attributes[key]) !== null && _a !== void 0 ? _a : "";
-        if (opts.xmlMode === "foreign") {
-          key = (_b = foreignNames_1.attributeNames.get(key)) !== null && _b !== void 0 ? _b : key;
-        }
-        if (!opts.emptyAttrs && !opts.xmlMode && value === "") {
-          return key;
-        }
-        return key + '="' + (opts.decodeEntities !== false ? entities_1.encodeXML(value) : value.replace(/"/g, "&quot;")) + '"';
-      }).join(" ");
-    }
-    var singleTag = /* @__PURE__ */ new Set([
-      "area",
-      "base",
-      "basefont",
-      "br",
-      "col",
-      "command",
-      "embed",
-      "frame",
-      "hr",
-      "img",
-      "input",
-      "isindex",
-      "keygen",
-      "link",
-      "meta",
-      "param",
-      "source",
-      "track",
-      "wbr"
-    ]);
-    function render(node, options) {
-      if (options === void 0) {
-        options = {};
-      }
-      var nodes = "length" in node ? node : [node];
-      var output = "";
-      for (var i = 0; i < nodes.length; i++) {
-        output += renderNode(nodes[i], options);
-      }
-      return output;
-    }
-    exports2.default = render;
-    function renderNode(node, options) {
-      switch (node.type) {
-        case ElementType.Root:
-          return render(node.children, options);
-        case ElementType.Directive:
-        case ElementType.Doctype:
-          return renderDirective(node);
-        case ElementType.Comment:
-          return renderComment(node);
-        case ElementType.CDATA:
-          return renderCdata(node);
-        case ElementType.Script:
-        case ElementType.Style:
-        case ElementType.Tag:
-          return renderTag(node, options);
-        case ElementType.Text:
-          return renderText(node, options);
-      }
-    }
-    var foreignModeIntegrationPoints = /* @__PURE__ */ new Set([
-      "mi",
-      "mo",
-      "mn",
-      "ms",
-      "mtext",
-      "annotation-xml",
-      "foreignObject",
-      "desc",
-      "title"
-    ]);
-    var foreignElements = /* @__PURE__ */ new Set(["svg", "math"]);
-    function renderTag(elem, opts) {
-      var _a;
-      if (opts.xmlMode === "foreign") {
-        elem.name = (_a = foreignNames_1.elementNames.get(elem.name)) !== null && _a !== void 0 ? _a : elem.name;
-        if (elem.parent && foreignModeIntegrationPoints.has(elem.parent.name)) {
-          opts = __assign2(__assign2({}, opts), { xmlMode: false });
-        }
-      }
-      if (!opts.xmlMode && foreignElements.has(elem.name)) {
-        opts = __assign2(__assign2({}, opts), { xmlMode: "foreign" });
-      }
-      var tag = "<" + elem.name;
-      var attribs = formatAttributes(elem.attribs, opts);
-      if (attribs) {
-        tag += " " + attribs;
-      }
-      if (elem.children.length === 0 && (opts.xmlMode ? (
-        // In XML mode or foreign mode, and user hasn't explicitly turned off self-closing tags
-        opts.selfClosingTags !== false
-      ) : (
-        // User explicitly asked for self-closing tags, even in HTML mode
-        opts.selfClosingTags && singleTag.has(elem.name)
-      ))) {
-        if (!opts.xmlMode)
-          tag += " ";
-        tag += "/>";
-      } else {
-        tag += ">";
-        if (elem.children.length > 0) {
-          tag += render(elem.children, opts);
-        }
-        if (opts.xmlMode || !singleTag.has(elem.name)) {
-          tag += "</" + elem.name + ">";
-        }
-      }
-      return tag;
-    }
-    function renderDirective(elem) {
-      return "<" + elem.data + ">";
-    }
-    function renderText(elem, opts) {
-      var data = elem.data || "";
-      if (opts.decodeEntities !== false && !(!opts.xmlMode && elem.parent && unencodedElements.has(elem.parent.name))) {
-        data = entities_1.encodeXML(data);
-      }
-      return data;
-    }
-    function renderCdata(elem) {
-      return "<![CDATA[" + elem.children[0].data + "]]>";
-    }
-    function renderComment(elem) {
-      return "<!--" + elem.data + "-->";
-    }
-  }
-});
-
-// node_modules/domutils/lib/stringify.js
-var require_stringify = __commonJS({
-  "node_modules/domutils/lib/stringify.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.innerText = exports2.textContent = exports2.getText = exports2.getInnerHTML = exports2.getOuterHTML = void 0;
-    var domhandler_1 = require_lib2();
-    var dom_serializer_1 = __importDefault2(require_lib4());
-    var domelementtype_1 = require_lib();
-    function getOuterHTML(node, options) {
-      return (0, dom_serializer_1.default)(node, options);
-    }
-    exports2.getOuterHTML = getOuterHTML;
-    function getInnerHTML(node, options) {
-      return (0, domhandler_1.hasChildren)(node) ? node.children.map(function(node2) {
-        return getOuterHTML(node2, options);
-      }).join("") : "";
-    }
-    exports2.getInnerHTML = getInnerHTML;
-    function getText(node) {
-      if (Array.isArray(node))
-        return node.map(getText).join("");
-      if ((0, domhandler_1.isTag)(node))
-        return node.name === "br" ? "\n" : getText(node.children);
-      if ((0, domhandler_1.isCDATA)(node))
-        return getText(node.children);
-      if ((0, domhandler_1.isText)(node))
-        return node.data;
-      return "";
-    }
-    exports2.getText = getText;
-    function textContent(node) {
-      if (Array.isArray(node))
-        return node.map(textContent).join("");
-      if ((0, domhandler_1.hasChildren)(node) && !(0, domhandler_1.isComment)(node)) {
-        return textContent(node.children);
-      }
-      if ((0, domhandler_1.isText)(node))
-        return node.data;
-      return "";
-    }
-    exports2.textContent = textContent;
-    function innerText(node) {
-      if (Array.isArray(node))
-        return node.map(innerText).join("");
-      if ((0, domhandler_1.hasChildren)(node) && (node.type === domelementtype_1.ElementType.Tag || (0, domhandler_1.isCDATA)(node))) {
-        return innerText(node.children);
-      }
-      if ((0, domhandler_1.isText)(node))
-        return node.data;
-      return "";
-    }
-    exports2.innerText = innerText;
-  }
-});
-
-// node_modules/domutils/lib/traversal.js
-var require_traversal = __commonJS({
-  "node_modules/domutils/lib/traversal.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.prevElementSibling = exports2.nextElementSibling = exports2.getName = exports2.hasAttrib = exports2.getAttributeValue = exports2.getSiblings = exports2.getParent = exports2.getChildren = void 0;
-    var domhandler_1 = require_lib2();
-    var emptyArray = [];
-    function getChildren(elem) {
-      var _a;
-      return (_a = elem.children) !== null && _a !== void 0 ? _a : emptyArray;
-    }
-    exports2.getChildren = getChildren;
-    function getParent(elem) {
-      return elem.parent || null;
-    }
-    exports2.getParent = getParent;
-    function getSiblings(elem) {
-      var _a, _b;
-      var parent = getParent(elem);
-      if (parent != null)
-        return getChildren(parent);
-      var siblings = [elem];
-      var prev = elem.prev, next = elem.next;
-      while (prev != null) {
-        siblings.unshift(prev);
-        _a = prev, prev = _a.prev;
-      }
-      while (next != null) {
-        siblings.push(next);
-        _b = next, next = _b.next;
-      }
-      return siblings;
-    }
-    exports2.getSiblings = getSiblings;
-    function getAttributeValue(elem, name) {
-      var _a;
-      return (_a = elem.attribs) === null || _a === void 0 ? void 0 : _a[name];
-    }
-    exports2.getAttributeValue = getAttributeValue;
-    function hasAttrib(elem, name) {
-      return elem.attribs != null && Object.prototype.hasOwnProperty.call(elem.attribs, name) && elem.attribs[name] != null;
-    }
-    exports2.hasAttrib = hasAttrib;
-    function getName(elem) {
-      return elem.name;
-    }
-    exports2.getName = getName;
-    function nextElementSibling(elem) {
-      var _a;
-      var next = elem.next;
-      while (next !== null && !(0, domhandler_1.isTag)(next))
-        _a = next, next = _a.next;
-      return next;
-    }
-    exports2.nextElementSibling = nextElementSibling;
-    function prevElementSibling(elem) {
-      var _a;
-      var prev = elem.prev;
-      while (prev !== null && !(0, domhandler_1.isTag)(prev))
-        _a = prev, prev = _a.prev;
-      return prev;
-    }
-    exports2.prevElementSibling = prevElementSibling;
-  }
-});
-
-// node_modules/domutils/lib/manipulation.js
-var require_manipulation = __commonJS({
-  "node_modules/domutils/lib/manipulation.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.prepend = exports2.prependChild = exports2.append = exports2.appendChild = exports2.replaceElement = exports2.removeElement = void 0;
-    function removeElement(elem) {
-      if (elem.prev)
-        elem.prev.next = elem.next;
-      if (elem.next)
-        elem.next.prev = elem.prev;
-      if (elem.parent) {
-        var childs = elem.parent.children;
-        childs.splice(childs.lastIndexOf(elem), 1);
-      }
-    }
-    exports2.removeElement = removeElement;
-    function replaceElement(elem, replacement) {
-      var prev = replacement.prev = elem.prev;
-      if (prev) {
-        prev.next = replacement;
-      }
-      var next = replacement.next = elem.next;
-      if (next) {
-        next.prev = replacement;
-      }
-      var parent = replacement.parent = elem.parent;
-      if (parent) {
-        var childs = parent.children;
-        childs[childs.lastIndexOf(elem)] = replacement;
-      }
-    }
-    exports2.replaceElement = replaceElement;
-    function appendChild(elem, child) {
-      removeElement(child);
-      child.next = null;
-      child.parent = elem;
-      if (elem.children.push(child) > 1) {
-        var sibling = elem.children[elem.children.length - 2];
-        sibling.next = child;
-        child.prev = sibling;
-      } else {
-        child.prev = null;
-      }
-    }
-    exports2.appendChild = appendChild;
-    function append(elem, next) {
-      removeElement(next);
-      var parent = elem.parent;
-      var currNext = elem.next;
-      next.next = currNext;
-      next.prev = elem;
-      elem.next = next;
-      next.parent = parent;
-      if (currNext) {
-        currNext.prev = next;
-        if (parent) {
-          var childs = parent.children;
-          childs.splice(childs.lastIndexOf(currNext), 0, next);
-        }
-      } else if (parent) {
-        parent.children.push(next);
-      }
-    }
-    exports2.append = append;
-    function prependChild(elem, child) {
-      removeElement(child);
-      child.parent = elem;
-      child.prev = null;
-      if (elem.children.unshift(child) !== 1) {
-        var sibling = elem.children[1];
-        sibling.prev = child;
-        child.next = sibling;
-      } else {
-        child.next = null;
-      }
-    }
-    exports2.prependChild = prependChild;
-    function prepend(elem, prev) {
-      removeElement(prev);
-      var parent = elem.parent;
-      if (parent) {
-        var childs = parent.children;
-        childs.splice(childs.indexOf(elem), 0, prev);
-      }
-      if (elem.prev) {
-        elem.prev.next = prev;
-      }
-      prev.parent = parent;
-      prev.prev = elem.prev;
-      prev.next = elem;
-      elem.prev = prev;
-    }
-    exports2.prepend = prepend;
-  }
-});
-
-// node_modules/domutils/lib/querying.js
-var require_querying = __commonJS({
-  "node_modules/domutils/lib/querying.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.findAll = exports2.existsOne = exports2.findOne = exports2.findOneChild = exports2.find = exports2.filter = void 0;
-    var domhandler_1 = require_lib2();
-    function filter(test, node, recurse, limit) {
-      if (recurse === void 0) {
-        recurse = true;
-      }
-      if (limit === void 0) {
-        limit = Infinity;
-      }
-      if (!Array.isArray(node))
-        node = [node];
-      return find(test, node, recurse, limit);
-    }
-    exports2.filter = filter;
-    function find(test, nodes, recurse, limit) {
-      var result = [];
-      for (var _i = 0, nodes_1 = nodes; _i < nodes_1.length; _i++) {
-        var elem = nodes_1[_i];
-        if (test(elem)) {
-          result.push(elem);
-          if (--limit <= 0)
-            break;
-        }
-        if (recurse && (0, domhandler_1.hasChildren)(elem) && elem.children.length > 0) {
-          var children = find(test, elem.children, recurse, limit);
-          result.push.apply(result, children);
-          limit -= children.length;
-          if (limit <= 0)
-            break;
-        }
-      }
-      return result;
-    }
-    exports2.find = find;
-    function findOneChild(test, nodes) {
-      return nodes.find(test);
-    }
-    exports2.findOneChild = findOneChild;
-    function findOne(test, nodes, recurse) {
-      if (recurse === void 0) {
-        recurse = true;
-      }
-      var elem = null;
-      for (var i = 0; i < nodes.length && !elem; i++) {
-        var checked = nodes[i];
-        if (!(0, domhandler_1.isTag)(checked)) {
-          continue;
-        } else if (test(checked)) {
-          elem = checked;
-        } else if (recurse && checked.children.length > 0) {
-          elem = findOne(test, checked.children);
-        }
-      }
-      return elem;
-    }
-    exports2.findOne = findOne;
-    function existsOne(test, nodes) {
-      return nodes.some(function(checked) {
-        return (0, domhandler_1.isTag)(checked) && (test(checked) || checked.children.length > 0 && existsOne(test, checked.children));
-      });
-    }
-    exports2.existsOne = existsOne;
-    function findAll(test, nodes) {
-      var _a;
-      var result = [];
-      var stack = nodes.filter(domhandler_1.isTag);
-      var elem;
-      while (elem = stack.shift()) {
-        var children = (_a = elem.children) === null || _a === void 0 ? void 0 : _a.filter(domhandler_1.isTag);
-        if (children && children.length > 0) {
-          stack.unshift.apply(stack, children);
-        }
-        if (test(elem))
-          result.push(elem);
-      }
-      return result;
-    }
-    exports2.findAll = findAll;
-  }
-});
-
-// node_modules/domutils/lib/legacy.js
-var require_legacy2 = __commonJS({
-  "node_modules/domutils/lib/legacy.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.getElementsByTagType = exports2.getElementsByTagName = exports2.getElementById = exports2.getElements = exports2.testElement = void 0;
-    var domhandler_1 = require_lib2();
-    var querying_1 = require_querying();
-    var Checks = {
-      tag_name: function(name) {
-        if (typeof name === "function") {
-          return function(elem) {
-            return (0, domhandler_1.isTag)(elem) && name(elem.name);
-          };
-        } else if (name === "*") {
-          return domhandler_1.isTag;
-        }
-        return function(elem) {
-          return (0, domhandler_1.isTag)(elem) && elem.name === name;
-        };
-      },
-      tag_type: function(type) {
-        if (typeof type === "function") {
-          return function(elem) {
-            return type(elem.type);
-          };
-        }
-        return function(elem) {
-          return elem.type === type;
-        };
-      },
-      tag_contains: function(data) {
-        if (typeof data === "function") {
-          return function(elem) {
-            return (0, domhandler_1.isText)(elem) && data(elem.data);
-          };
-        }
-        return function(elem) {
-          return (0, domhandler_1.isText)(elem) && elem.data === data;
-        };
-      }
-    };
-    function getAttribCheck(attrib, value) {
-      if (typeof value === "function") {
-        return function(elem) {
-          return (0, domhandler_1.isTag)(elem) && value(elem.attribs[attrib]);
-        };
-      }
-      return function(elem) {
-        return (0, domhandler_1.isTag)(elem) && elem.attribs[attrib] === value;
-      };
-    }
-    function combineFuncs(a, b) {
-      return function(elem) {
-        return a(elem) || b(elem);
-      };
-    }
-    function compileTest(options) {
-      var funcs = Object.keys(options).map(function(key) {
-        var value = options[key];
-        return Object.prototype.hasOwnProperty.call(Checks, key) ? Checks[key](value) : getAttribCheck(key, value);
-      });
-      return funcs.length === 0 ? null : funcs.reduce(combineFuncs);
-    }
-    function testElement(options, node) {
-      var test = compileTest(options);
-      return test ? test(node) : true;
-    }
-    exports2.testElement = testElement;
-    function getElements(options, nodes, recurse, limit) {
-      if (limit === void 0) {
-        limit = Infinity;
-      }
-      var test = compileTest(options);
-      return test ? (0, querying_1.filter)(test, nodes, recurse, limit) : [];
-    }
-    exports2.getElements = getElements;
-    function getElementById(id, nodes, recurse) {
-      if (recurse === void 0) {
-        recurse = true;
-      }
-      if (!Array.isArray(nodes))
-        nodes = [nodes];
-      return (0, querying_1.findOne)(getAttribCheck("id", id), nodes, recurse);
-    }
-    exports2.getElementById = getElementById;
-    function getElementsByTagName(tagName, nodes, recurse, limit) {
-      if (recurse === void 0) {
-        recurse = true;
-      }
-      if (limit === void 0) {
-        limit = Infinity;
-      }
-      return (0, querying_1.filter)(Checks.tag_name(tagName), nodes, recurse, limit);
-    }
-    exports2.getElementsByTagName = getElementsByTagName;
-    function getElementsByTagType(type, nodes, recurse, limit) {
-      if (recurse === void 0) {
-        recurse = true;
-      }
-      if (limit === void 0) {
-        limit = Infinity;
-      }
-      return (0, querying_1.filter)(Checks.tag_type(type), nodes, recurse, limit);
-    }
-    exports2.getElementsByTagType = getElementsByTagType;
-  }
-});
-
-// node_modules/domutils/lib/helpers.js
-var require_helpers = __commonJS({
-  "node_modules/domutils/lib/helpers.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.uniqueSort = exports2.compareDocumentPosition = exports2.removeSubsets = void 0;
-    var domhandler_1 = require_lib2();
-    function removeSubsets(nodes) {
-      var idx = nodes.length;
-      while (--idx >= 0) {
-        var node = nodes[idx];
-        if (idx > 0 && nodes.lastIndexOf(node, idx - 1) >= 0) {
-          nodes.splice(idx, 1);
-          continue;
-        }
-        for (var ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
-          if (nodes.includes(ancestor)) {
-            nodes.splice(idx, 1);
-            break;
-          }
-        }
-      }
-      return nodes;
-    }
-    exports2.removeSubsets = removeSubsets;
-    function compareDocumentPosition(nodeA, nodeB) {
-      var aParents = [];
-      var bParents = [];
-      if (nodeA === nodeB) {
-        return 0;
-      }
-      var current = (0, domhandler_1.hasChildren)(nodeA) ? nodeA : nodeA.parent;
-      while (current) {
-        aParents.unshift(current);
-        current = current.parent;
-      }
-      current = (0, domhandler_1.hasChildren)(nodeB) ? nodeB : nodeB.parent;
-      while (current) {
-        bParents.unshift(current);
-        current = current.parent;
-      }
-      var maxIdx = Math.min(aParents.length, bParents.length);
-      var idx = 0;
-      while (idx < maxIdx && aParents[idx] === bParents[idx]) {
-        idx++;
-      }
-      if (idx === 0) {
-        return 1;
-      }
-      var sharedParent = aParents[idx - 1];
-      var siblings = sharedParent.children;
-      var aSibling = aParents[idx];
-      var bSibling = bParents[idx];
-      if (siblings.indexOf(aSibling) > siblings.indexOf(bSibling)) {
-        if (sharedParent === nodeB) {
-          return 4 | 16;
-        }
-        return 4;
-      }
-      if (sharedParent === nodeA) {
-        return 2 | 8;
-      }
-      return 2;
-    }
-    exports2.compareDocumentPosition = compareDocumentPosition;
-    function uniqueSort(nodes) {
-      nodes = nodes.filter(function(node, i, arr) {
-        return !arr.includes(node, i + 1);
-      });
-      nodes.sort(function(a, b) {
-        var relative = compareDocumentPosition(a, b);
-        if (relative & 2) {
-          return -1;
-        } else if (relative & 4) {
-          return 1;
-        }
-        return 0;
-      });
-      return nodes;
-    }
-    exports2.uniqueSort = uniqueSort;
-  }
-});
-
-// node_modules/domutils/lib/feeds.js
-var require_feeds = __commonJS({
-  "node_modules/domutils/lib/feeds.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.getFeed = void 0;
-    var stringify_1 = require_stringify();
-    var legacy_1 = require_legacy2();
-    function getFeed(doc) {
-      var feedRoot = getOneElement(isValidFeed, doc);
-      return !feedRoot ? null : feedRoot.name === "feed" ? getAtomFeed(feedRoot) : getRssFeed(feedRoot);
-    }
-    exports2.getFeed = getFeed;
-    function getAtomFeed(feedRoot) {
-      var _a;
-      var childs = feedRoot.children;
-      var feed = {
-        type: "atom",
-        items: (0, legacy_1.getElementsByTagName)("entry", childs).map(function(item) {
-          var _a2;
-          var children = item.children;
-          var entry = { media: getMediaElements(children) };
-          addConditionally(entry, "id", "id", children);
-          addConditionally(entry, "title", "title", children);
-          var href2 = (_a2 = getOneElement("link", children)) === null || _a2 === void 0 ? void 0 : _a2.attribs.href;
-          if (href2) {
-            entry.link = href2;
-          }
-          var description = fetch("summary", children) || fetch("content", children);
-          if (description) {
-            entry.description = description;
-          }
-          var pubDate = fetch("updated", children);
-          if (pubDate) {
-            entry.pubDate = new Date(pubDate);
-          }
-          return entry;
-        })
-      };
-      addConditionally(feed, "id", "id", childs);
-      addConditionally(feed, "title", "title", childs);
-      var href = (_a = getOneElement("link", childs)) === null || _a === void 0 ? void 0 : _a.attribs.href;
-      if (href) {
-        feed.link = href;
-      }
-      addConditionally(feed, "description", "subtitle", childs);
-      var updated = fetch("updated", childs);
-      if (updated) {
-        feed.updated = new Date(updated);
-      }
-      addConditionally(feed, "author", "email", childs, true);
-      return feed;
-    }
-    function getRssFeed(feedRoot) {
-      var _a, _b;
-      var childs = (_b = (_a = getOneElement("channel", feedRoot.children)) === null || _a === void 0 ? void 0 : _a.children) !== null && _b !== void 0 ? _b : [];
-      var feed = {
-        type: feedRoot.name.substr(0, 3),
-        id: "",
-        items: (0, legacy_1.getElementsByTagName)("item", feedRoot.children).map(function(item) {
-          var children = item.children;
-          var entry = { media: getMediaElements(children) };
-          addConditionally(entry, "id", "guid", children);
-          addConditionally(entry, "title", "title", children);
-          addConditionally(entry, "link", "link", children);
-          addConditionally(entry, "description", "description", children);
-          var pubDate = fetch("pubDate", children);
-          if (pubDate)
-            entry.pubDate = new Date(pubDate);
-          return entry;
-        })
-      };
-      addConditionally(feed, "title", "title", childs);
-      addConditionally(feed, "link", "link", childs);
-      addConditionally(feed, "description", "description", childs);
-      var updated = fetch("lastBuildDate", childs);
-      if (updated) {
-        feed.updated = new Date(updated);
-      }
-      addConditionally(feed, "author", "managingEditor", childs, true);
-      return feed;
-    }
-    var MEDIA_KEYS_STRING = ["url", "type", "lang"];
-    var MEDIA_KEYS_INT = [
-      "fileSize",
-      "bitrate",
-      "framerate",
-      "samplingrate",
-      "channels",
-      "duration",
-      "height",
-      "width"
-    ];
-    function getMediaElements(where) {
-      return (0, legacy_1.getElementsByTagName)("media:content", where).map(function(elem) {
-        var attribs = elem.attribs;
-        var media = {
-          medium: attribs.medium,
-          isDefault: !!attribs.isDefault
-        };
-        for (var _i = 0, MEDIA_KEYS_STRING_1 = MEDIA_KEYS_STRING; _i < MEDIA_KEYS_STRING_1.length; _i++) {
-          var attrib = MEDIA_KEYS_STRING_1[_i];
-          if (attribs[attrib]) {
-            media[attrib] = attribs[attrib];
-          }
-        }
-        for (var _a = 0, MEDIA_KEYS_INT_1 = MEDIA_KEYS_INT; _a < MEDIA_KEYS_INT_1.length; _a++) {
-          var attrib = MEDIA_KEYS_INT_1[_a];
-          if (attribs[attrib]) {
-            media[attrib] = parseInt(attribs[attrib], 10);
-          }
-        }
-        if (attribs.expression) {
-          media.expression = attribs.expression;
-        }
-        return media;
-      });
-    }
-    function getOneElement(tagName, node) {
-      return (0, legacy_1.getElementsByTagName)(tagName, node, true, 1)[0];
-    }
-    function fetch(tagName, where, recurse) {
-      if (recurse === void 0) {
-        recurse = false;
-      }
-      return (0, stringify_1.textContent)((0, legacy_1.getElementsByTagName)(tagName, where, recurse, 1)).trim();
-    }
-    function addConditionally(obj, prop, tagName, where, recurse) {
-      if (recurse === void 0) {
-        recurse = false;
-      }
-      var val = fetch(tagName, where, recurse);
-      if (val)
-        obj[prop] = val;
-    }
-    function isValidFeed(value) {
-      return value === "rss" || value === "feed" || value === "rdf:RDF";
-    }
-  }
-});
-
-// node_modules/domutils/lib/index.js
-var require_lib5 = __commonJS({
-  "node_modules/domutils/lib/index.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      Object.defineProperty(o, k2, { enumerable: true, get: function() {
-        return m[k];
-      } });
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __exportStar2 = exports2 && exports2.__exportStar || function(m, exports3) {
-      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding2(exports3, m, p);
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.hasChildren = exports2.isDocument = exports2.isComment = exports2.isText = exports2.isCDATA = exports2.isTag = void 0;
-    __exportStar2(require_stringify(), exports2);
-    __exportStar2(require_traversal(), exports2);
-    __exportStar2(require_manipulation(), exports2);
-    __exportStar2(require_querying(), exports2);
-    __exportStar2(require_legacy2(), exports2);
-    __exportStar2(require_helpers(), exports2);
-    __exportStar2(require_feeds(), exports2);
-    var domhandler_1 = require_lib2();
-    Object.defineProperty(exports2, "isTag", { enumerable: true, get: function() {
-      return domhandler_1.isTag;
-    } });
-    Object.defineProperty(exports2, "isCDATA", { enumerable: true, get: function() {
-      return domhandler_1.isCDATA;
-    } });
-    Object.defineProperty(exports2, "isText", { enumerable: true, get: function() {
-      return domhandler_1.isText;
-    } });
-    Object.defineProperty(exports2, "isComment", { enumerable: true, get: function() {
-      return domhandler_1.isComment;
-    } });
-    Object.defineProperty(exports2, "isDocument", { enumerable: true, get: function() {
-      return domhandler_1.isDocument;
-    } });
-    Object.defineProperty(exports2, "hasChildren", { enumerable: true, get: function() {
-      return domhandler_1.hasChildren;
-    } });
-  }
-});
-
-// node_modules/htmlparser2/lib/FeedHandler.js
-var require_FeedHandler = __commonJS({
-  "node_modules/htmlparser2/lib/FeedHandler.js"(exports2) {
-    "use strict";
-    var __extends2 = exports2 && exports2.__extends || /* @__PURE__ */ (function() {
-      var extendStatics2 = function(d, b) {
-        extendStatics2 = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d2, b2) {
-          d2.__proto__ = b2;
-        } || function(d2, b2) {
-          for (var p in b2) if (Object.prototype.hasOwnProperty.call(b2, p)) d2[p] = b2[p];
-        };
-        return extendStatics2(d, b);
-      };
-      return function(d, b) {
-        if (typeof b !== "function" && b !== null)
-          throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
-        extendStatics2(d, b);
-        function __() {
-          this.constructor = d;
-        }
-        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
-      };
-    })();
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      Object.defineProperty(o, k2, { enumerable: true, get: function() {
-        return m[k];
-      } });
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
-      }
-      __setModuleDefault2(result, mod);
-      return result;
-    };
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.parseFeed = exports2.FeedHandler = void 0;
-    var domhandler_1 = __importDefault2(require_lib2());
-    var DomUtils = __importStar2(require_lib5());
-    var Parser_1 = require_Parser();
-    var FeedItemMediaMedium;
-    (function(FeedItemMediaMedium2) {
-      FeedItemMediaMedium2[FeedItemMediaMedium2["image"] = 0] = "image";
-      FeedItemMediaMedium2[FeedItemMediaMedium2["audio"] = 1] = "audio";
-      FeedItemMediaMedium2[FeedItemMediaMedium2["video"] = 2] = "video";
-      FeedItemMediaMedium2[FeedItemMediaMedium2["document"] = 3] = "document";
-      FeedItemMediaMedium2[FeedItemMediaMedium2["executable"] = 4] = "executable";
-    })(FeedItemMediaMedium || (FeedItemMediaMedium = {}));
-    var FeedItemMediaExpression;
-    (function(FeedItemMediaExpression2) {
-      FeedItemMediaExpression2[FeedItemMediaExpression2["sample"] = 0] = "sample";
-      FeedItemMediaExpression2[FeedItemMediaExpression2["full"] = 1] = "full";
-      FeedItemMediaExpression2[FeedItemMediaExpression2["nonstop"] = 2] = "nonstop";
-    })(FeedItemMediaExpression || (FeedItemMediaExpression = {}));
-    var FeedHandler = (
-      /** @class */
-      (function(_super) {
-        __extends2(FeedHandler2, _super);
-        function FeedHandler2(callback, options) {
-          var _this = this;
-          if (typeof callback === "object") {
-            callback = void 0;
-            options = callback;
-          }
-          _this = _super.call(this, callback, options) || this;
-          return _this;
-        }
-        FeedHandler2.prototype.onend = function() {
-          var _a, _b;
-          var feedRoot = getOneElement(isValidFeed, this.dom);
-          if (!feedRoot) {
-            this.handleCallback(new Error("couldn't find root of feed"));
-            return;
-          }
-          var feed = {};
-          if (feedRoot.name === "feed") {
-            var childs = feedRoot.children;
-            feed.type = "atom";
-            addConditionally(feed, "id", "id", childs);
-            addConditionally(feed, "title", "title", childs);
-            var href = getAttribute("href", getOneElement("link", childs));
-            if (href) {
-              feed.link = href;
-            }
-            addConditionally(feed, "description", "subtitle", childs);
-            var updated = fetch("updated", childs);
-            if (updated) {
-              feed.updated = new Date(updated);
-            }
-            addConditionally(feed, "author", "email", childs, true);
-            feed.items = getElements("entry", childs).map(function(item) {
-              var entry = {};
-              var children = item.children;
-              addConditionally(entry, "id", "id", children);
-              addConditionally(entry, "title", "title", children);
-              var href2 = getAttribute("href", getOneElement("link", children));
-              if (href2) {
-                entry.link = href2;
-              }
-              var description = fetch("summary", children) || fetch("content", children);
-              if (description) {
-                entry.description = description;
-              }
-              var pubDate = fetch("updated", children);
-              if (pubDate) {
-                entry.pubDate = new Date(pubDate);
-              }
-              entry.media = getMediaElements(children);
-              return entry;
-            });
-          } else {
-            var childs = (_b = (_a = getOneElement("channel", feedRoot.children)) === null || _a === void 0 ? void 0 : _a.children) !== null && _b !== void 0 ? _b : [];
-            feed.type = feedRoot.name.substr(0, 3);
-            feed.id = "";
-            addConditionally(feed, "title", "title", childs);
-            addConditionally(feed, "link", "link", childs);
-            addConditionally(feed, "description", "description", childs);
-            var updated = fetch("lastBuildDate", childs);
-            if (updated) {
-              feed.updated = new Date(updated);
-            }
-            addConditionally(feed, "author", "managingEditor", childs, true);
-            feed.items = getElements("item", feedRoot.children).map(function(item) {
-              var entry = {};
-              var children = item.children;
-              addConditionally(entry, "id", "guid", children);
-              addConditionally(entry, "title", "title", children);
-              addConditionally(entry, "link", "link", children);
-              addConditionally(entry, "description", "description", children);
-              var pubDate = fetch("pubDate", children);
-              if (pubDate)
-                entry.pubDate = new Date(pubDate);
-              entry.media = getMediaElements(children);
-              return entry;
-            });
-          }
-          this.feed = feed;
-          this.handleCallback(null);
-        };
-        return FeedHandler2;
-      })(domhandler_1.default)
-    );
-    exports2.FeedHandler = FeedHandler;
-    function getMediaElements(where) {
-      return getElements("media:content", where).map(function(elem) {
-        var media = {
-          medium: elem.attribs.medium,
-          isDefault: !!elem.attribs.isDefault
-        };
-        if (elem.attribs.url) {
-          media.url = elem.attribs.url;
-        }
-        if (elem.attribs.fileSize) {
-          media.fileSize = parseInt(elem.attribs.fileSize, 10);
-        }
-        if (elem.attribs.type) {
-          media.type = elem.attribs.type;
-        }
-        if (elem.attribs.expression) {
-          media.expression = elem.attribs.expression;
-        }
-        if (elem.attribs.bitrate) {
-          media.bitrate = parseInt(elem.attribs.bitrate, 10);
-        }
-        if (elem.attribs.framerate) {
-          media.framerate = parseInt(elem.attribs.framerate, 10);
-        }
-        if (elem.attribs.samplingrate) {
-          media.samplingrate = parseInt(elem.attribs.samplingrate, 10);
-        }
-        if (elem.attribs.channels) {
-          media.channels = parseInt(elem.attribs.channels, 10);
-        }
-        if (elem.attribs.duration) {
-          media.duration = parseInt(elem.attribs.duration, 10);
-        }
-        if (elem.attribs.height) {
-          media.height = parseInt(elem.attribs.height, 10);
-        }
-        if (elem.attribs.width) {
-          media.width = parseInt(elem.attribs.width, 10);
-        }
-        if (elem.attribs.lang) {
-          media.lang = elem.attribs.lang;
-        }
-        return media;
-      });
-    }
-    function getElements(tagName, where) {
-      return DomUtils.getElementsByTagName(tagName, where, true);
-    }
-    function getOneElement(tagName, node) {
-      return DomUtils.getElementsByTagName(tagName, node, true, 1)[0];
-    }
-    function fetch(tagName, where, recurse) {
-      if (recurse === void 0) {
-        recurse = false;
-      }
-      return DomUtils.getText(DomUtils.getElementsByTagName(tagName, where, recurse, 1)).trim();
-    }
-    function getAttribute(name, elem) {
-      if (!elem) {
-        return null;
-      }
-      var attribs = elem.attribs;
-      return attribs[name];
-    }
-    function addConditionally(obj, prop, what, where, recurse) {
-      if (recurse === void 0) {
-        recurse = false;
-      }
-      var tmp = fetch(what, where, recurse);
-      if (tmp)
-        obj[prop] = tmp;
-    }
-    function isValidFeed(value) {
-      return value === "rss" || value === "feed" || value === "rdf:RDF";
-    }
-    function parseFeed(feed, options) {
-      if (options === void 0) {
-        options = { xmlMode: true };
-      }
-      var handler = new FeedHandler(options);
-      new Parser_1.Parser(handler, options).end(feed);
-      return handler.feed;
-    }
-    exports2.parseFeed = parseFeed;
-  }
-});
-
-// node_modules/htmlparser2/lib/index.js
-var require_lib6 = __commonJS({
-  "node_modules/htmlparser2/lib/index.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      Object.defineProperty(o, k2, { enumerable: true, get: function() {
-        return m[k];
-      } });
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
-      }
-      __setModuleDefault2(result, mod);
-      return result;
-    };
-    var __exportStar2 = exports2 && exports2.__exportStar || function(m, exports3) {
-      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding2(exports3, m, p);
-    };
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.RssHandler = exports2.DefaultHandler = exports2.DomUtils = exports2.ElementType = exports2.Tokenizer = exports2.createDomStream = exports2.parseDOM = exports2.parseDocument = exports2.DomHandler = exports2.Parser = void 0;
-    var Parser_1 = require_Parser();
-    Object.defineProperty(exports2, "Parser", { enumerable: true, get: function() {
-      return Parser_1.Parser;
-    } });
-    var domhandler_1 = require_lib2();
-    Object.defineProperty(exports2, "DomHandler", { enumerable: true, get: function() {
-      return domhandler_1.DomHandler;
-    } });
-    Object.defineProperty(exports2, "DefaultHandler", { enumerable: true, get: function() {
-      return domhandler_1.DomHandler;
-    } });
-    function parseDocument(data, options) {
-      var handler = new domhandler_1.DomHandler(void 0, options);
-      new Parser_1.Parser(handler, options).end(data);
-      return handler.root;
-    }
-    exports2.parseDocument = parseDocument;
-    function parseDOM(data, options) {
-      return parseDocument(data, options).children;
-    }
-    exports2.parseDOM = parseDOM;
-    function createDomStream(cb, options, elementCb) {
-      var handler = new domhandler_1.DomHandler(cb, options, elementCb);
-      return new Parser_1.Parser(handler, options);
-    }
-    exports2.createDomStream = createDomStream;
-    var Tokenizer_1 = require_Tokenizer();
-    Object.defineProperty(exports2, "Tokenizer", { enumerable: true, get: function() {
-      return __importDefault2(Tokenizer_1).default;
-    } });
-    var ElementType = __importStar2(require_lib());
-    exports2.ElementType = ElementType;
-    __exportStar2(require_FeedHandler(), exports2);
-    exports2.DomUtils = __importStar2(require_lib5());
-    var FeedHandler_1 = require_FeedHandler();
-    Object.defineProperty(exports2, "RssHandler", { enumerable: true, get: function() {
-      return FeedHandler_1.FeedHandler;
-    } });
-  }
-});
-
-// node_modules/telegram/extensions/html.js
-var require_html = __commonJS({
-  "node_modules/telegram/extensions/html.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.HTMLParser = void 0;
-    var htmlparser2_1 = require_lib6();
-    var tl_1 = require_tl();
-    var index_1 = require_telegram();
-    var HTMLToTelegramParser = class {
-      constructor() {
-        this.text = "";
-        this.entities = [];
-        this._buildingEntities = /* @__PURE__ */ new Map();
-        this._openTags = [];
-        this._openTagsMeta = [];
-      }
-      onopentag(name, attributes) {
-        this._openTags.unshift(name);
-        this._openTagsMeta.unshift(void 0);
-        let EntityType;
-        const args = {};
-        if (name == "strong" || name == "b") {
-          EntityType = tl_1.Api.MessageEntityBold;
-        } else if (name == "spoiler") {
-          EntityType = tl_1.Api.MessageEntitySpoiler;
-        } else if (name == "em" || name == "i") {
-          EntityType = tl_1.Api.MessageEntityItalic;
-        } else if (name == "u") {
-          EntityType = tl_1.Api.MessageEntityUnderline;
-        } else if (name == "del" || name == "s") {
-          EntityType = tl_1.Api.MessageEntityStrike;
-        } else if (name == "blockquote") {
-          EntityType = tl_1.Api.MessageEntityBlockquote;
-          if (attributes.expandable !== void 0) {
-            args.collapsed = true;
-          }
-        } else if (name == "code") {
-          const pre = this._buildingEntities.get("pre");
-          if (pre && pre instanceof tl_1.Api.MessageEntityPre) {
-            try {
-              pre.language = attributes.class.slice("language-".length, attributes.class.length);
-            } catch (e) {
-            }
-          } else {
-            EntityType = tl_1.Api.MessageEntityCode;
-          }
-        } else if (name == "pre") {
-          EntityType = tl_1.Api.MessageEntityPre;
-          args["language"] = "";
-        } else if (name == "a") {
-          let url = attributes.href;
-          if (!url) {
-            return;
-          }
-          if (url.startsWith("mailto:")) {
-            url = url.slice("mailto:".length, url.length);
-            EntityType = tl_1.Api.MessageEntityEmail;
-          } else {
-            EntityType = tl_1.Api.MessageEntityTextUrl;
-            args["url"] = url;
-            url = void 0;
-          }
-          this._openTagsMeta.shift();
-          this._openTagsMeta.unshift(url);
-        } else if (name == "tg-emoji") {
-          EntityType = tl_1.Api.MessageEntityCustomEmoji;
-          args["documentId"] = attributes["emoji-id"];
-        }
-        if (EntityType && !this._buildingEntities.has(name)) {
-          this._buildingEntities.set(name, new EntityType(Object.assign({ offset: this.text.length, length: 0 }, args)));
-        }
-      }
-      ontext(text) {
-        const previousTag = this._openTags.length > 0 ? this._openTags[0] : "";
-        if (previousTag == "a") {
-          const url = this._openTagsMeta[0];
-          if (url) {
-            text = url;
-          }
-        }
-        for (let [tag, entity] of this._buildingEntities) {
-          entity.length += text.length;
-        }
-        this.text += text;
-      }
-      onclosetag(tagname) {
-        this._openTagsMeta.shift();
-        this._openTags.shift();
-        const entity = this._buildingEntities.get(tagname);
-        if (entity) {
-          this._buildingEntities.delete(tagname);
-          this.entities.push(entity);
-        }
-      }
-      onattribute(name, value, quote) {
-      }
-      oncdataend() {
-      }
-      oncdatastart() {
-      }
-      oncomment(data) {
-      }
-      oncommentend() {
-      }
-      onend() {
-      }
-      onerror(error) {
-      }
-      onopentagname(name) {
-      }
-      onparserinit(parser) {
-      }
-      onprocessinginstruction(name, data) {
-      }
-      onreset() {
-      }
-    };
-    var HTMLParser = class {
-      static parse(html) {
-        if (!html) {
-          return [html, []];
-        }
-        const handler = new HTMLToTelegramParser();
-        const parser = new htmlparser2_1.Parser(handler);
-        parser.write(html);
-        parser.end();
-        const text = index_1.helpers.stripText(handler.text, handler.entities);
-        return [text, handler.entities];
-      }
-      static unparse(text, entities, _offset = 0, _length) {
-        if (!text || !entities || !entities.length) {
-          return text;
-        }
-        if (_length == void 0) {
-          _length = text.length;
-        }
-        const html = [];
-        let lastOffset = 0;
-        for (let i = 0; i < entities.length; i++) {
-          const entity = entities[i];
-          if (entity.offset >= _offset + _length) {
-            break;
-          }
-          let relativeOffset = entity.offset - _offset;
-          if (relativeOffset > lastOffset) {
-            html.push(text.slice(lastOffset, relativeOffset));
-          } else if (relativeOffset < lastOffset) {
-            continue;
-          }
-          let skipEntity = false;
-          let length = entity.length;
-          let entityText = this.unparse(text.slice(relativeOffset, relativeOffset + length), entities.slice(i + 1, entities.length), entity.offset, length);
-          if (entity instanceof tl_1.Api.MessageEntityBold) {
-            html.push(`<strong>${entityText}</strong>`);
-          } else if (entity instanceof tl_1.Api.MessageEntitySpoiler) {
-            html.push(`<spoiler>${entityText}</spoiler>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityItalic) {
-            html.push(`<em>${entityText}</em>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityCode) {
-            html.push(`<code>${entityText}</code>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityUnderline) {
-            html.push(`<u>${entityText}</u>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityStrike) {
-            html.push(`<del>${entityText}</del>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityBlockquote) {
-            html.push(`<blockquote>${entityText}</blockquote>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityPre) {
-            if (entity.language) {
-              html.push(`<pre><code class="language-${entity.language}">${entityText}</code></pre>`);
-            } else {
-              html.push(`<pre>${entityText}</pre>`);
-            }
-          } else if (entity instanceof tl_1.Api.MessageEntityEmail) {
-            html.push(`<a href="mailto:${entityText}">${entityText}</a>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityUrl) {
-            html.push(`<a href="${entityText}">${entityText}</a>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityTextUrl) {
-            html.push(`<a href="${entity.url}">${entityText}</a>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityMentionName) {
-            html.push(`<a href="tg://user?id=${entity.userId}">${entityText}</a>`);
-          } else if (entity instanceof tl_1.Api.MessageEntityCustomEmoji) {
-            html.push(`<tg-emoji emoji-id="${entity.documentId}">${entityText}</tg-emoji>`);
-          } else {
-            skipEntity = true;
-          }
-          lastOffset = relativeOffset + (skipEntity ? 0 : length);
-        }
-        html.push(text.slice(lastOffset, text.length));
-        return html.join("");
-      }
-    };
-    exports2.HTMLParser = HTMLParser;
-  }
-});
-
-// node_modules/telegram/client/messageParse.js
-var require_messageParse = __commonJS({
-  "node_modules/telegram/client/messageParse.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.DEFAULT_DELIMITERS = void 0;
-    exports2._replaceWithMention = _replaceWithMention;
-    exports2._parseMessageText = _parseMessageText;
-    exports2._getResponseMessage = _getResponseMessage;
-    var Utils_1 = require_Utils();
-    var api_1 = require_api();
-    var index_1 = require_telegram();
-    var Helpers_1 = require_Helpers();
-    var big_integer_1 = __importDefault2(require_BigInteger());
-    exports2.DEFAULT_DELIMITERS = {
-      "**": api_1.Api.MessageEntityBold,
-      __: api_1.Api.MessageEntityItalic,
-      "~~": api_1.Api.MessageEntityStrike,
-      "`": api_1.Api.MessageEntityCode,
-      "```": api_1.Api.MessageEntityPre
-    };
-    async function _replaceWithMention(client, entities, i, user) {
-      try {
-        entities[i] = new api_1.Api.InputMessageEntityMentionName({
-          offset: entities[i].offset,
-          length: entities[i].length,
-          userId: await client.getInputEntity(user)
-        });
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-    async function _parseMessageText(client, message, parseMode) {
-      if (parseMode == false) {
-        return [message, []];
-      }
-      if (parseMode == void 0) {
-        if (client.parseMode == void 0) {
-          return [message, []];
-        }
-        parseMode = client.parseMode;
-      } else if (typeof parseMode === "string") {
-        parseMode = (0, Utils_1.sanitizeParseMode)(parseMode);
-      }
-      const [rawMessage, msgEntities] = parseMode.parse(message);
-      for (let i = msgEntities.length - 1; i >= 0; i--) {
-        const e = msgEntities[i];
-        if (e instanceof api_1.Api.MessageEntityTextUrl) {
-          const m = /^@|\+|tg:\/\/user\?id=(\d+)/.exec(e.url);
-          if (m) {
-            const userIdOrUsername = m[1] ? Number(m[1]) : e.url;
-            const isMention = await _replaceWithMention(client, msgEntities, i, userIdOrUsername);
-            if (!isMention) {
-              msgEntities.splice(i, 1);
-            }
-          }
-        }
-      }
-      return [rawMessage, msgEntities];
-    }
-    function _getResponseMessage(client, request, result, inputChat) {
-      let updates = [];
-      let entities = /* @__PURE__ */ new Map();
-      if (result instanceof api_1.Api.UpdateShort) {
-        updates = [result.update];
-      } else if (result instanceof api_1.Api.Updates || result instanceof api_1.Api.UpdatesCombined) {
-        updates = result.updates;
-        for (const x of [...result.users, ...result.chats]) {
-          entities.set(index_1.utils.getPeerId(x), x);
-        }
-      } else {
-        return;
-      }
-      const randomToId = /* @__PURE__ */ new Map();
-      const idToMessage = /* @__PURE__ */ new Map();
-      let schedMessage;
-      for (const update of updates) {
-        if (update instanceof api_1.Api.UpdateMessageID) {
-          randomToId.set(update.randomId.toString(), update.id);
-        } else if (update instanceof api_1.Api.UpdateNewChannelMessage || update instanceof api_1.Api.UpdateNewMessage) {
-          update.message._finishInit(client, entities, inputChat);
-          if ("randomId" in request || (0, Helpers_1.isArrayLike)(request)) {
-            idToMessage.set(update.message.id, update.message);
-          } else {
-            return update.message;
-          }
-        } else if (update instanceof api_1.Api.UpdateEditMessage && "peer" in request && (0, Helpers_1._entityType)(request.peer) != Helpers_1._EntityType.CHANNEL) {
-          update.message._finishInit(client, entities, inputChat);
-          if ("randomId" in request) {
-            idToMessage.set(update.message.id, update.message);
-          } else if ("id" in request && request.id === update.message.id) {
-            return update.message;
-          }
-        } else if (update instanceof api_1.Api.UpdateEditChannelMessage && "peer" in request && (0, Utils_1.getPeerId)(request.peer) == (0, Utils_1.getPeerId)(update.message.peerId)) {
-          if (request.id == update.message.id) {
-            update.message._finishInit(client, entities, inputChat);
-            return update.message;
-          }
-        } else if (update instanceof api_1.Api.UpdateNewScheduledMessage) {
-          update.message._finishInit(client, entities, inputChat);
-          schedMessage = update.message;
-          idToMessage.set(update.message.id, update.message);
-        } else if (update instanceof api_1.Api.UpdateMessagePoll) {
-          if (request.media.poll.id == update.pollId) {
-            const m = new api_1.Api.Message({
-              id: request.id,
-              peerId: index_1.utils.getPeerId(request.peer),
-              media: new api_1.Api.MessageMediaPoll({
-                poll: update.poll,
-                results: update.results
-              }),
-              message: "",
-              date: 0
-            });
-            m._finishInit(client, entities, inputChat);
-            return m;
-          }
-        }
-      }
-      if (request == void 0) {
-        return idToMessage;
-      }
-      let randomId;
-      if ((0, Helpers_1.isArrayLike)(request) || typeof request == "number" || big_integer_1.default.isInstance(request)) {
-        randomId = request;
-      } else {
-        randomId = request.randomId;
-      }
-      if (!randomId) {
-        if (schedMessage) {
-          return schedMessage;
-        }
-        client._log.warn(`No randomId in ${request} to map to. returning undefined for ${result} (Message was empty)`);
-        return void 0;
-      }
-      if (!(0, Helpers_1.isArrayLike)(randomId)) {
-        let msg = idToMessage.get(randomToId.get(randomId.toString()));
-        if (!msg) {
-          client._log.warn(`Request ${request.className} had missing message mapping ${result.className} (Message was empty)`);
-        }
-        return msg;
-      }
-      const final = [];
-      let warned = false;
-      for (const rnd of randomId) {
-        const tmp = randomToId.get(rnd.toString());
-        if (!tmp) {
-          warned = true;
-          break;
-        }
-        const tmp2 = idToMessage.get(tmp);
-        if (!tmp2) {
-          warned = true;
-          break;
-        }
-        final.push(tmp2);
-      }
-      if (warned) {
-        client._log.warn(`Request ${request.className} had missing message mapping ${result.className} (Message was empty)`);
-      }
-      const finalToReturn = [];
-      for (const rnd of randomId) {
-        finalToReturn.push(idToMessage.get(randomToId.get(rnd.toString())));
-      }
-      return finalToReturn;
-    }
-  }
-});
-
-// node_modules/telegram/extensions/markdown.js
-var require_markdown = __commonJS({
-  "node_modules/telegram/extensions/markdown.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.MarkdownParser = void 0;
-    var messageParse_1 = require_messageParse();
-    var MarkdownParser = class {
-      // TODO maybe there is a better way :shrug:
-      static parse(message) {
-        let i = 0;
-        const keys = {};
-        for (const k in messageParse_1.DEFAULT_DELIMITERS) {
-          keys[k] = false;
-        }
-        const entities = [];
-        const tempEntities = {};
-        while (i < message.length) {
-          let foundIndex = -1;
-          let foundDelim = void 0;
-          for (const key of Object.keys(messageParse_1.DEFAULT_DELIMITERS)) {
-            const index = message.indexOf(key, i);
-            if (index > -1 && (foundIndex === -1 || index < foundIndex)) {
-              foundIndex = index;
-              foundDelim = key;
-            }
-          }
-          if (foundIndex === -1 || foundDelim == void 0) {
-            break;
-          }
-          if (!keys[foundDelim]) {
-            tempEntities[foundDelim] = new messageParse_1.DEFAULT_DELIMITERS[foundDelim]({
-              offset: foundIndex,
-              length: -1,
-              language: ""
-            });
-            keys[foundDelim] = true;
-          } else {
-            keys[foundDelim] = false;
-            tempEntities[foundDelim].length = foundIndex - tempEntities[foundDelim].offset;
-            entities.push(tempEntities[foundDelim]);
-          }
-          message = message.toString().replace(foundDelim, "");
-          i = foundIndex;
-        }
-        return [message, entities];
-      }
-      static unparse(text, entities) {
-        const delimiters = messageParse_1.DEFAULT_DELIMITERS;
-        if (!text || !entities) {
-          return text;
-        }
-        let insertAt = [];
-        const tempDelimiters = /* @__PURE__ */ new Map();
-        Object.keys(delimiters).forEach((key) => {
-          tempDelimiters.set(delimiters[key].className, key);
-        });
-        for (const entity of entities) {
-          const s = entity.offset;
-          const e = entity.offset + entity.length;
-          const delimiter = tempDelimiters.get(entity.className);
-          if (delimiter) {
-            insertAt.push([s, delimiter]);
-            insertAt.push([e, delimiter]);
-          }
-        }
-        insertAt = insertAt.sort((a, b) => {
-          return a[0] - b[0];
-        });
-        while (insertAt.length) {
-          const [at, what] = insertAt.pop();
-          text = text.slice(0, at) + what + text.slice(at);
-        }
-        return text;
-      }
-    };
-    exports2.MarkdownParser = MarkdownParser;
-  }
-});
-
-// node_modules/telegram/extensions/markdownv2.js
-var require_markdownv2 = __commonJS({
-  "node_modules/telegram/extensions/markdownv2.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.MarkdownV2Parser = void 0;
-    var html_1 = require_html();
-    var MarkdownV2Parser = class {
-      static parse(message) {
-        message = message.replace(/\*(.*?)\*/g, "<b>$1</b>");
-        message = message.replace(/__(.*?)__/g, "<u>$1</u>");
-        message = message.replace(/~(.*?)~/g, "<s>$1</s>");
-        message = message.replace(/-(.*?)-/g, "<i>$1</i>");
-        message = message.replace(/```([\s\S]*?)```/g, "<pre>$1</pre>");
-        message = message.replace(/`(.*?)`/g, "<code>$1</code>");
-        message = message.replace(/\|\|(.*?)\|\|/g, "<spoiler>$1</spoiler>");
-        message = message.replace(/(?<!\!)\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-        message = message.replace(/!\[([^\]]+)\]\(tg:\/\/emoji\?id=(\d+)\)/g, '<tg-emoji emoji-id="$2">$1</tg-emoji>');
-        return html_1.HTMLParser.parse(message);
-      }
-      static unparse(text, entities) {
-        text = html_1.HTMLParser.unparse(text, entities);
-        text = text.replace(/<b>(.*?)<\/b>/g, "*$1*");
-        text = text.replace(/<u>(.*?)<\/u>/g, "__$1__");
-        text = text.replace(/<code>(.*?)<\/code>/g, "`$1`");
-        text = text.replace(/<pre>(.*?)<\/pre>/g, "```$1```");
-        text = text.replace(/<s>(.*?)<\/s>/g, "~$1~");
-        text = text.replace(/<i>(.*?)<\/i>/g, "-$1-");
-        text = text.replace(/<spoiler>(.*?)<\/spoiler>/g, "||$1||");
-        text = text.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, "[$2]($1)");
-        text = text.replace(/<tg-emoji emoji-id="(\d+)">([^<]+)<\/tg-emoji>/g, "![$2](tg://emoji?id=$1)");
-        return text;
-      }
-    };
-    exports2.MarkdownV2Parser = MarkdownV2Parser;
-  }
-});
-
-// node_modules/telegram/Utils.js
-var require_Utils = __commonJS({
-  "node_modules/telegram/Utils.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.getFileInfo = getFileInfo;
-    exports2.chunks = chunks;
-    exports2.getInputPeer = getInputPeer;
-    exports2._photoSizeByteCount = _photoSizeByteCount;
-    exports2._getEntityPair = _getEntityPair;
-    exports2.getInnerText = getInnerText;
-    exports2.getInputChannel = getInputChannel;
-    exports2.getInputUser = getInputUser;
-    exports2.getInputMessage = getInputMessage;
-    exports2.getInputChatPhoto = getInputChatPhoto;
-    exports2.strippedPhotoToJpg = strippedPhotoToJpg;
-    exports2.getInputPhoto = getInputPhoto;
-    exports2.getInputDocument = getInputDocument;
-    exports2.isAudio = isAudio;
-    exports2.isImage = isImage;
-    exports2.getExtension = getExtension;
-    exports2.getAttributes = getAttributes;
-    exports2.getInputGeo = getInputGeo;
-    exports2.getInputMedia = getInputMedia;
-    exports2.getAppropriatedPartSize = getAppropriatedPartSize;
-    exports2.getPeer = getPeer;
-    exports2.sanitizeParseMode = sanitizeParseMode;
-    exports2.getPeerId = getPeerId;
-    exports2.resolveId = resolveId;
-    exports2.getMessageId = getMessageId;
-    exports2.parsePhone = parsePhone;
-    exports2.parseID = parseID;
-    exports2.resolveInviteLink = resolveInviteLink;
-    exports2.parseUsername = parseUsername;
-    exports2.rtrim = rtrim;
-    exports2.getDisplayName = getDisplayName;
-    var big_integer_1 = __importDefault2(require_BigInteger());
-    var mime_1 = __importDefault2(require_mime());
-    var html_1 = require_html();
-    var markdown_1 = require_markdown();
-    var markdownv2_1 = require_markdownv2();
-    var Helpers_1 = require_Helpers();
-    var tl_1 = require_tl();
-    function getFileInfo(fileLocation) {
-      if (!fileLocation || !fileLocation.SUBCLASS_OF_ID) {
-        _raiseCastFail(fileLocation, "InputFileLocation");
-      }
-      if (fileLocation.SUBCLASS_OF_ID == 354669666) {
-        return {
-          dcId: void 0,
-          location: fileLocation,
-          size: void 0
-        };
-      }
-      let location;
-      if (fileLocation instanceof tl_1.Api.Message) {
-        location = fileLocation.media;
-      }
-      if (fileLocation instanceof tl_1.Api.MessageMediaDocument) {
-        location = fileLocation.document;
-      } else if (fileLocation instanceof tl_1.Api.MessageMediaPhoto) {
-        location = fileLocation.photo;
-      }
-      if (location instanceof tl_1.Api.Document) {
-        return {
-          dcId: location.dcId,
-          location: new tl_1.Api.InputDocumentFileLocation({
-            id: location.id,
-            accessHash: location.accessHash,
-            fileReference: location.fileReference,
-            thumbSize: ""
-          }),
-          size: location.size
-        };
-      } else if (location instanceof tl_1.Api.Photo) {
-        return {
-          dcId: location.dcId,
-          location: new tl_1.Api.InputPhotoFileLocation({
-            id: location.id,
-            accessHash: location.accessHash,
-            fileReference: location.fileReference,
-            thumbSize: location.sizes[location.sizes.length - 1].type
-          }),
-          size: (0, big_integer_1.default)(_photoSizeByteCount(location.sizes[location.sizes.length - 1]) || 0)
-        };
-      }
-      _raiseCastFail(fileLocation, "InputFileLocation");
-    }
-    function* chunks(arr, size = 100) {
-      for (let i = 0; i < arr.length; i += size) {
-        yield arr.slice(i, i + size);
-      }
-    }
-    var USERNAME_RE = new RegExp("@|(?:https?:\\/\\/)?(?:www\\.)?(?:telegram\\.(?:me|dog)|t\\.me)\\/(@|joinchat\\/)?", "i");
-    var JPEG_HEADER = Buffer.from("ffd8ffe000104a46494600010100000100010000ffdb004300281c1e231e19282321232d2b28303c64413c37373c7b585d4964918099968f808c8aa0b4e6c3a0aadaad8a8cc8ffcbdaeef5ffffff9bc1fffffffaffe6fdfff8ffdb0043012b2d2d3c353c76414176f8a58ca5f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8ffc00011080000000003012200021101031101ffc4001f0000010501010101010100000000000000000102030405060708090a0bffc400b5100002010303020403050504040000017d01020300041105122131410613516107227114328191a1082342b1c11552d1f02433627282090a161718191a25262728292a3435363738393a434445464748494a535455565758595a636465666768696a737475767778797a838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae1e2e3e4e5e6e7e8e9eaf1f2f3f4f5f6f7f8f9faffc4001f0100030101010101010101010000000000000102030405060708090a0bffc400b51100020102040403040705040400010277000102031104052131061241510761711322328108144291a1b1c109233352f0156272d10a162434e125f11718191a262728292a35363738393a434445464748494a535455565758595a636465666768696a737475767778797a82838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae2e3e4e5e6e7e8e9eaf2f3f4f5f6f7f8f9faffda000c03010002110311003f00", "hex");
-    var JPEG_FOOTER = Buffer.from("ffd9", "hex");
-    var TG_JOIN_RE = new RegExp("tg:\\/\\/(join)\\?invite=", "i");
-    var VALID_USERNAME_RE = new RegExp("^([a-z]((?!__)[\\w\\d]){3,30}[a-z\\d]|gif|vid|pic|bing|wiki|imdb|bold|vote|like|coub)$", "i");
-    function _raiseCastFail(entity, target) {
-      let toWrite = entity;
-      if (typeof entity === "object" && "className" in entity) {
-        toWrite = entity.className;
-      }
-      throw new Error(`Cannot cast ${toWrite} to any kind of ${target}`);
-    }
-    function getInputPeer(entity, allowSelf = true, checkHash = true) {
-      if (entity.SUBCLASS_OF_ID === void 0) {
-        if (allowSelf && "inputEntity" in entity) {
-          return entity.inputEntity;
-        } else if ("entity" in entity) {
-          return getInputPeer(entity.entity);
-        } else {
-          _raiseCastFail(entity, "InputPeer");
-        }
-      }
-      if (entity.SUBCLASS_OF_ID === 3374092470) {
-        return entity;
-      }
-      if (entity instanceof tl_1.Api.User) {
-        if (entity.self && allowSelf) {
-          return new tl_1.Api.InputPeerSelf();
-        } else if (entity.accessHash !== void 0 && !entity.min || !checkHash) {
-          return new tl_1.Api.InputPeerUser({
-            userId: entity.id,
-            accessHash: entity.accessHash || (0, big_integer_1.default)(0)
-          });
-        } else {
-          throw new Error("User without accessHash or min cannot be input");
-        }
-      }
-      if (entity instanceof tl_1.Api.Chat || entity instanceof tl_1.Api.ChatEmpty || entity instanceof tl_1.Api.ChatForbidden) {
-        return new tl_1.Api.InputPeerChat({ chatId: entity.id });
-      }
-      if (entity instanceof tl_1.Api.Channel) {
-        if (entity.accessHash !== void 0 && !entity.min || !checkHash) {
-          return new tl_1.Api.InputPeerChannel({
-            channelId: entity.id,
-            accessHash: entity.accessHash || (0, big_integer_1.default)(0)
-          });
-        } else {
-          throw new TypeError("Channel without accessHash or min info cannot be input");
-        }
-      }
-      if (entity instanceof tl_1.Api.ChannelForbidden) {
-        return new tl_1.Api.InputPeerChannel({
-          channelId: entity.id,
-          accessHash: entity.accessHash
-        });
-      }
-      if (entity instanceof tl_1.Api.InputUser) {
-        return new tl_1.Api.InputPeerUser({
-          userId: entity.userId,
-          accessHash: entity.accessHash
-        });
-      }
-      if (entity instanceof tl_1.Api.InputChannel) {
-        return new tl_1.Api.InputPeerChannel({
-          channelId: entity.channelId,
-          accessHash: entity.accessHash
-        });
-      }
-      if (entity instanceof tl_1.Api.UserEmpty) {
-        return new tl_1.Api.InputPeerEmpty();
-      }
-      if (entity instanceof tl_1.Api.UserFull) {
-        return getInputPeer(entity.id);
-      }
-      if (entity instanceof tl_1.Api.ChatFull) {
-        return new tl_1.Api.InputPeerChat({ chatId: entity.id });
-      }
-      if (entity instanceof tl_1.Api.PeerChat) {
-        return new tl_1.Api.InputPeerChat({
-          chatId: entity.chatId
-        });
-      }
-      _raiseCastFail(entity, "InputPeer");
-    }
-    function _photoSizeByteCount(size) {
-      if (size instanceof tl_1.Api.PhotoSize) {
-        return size.size;
-      } else if (size instanceof tl_1.Api.PhotoStrippedSize) {
-        if (size.bytes.length < 3 || size.bytes[0] != 1) {
-          return size.bytes.length;
-        }
-        return size.bytes.length + 622;
-      } else if (size instanceof tl_1.Api.PhotoCachedSize) {
-        return size.bytes.length;
-      } else if (size instanceof tl_1.Api.PhotoSizeEmpty) {
-        return 0;
-      } else if (size instanceof tl_1.Api.PhotoSizeProgressive) {
-        return size.sizes[size.sizes.length - 1];
-      } else {
-        return void 0;
-      }
-    }
-    function _getEntityPair(entityId, entities, cache, getInputPeerFunction = getInputPeer) {
-      const entity = entities.get(entityId);
-      let inputEntity;
-      try {
-        inputEntity = cache.get(entityId);
-      } catch (e) {
-        try {
-          inputEntity = getInputPeerFunction(inputEntity);
-        } catch (e2) {
-        }
-      }
-      return [entity, inputEntity];
-    }
-    function getInnerText(text, entities) {
-      const result = [];
-      entities.forEach(function(value, key) {
-        const start = value.offset;
-        const end = value.offset + value.length;
-        result.push(text.slice(start, end));
-      });
-      return result;
-    }
-    function getInputChannel(entity) {
-      if (typeof entity === "string" || typeof entity == "number" || typeof entity == "bigint" || big_integer_1.default.isInstance(entity)) {
-        _raiseCastFail(entity, "InputChannel");
-      }
-      if (entity.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(entity, "InputChannel");
-      }
-      if (entity.SUBCLASS_OF_ID === 1089602301) {
-        return entity;
-      }
-      if (entity instanceof tl_1.Api.Channel || entity instanceof tl_1.Api.ChannelForbidden) {
-        return new tl_1.Api.InputChannel({
-          channelId: entity.id,
-          accessHash: entity.accessHash || big_integer_1.default.zero
-        });
-      }
-      if (entity instanceof tl_1.Api.InputPeerChannel) {
-        return new tl_1.Api.InputChannel({
-          channelId: entity.channelId,
-          accessHash: entity.accessHash
-        });
-      }
-      _raiseCastFail(entity, "InputChannel");
-    }
-    function getInputUser(entity) {
-      if (typeof entity === "string" || typeof entity == "number" || typeof entity == "bigint" || big_integer_1.default.isInstance(entity)) {
-        _raiseCastFail(entity, "InputUser");
-      }
-      if (entity.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(entity, "InputUser");
-      }
-      if (entity.SUBCLASS_OF_ID === 3865689926) {
-        return entity;
-      }
-      if (entity instanceof tl_1.Api.User) {
-        if (entity.self) {
-          return new tl_1.Api.InputUserSelf();
-        } else {
-          return new tl_1.Api.InputUser({
-            userId: entity.id,
-            accessHash: entity.accessHash || big_integer_1.default.zero
-          });
-        }
-      }
-      if (entity instanceof tl_1.Api.InputPeerSelf) {
-        return new tl_1.Api.InputUserSelf();
-      }
-      if (entity instanceof tl_1.Api.UserEmpty || entity instanceof tl_1.Api.InputPeerEmpty) {
-        return new tl_1.Api.InputUserEmpty();
-      }
-      if (entity instanceof tl_1.Api.UserFull) {
-        return getInputUser(entity);
-      }
-      if (entity instanceof tl_1.Api.InputPeerUser) {
-        return new tl_1.Api.InputUser({
-          userId: entity.userId,
-          accessHash: entity.accessHash
-        });
-      }
-      if (entity instanceof tl_1.Api.InputPeerUserFromMessage) {
-        return new tl_1.Api.InputUserFromMessage({
-          userId: entity.userId,
-          peer: entity.peer,
-          msgId: entity.msgId
-        });
-      }
-      _raiseCastFail(entity, "InputUser");
-    }
-    function getInputMessage(message) {
-      if (typeof message === "number") {
-        return new tl_1.Api.InputMessageID({ id: message });
-      }
-      if (message === void 0 || message.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(message, "InputMessage");
-      }
-      if (message.SUBCLASS_OF_ID === 1421262021) {
-        return message;
-      } else if (message.SUBCLASS_OF_ID === 2030045667) {
-        return new tl_1.Api.InputMessageID({ id: message.id });
-      }
-      _raiseCastFail(message, "InputMessage");
-    }
-    function getInputChatPhoto(photo) {
-      if (photo === void 0 || photo.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(photo, "InputChatPhoto");
-      }
-      if (photo.SUBCLASS_OF_ID === 3572182388) {
-        return photo;
-      } else if (photo.SUBCLASS_OF_ID === 3882180383) {
-        return new tl_1.Api.InputChatUploadedPhoto({
-          file: photo
-        });
-      }
-      photo = getInputPhoto(photo);
-      if (photo instanceof tl_1.Api.InputPhoto) {
-        return new tl_1.Api.InputChatPhoto({
-          id: photo
-        });
-      } else if (photo instanceof tl_1.Api.InputPhotoEmpty) {
-        return new tl_1.Api.InputChatPhotoEmpty();
-      }
-      _raiseCastFail(photo, "InputChatPhoto");
-    }
-    function strippedPhotoToJpg(stripped) {
-      if (stripped.length < 3 || stripped[0] !== 1) {
-        return stripped;
-      }
-      const header = Buffer.from(JPEG_HEADER);
-      header[164] = stripped[1];
-      header[166] = stripped[2];
-      return Buffer.concat([header, stripped.slice(3), JPEG_FOOTER]);
-    }
-    function getInputPhoto(photo) {
-      if (photo.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(photo, "InputPhoto");
-      }
-      if (photo.SUBCLASS_OF_ID === 2221106144) {
-        return photo;
-      }
-      if (photo instanceof tl_1.Api.Message) {
-        photo = photo.media;
-      }
-      if (photo instanceof tl_1.Api.photos.Photo || photo instanceof tl_1.Api.MessageMediaPhoto) {
-        photo = photo.photo;
-      }
-      if (photo instanceof tl_1.Api.Photo) {
-        return new tl_1.Api.InputPhoto({
-          id: photo.id,
-          accessHash: photo.accessHash,
-          fileReference: photo.fileReference
-        });
-      }
-      if (photo instanceof tl_1.Api.PhotoEmpty) {
-        return new tl_1.Api.InputPhotoEmpty();
-      }
-      if (photo instanceof tl_1.Api.messages.ChatFull) {
-        photo = photo.fullChat;
-      }
-      if (photo instanceof tl_1.Api.ChannelFull) {
-        return getInputPhoto(photo.chatPhoto);
-      } else {
-        if (photo instanceof tl_1.Api.UserFull) {
-          return getInputPhoto(photo.profilePhoto);
-        } else {
-          if (photo instanceof tl_1.Api.Channel || photo instanceof tl_1.Api.Chat || photo instanceof tl_1.Api.User) {
-            return getInputPhoto(photo.photo);
-          }
-        }
-      }
-      if (photo instanceof tl_1.Api.UserEmpty || photo instanceof tl_1.Api.ChatEmpty || photo instanceof tl_1.Api.ChatForbidden || photo instanceof tl_1.Api.ChannelForbidden) {
-        return new tl_1.Api.InputPhotoEmpty();
-      }
-      _raiseCastFail(photo, "InputPhoto");
-    }
-    function getInputDocument(document2) {
-      if (document2.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(document2, "InputDocument");
-      }
-      if (document2.SUBCLASS_OF_ID === 4081048424) {
-        return document2;
-      }
-      if (document2 instanceof tl_1.Api.Document) {
-        return new tl_1.Api.InputDocument({
-          id: document2.id,
-          accessHash: document2.accessHash,
-          fileReference: document2.fileReference
-        });
-      }
-      if (document2 instanceof tl_1.Api.DocumentEmpty) {
-        return new tl_1.Api.InputDocumentEmpty();
-      }
-      if (document2 instanceof tl_1.Api.MessageMediaDocument) {
-        return getInputDocument(document2.document);
-      }
-      if (document2 instanceof tl_1.Api.Message) {
-        return getInputDocument(document2.media);
-      }
-      _raiseCastFail(document2, "InputDocument");
-    }
-    function isAudio(file) {
-      const ext = _getExtension(file);
-      if (!ext) {
-        const metadata = _getMetadata(file);
-        return (metadata.get("mimeType") || "").startsWith("audio/");
-      } else {
-        file = "a" + ext;
-        return (mime_1.default.getType(file) || "").startsWith("audio/");
-      }
-    }
-    function isImage(file) {
-      const ext = _getExtension(file).toLowerCase();
-      return ext.endsWith(".png") || ext.endsWith(".jpg") || ext.endsWith(".jpeg");
-    }
-    function getExtension(media) {
-      try {
-        getInputPhoto(media);
-        return ".jpg";
-      } catch (e) {
-      }
-      if (media instanceof tl_1.Api.UserProfilePhoto || media instanceof tl_1.Api.ChatPhoto) {
-        return ".jpg";
-      }
-      if (media instanceof tl_1.Api.MessageMediaDocument) {
-        media = media.document;
-      }
-      if (media instanceof tl_1.Api.Document || media instanceof tl_1.Api.WebDocument || media instanceof tl_1.Api.WebDocumentNoProxy) {
-        if (media.mimeType === "application/octet-stream") {
-          return "";
-        } else {
-          return mime_1.default.getExtension(media.mimeType) || "";
-        }
-      }
-      return "";
-    }
-    function _getExtension(file) {
-      if (typeof file === "string") {
-        return "." + file.split(".").pop();
-      } else if ("name" in file) {
-        return _getExtension(file.name);
-      } else {
-        return getExtension(file);
-      }
-    }
-    function _getMetadata(file) {
-      return /* @__PURE__ */ new Map();
-    }
-    function isVideo(file) {
-      var _a;
-      const ext = _getExtension(file);
-      if (!ext) {
-        const metadata = _getMetadata(file);
-        if (metadata.has("mimeType")) {
-          return ((_a = metadata.get("mimeType")) === null || _a === void 0 ? void 0 : _a.startsWith("video/")) || false;
-        } else {
-          return false;
-        }
-      } else {
-        file = "a" + ext;
-        return (mime_1.default.getType(file) || "").startsWith("video/");
-      }
-    }
-    function getAttributes(file, { attributes = null, mimeType = void 0, forceDocument = false, voiceNote = false, videoNote = false, supportsStreaming = false, thumb = null }) {
-      var _a, _b, _c, _d;
-      const name = typeof file == "string" ? file : "name" in file ? file.name || "unnamed" : "unnamed";
-      if (mimeType === void 0) {
-        mimeType = mime_1.default.getType(name) || "application/octet-stream";
-      }
-      const attrObj = /* @__PURE__ */ new Map();
-      attrObj.set(tl_1.Api.DocumentAttributeFilename, new tl_1.Api.DocumentAttributeFilename({
-        fileName: name.split(/[\\/]/).pop() || ""
-      }));
-      if (isAudio(file)) {
-        const m = _getMetadata(file);
-        attrObj.set(tl_1.Api.DocumentAttributeAudio, new tl_1.Api.DocumentAttributeAudio({
-          voice: voiceNote,
-          title: m.has("title") ? m.get("title") : void 0,
-          performer: m.has("author") ? m.get("author") : void 0,
-          duration: Number.parseInt((_a = m.get("duration")) !== null && _a !== void 0 ? _a : "0")
-        }));
-      }
-      if (!forceDocument && isVideo(file)) {
-        let doc;
-        if (thumb) {
-          const t_m = _getMetadata(thumb);
-          const width = Number.parseInt((t_m === null || t_m === void 0 ? void 0 : t_m.get("width")) || "1");
-          const height = Number.parseInt((t_m === null || t_m === void 0 ? void 0 : t_m.get("height")) || "1");
-          doc = new tl_1.Api.DocumentAttributeVideo({
-            duration: 0,
-            h: height,
-            w: width,
-            roundMessage: videoNote,
-            supportsStreaming
-          });
-        } else {
-          const m = _getMetadata(file);
-          doc = new tl_1.Api.DocumentAttributeVideo({
-            roundMessage: videoNote,
-            w: Number.parseInt((_b = m.get("width")) !== null && _b !== void 0 ? _b : "1"),
-            h: Number.parseInt((_c = m.get("height")) !== null && _c !== void 0 ? _c : "1"),
-            duration: Number.parseInt((_d = m.get("duration")) !== null && _d !== void 0 ? _d : "0"),
-            supportsStreaming
-          });
-        }
-        attrObj.set(tl_1.Api.DocumentAttributeVideo, doc);
-      }
-      if (videoNote) {
-        if (attrObj.has(tl_1.Api.DocumentAttributeAudio)) {
-          attrObj.get(tl_1.Api.DocumentAttributeAudio).voice = true;
-        } else {
-          attrObj.set(tl_1.Api.DocumentAttributeAudio, new tl_1.Api.DocumentAttributeAudio({
-            duration: 0,
-            voice: true
-          }));
-        }
-      }
-      if (attributes) {
-        for (const a of attributes) {
-          attrObj.set(a.constructor, a);
-        }
-      }
-      return {
-        attrs: Array.from(attrObj.values()),
-        mimeType
-      };
-    }
-    function getInputGeo(geo) {
-      if (geo === void 0 || geo.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(geo, "InputGeoPoint");
-      }
-      if (geo.SUBCLASS_OF_ID === 70308389) {
-        return geo;
-      }
-      if (geo instanceof tl_1.Api.GeoPoint) {
-        return new tl_1.Api.InputGeoPoint({ lat: geo.lat, long: geo.long });
-      }
-      if (geo instanceof tl_1.Api.GeoPointEmpty) {
-        return new tl_1.Api.InputGeoPointEmpty();
-      }
-      if (geo instanceof tl_1.Api.MessageMediaGeo) {
-        return getInputGeo(geo.geo);
-      }
-      if (geo instanceof tl_1.Api.Message) {
-        return getInputGeo(geo.media);
-      }
-      _raiseCastFail(geo, "InputGeoPoint");
-    }
-    function getInputMedia(media, { isPhoto = false, attributes = void 0, forceDocument = false, voiceNote = false, videoNote = false, supportsStreaming = false } = {}) {
-      if (media.SUBCLASS_OF_ID === void 0) {
-        _raiseCastFail(media, "InputMedia");
-      }
-      if (media.SUBCLASS_OF_ID === 4210575092) {
-        return media;
-      } else {
-        if (media.SUBCLASS_OF_ID === 2221106144) {
-          return new tl_1.Api.InputMediaPhoto({ id: media });
-        } else {
-          if (media.SUBCLASS_OF_ID === 4081048424) {
-            return new tl_1.Api.InputMediaDocument({ id: media });
-          }
-        }
-      }
-      if (media instanceof tl_1.Api.MessageMediaPhoto) {
-        return new tl_1.Api.InputMediaPhoto({
-          id: getInputPhoto(media.photo),
-          ttlSeconds: media.ttlSeconds
-        });
-      }
-      if (media instanceof tl_1.Api.Photo || media instanceof tl_1.Api.photos.Photo || media instanceof tl_1.Api.PhotoEmpty) {
-        return new tl_1.Api.InputMediaPhoto({ id: getInputPhoto(media) });
-      }
-      if (media instanceof tl_1.Api.MessageMediaDocument) {
-        return new tl_1.Api.InputMediaDocument({
-          id: getInputDocument(media.document),
-          ttlSeconds: media.ttlSeconds
-        });
-      }
-      if (media instanceof tl_1.Api.Document || media instanceof tl_1.Api.DocumentEmpty) {
-        return new tl_1.Api.InputMediaDocument({ id: getInputDocument(media) });
-      }
-      if (media instanceof tl_1.Api.InputFile || media instanceof tl_1.Api.InputFileBig) {
-        if (isPhoto) {
-          return new tl_1.Api.InputMediaUploadedPhoto({ file: media });
-        } else {
-          const { attrs, mimeType } = getAttributes(media, {
-            attributes,
-            forceDocument,
-            voiceNote,
-            videoNote,
-            supportsStreaming
-          });
-          return new tl_1.Api.InputMediaUploadedDocument({
-            file: media,
-            mimeType,
-            attributes: attrs,
-            forceFile: forceDocument
-          });
-        }
-      }
-      if (media instanceof tl_1.Api.MessageMediaGame) {
-        return new tl_1.Api.InputMediaGame({
-          id: new tl_1.Api.InputGameID({
-            id: media.game.id,
-            accessHash: media.game.accessHash
-          })
-        });
-      }
-      if (media instanceof tl_1.Api.MessageMediaContact) {
-        return new tl_1.Api.InputMediaContact({
-          phoneNumber: media.phoneNumber,
-          firstName: media.firstName,
-          lastName: media.lastName,
-          vcard: ""
-        });
-      }
-      if (media instanceof tl_1.Api.MessageMediaGeo) {
-        return new tl_1.Api.InputMediaGeoPoint({ geoPoint: getInputGeo(media.geo) });
-      }
-      if (media instanceof tl_1.Api.MessageMediaVenue) {
-        return new tl_1.Api.InputMediaVenue({
-          geoPoint: getInputGeo(media.geo),
-          title: media.title,
-          address: media.address,
-          provider: media.provider,
-          venueId: media.venueId,
-          venueType: ""
-        });
-      }
-      if (media instanceof tl_1.Api.MessageMediaDice) {
-        return new tl_1.Api.InputMediaDice({
-          emoticon: media.emoticon
-        });
-      }
-      if (media instanceof tl_1.Api.MessageMediaEmpty || media instanceof tl_1.Api.MessageMediaUnsupported || media instanceof tl_1.Api.ChatPhotoEmpty || media instanceof tl_1.Api.UserProfilePhotoEmpty || media instanceof tl_1.Api.ChatPhoto || media instanceof tl_1.Api.UserProfilePhoto) {
-        return new tl_1.Api.InputMediaEmpty();
-      }
-      if (media instanceof tl_1.Api.Message) {
-        return getInputMedia(media.media, { isPhoto });
-      }
-      if (media instanceof tl_1.Api.MessageMediaPoll) {
-        let correctAnswers;
-        if (media.poll.quiz) {
-          if (!media.results.results) {
-            throw new Error("Cannot cast unanswered quiz to any kind of InputMedia.");
-          }
-          correctAnswers = [];
-          for (const r of media.results.results) {
-            if (r.correct) {
-              correctAnswers.push(r.option);
-            }
-          }
-        } else {
-          correctAnswers = void 0;
-        }
-        return new tl_1.Api.InputMediaPoll({
-          poll: media.poll,
-          correctAnswers,
-          solution: media.results.solution,
-          solutionEntities: media.results.solutionEntities
-        });
-      }
-      if (media instanceof tl_1.Api.Poll) {
-        return new tl_1.Api.InputMediaPoll({
-          poll: media
-        });
-      }
-      _raiseCastFail(media, "InputMedia");
-    }
-    function getAppropriatedPartSize(fileSize) {
-      if (fileSize.lesser(104857600)) {
-        return 128;
-      }
-      if (fileSize.lesser(786432e3)) {
-        return 256;
-      }
-      return 512;
-    }
-    function getPeer(peer) {
-      if (!peer) {
-        _raiseCastFail(peer, "undefined");
-      }
-      if (typeof peer === "string") {
-        _raiseCastFail(peer, "peer");
-      }
-      if (typeof peer == "number" || typeof peer == "bigint") {
-        peer = (0, Helpers_1.returnBigInt)(peer);
-      }
-      try {
-        if (big_integer_1.default.isInstance(peer)) {
-          const res = resolveId(peer);
-          if (res[1] === tl_1.Api.PeerChannel) {
-            return new tl_1.Api.PeerChannel({ channelId: res[0] });
-          } else if (res[1] === tl_1.Api.PeerChat) {
-            return new tl_1.Api.PeerChat({ chatId: res[0] });
-          } else {
-            return new tl_1.Api.PeerUser({ userId: res[0] });
-          }
-        }
-        if (peer.SUBCLASS_OF_ID === void 0) {
-          throw new Error();
-        }
-        if (peer.SUBCLASS_OF_ID === 47470215) {
-          return peer;
-        } else if (peer instanceof tl_1.Api.contacts.ResolvedPeer || peer instanceof tl_1.Api.InputNotifyPeer || peer instanceof tl_1.Api.TopPeer || peer instanceof tl_1.Api.Dialog || peer instanceof tl_1.Api.DialogPeer) {
-          return peer.peer;
-        } else if (peer instanceof tl_1.Api.ChannelFull) {
-          return new tl_1.Api.PeerChannel({ channelId: peer.id });
-        }
-        if (peer.SUBCLASS_OF_ID === 2105307014 || peer.SUBCLASS_OF_ID === 3653762072) {
-          if ("userId" in peer) {
-            return new tl_1.Api.PeerUser({ userId: peer.userId });
-          }
-        }
-        peer = getInputPeer(peer, false, false);
-        if (peer instanceof tl_1.Api.InputPeerUser) {
-          return new tl_1.Api.PeerUser({ userId: peer.userId });
-        } else if (peer instanceof tl_1.Api.InputPeerChat) {
-          return new tl_1.Api.PeerChat({ chatId: peer.chatId });
-        } else if (peer instanceof tl_1.Api.InputPeerChannel) {
-          return new tl_1.Api.PeerChannel({ channelId: peer.channelId });
-        }
-      } catch (e) {
-      }
-      _raiseCastFail(peer, "peer");
-    }
-    function sanitizeParseMode(mode) {
-      if (mode === "md" || mode === "markdown") {
-        return markdown_1.MarkdownParser;
-      }
-      if (mode === "md2" || mode === "markdownv2") {
-        return markdownv2_1.MarkdownV2Parser;
-      }
-      if (mode == "html") {
-        return html_1.HTMLParser;
-      }
-      if (typeof mode == "object") {
-        if ("parse" in mode && "unparse" in mode) {
-          return mode;
-        }
-      }
-      throw new Error(`Invalid parse mode type ${mode}`);
-    }
-    function getPeerId(peer, addMark = true) {
-      if (typeof peer == "string" && parseID(peer)) {
-        peer = (0, Helpers_1.returnBigInt)(peer);
-      }
-      if (big_integer_1.default.isInstance(peer)) {
-        return addMark ? peer.toString() : resolveId(peer)[0].toString();
-      }
-      if (peer instanceof tl_1.Api.InputPeerSelf) {
-        _raiseCastFail(peer, "int (you might want to use client.get_peer_id)");
-      }
-      try {
-        peer = getPeer(peer);
-      } catch (e) {
-        _raiseCastFail(peer, "int");
-      }
-      if (peer instanceof tl_1.Api.PeerUser) {
-        return peer.userId.toString();
-      } else if (peer instanceof tl_1.Api.PeerChat) {
-        peer.chatId = resolveId((0, Helpers_1.returnBigInt)(peer.chatId))[0];
-        return addMark ? peer.chatId.negate().toString() : peer.chatId.toString();
-      } else if (typeof peer == "object" && "channelId" in peer) {
-        peer.channelId = resolveId((0, Helpers_1.returnBigInt)(peer.channelId))[0];
-        if (!addMark) {
-          return peer.channelId.toString();
-        }
-        return "-100" + peer.channelId.toString();
-      }
-      _raiseCastFail(peer, "int");
-    }
-    function resolveId(markedId) {
-      if (markedId.greaterOrEquals(big_integer_1.default.zero)) {
-        return [markedId, tl_1.Api.PeerUser];
-      }
-      const m = markedId.toString().match(/-100([^0]\d*)/);
-      if (m) {
-        return [(0, big_integer_1.default)(m[1]), tl_1.Api.PeerChannel];
-      }
-      return [markedId.negate(), tl_1.Api.PeerChat];
-    }
-    function getMessageId(message) {
-      if (!message) {
-        return void 0;
-      } else if (typeof message === "number") {
-        return message;
-      } else if (message.SUBCLASS_OF_ID === 2030045667 || "id" in message) {
-        return message.id;
-      } else {
-        throw new Error(`Invalid message type: ${message.constructor.name}`);
-      }
-    }
-    function parsePhone(phone) {
-      phone = phone.toString().replace(/[()\s-]/gm, "");
-      if (phone.startsWith("+") && phone.split("+").length - 1 == 1) {
-        return !isNaN(Number(phone)) ? phone.replace("+", "") : void 0;
-      }
-    }
-    function parseID(id) {
-      const isValid = /^(-?[0-9][0-9]*)$/.test(id);
-      return isValid ? (0, big_integer_1.default)(id) : void 0;
-    }
-    function resolveInviteLink(link) {
-      throw new Error("not implemented");
-    }
-    function parseUsername(username) {
-      username = username.trim();
-      const m = username.match(USERNAME_RE) || username.match(TG_JOIN_RE);
-      if (m) {
-        username = username.replace(m[0], "");
-        if (m[1]) {
-          return {
-            username,
-            isInvite: true
-          };
-        } else {
-          username = rtrim(username, "/");
-        }
-      }
-      if (username.match(VALID_USERNAME_RE)) {
-        return {
-          username: username.toLowerCase(),
-          isInvite: false
-        };
-      } else {
-        return {
-          username: void 0,
-          isInvite: false
-        };
-      }
-    }
-    function rtrim(s, mask) {
-      while (~mask.indexOf(s[s.length - 1])) {
-        s = s.slice(0, -1);
-      }
-      return s;
-    }
-    function getDisplayName(entity) {
-      if (entity instanceof tl_1.Api.User) {
-        if (entity.lastName && entity.firstName) {
-          return `${entity.firstName} ${entity.lastName}`;
-        } else if (entity.firstName) {
-          return entity.firstName;
-        } else if (entity.lastName) {
-          return entity.lastName;
-        } else {
-          return "";
-        }
-      } else if (entity instanceof tl_1.Api.Chat || entity instanceof tl_1.Api.Channel) {
-        return entity.title;
-      }
-      return "";
-    }
-  }
-});
-
-// node_modules/telegram/tl/custom/forward.js
-var require_forward = __commonJS({
-  "node_modules/telegram/tl/custom/forward.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Forward = void 0;
-    var chatGetter_1 = require_chatGetter();
-    var senderGetter_1 = require_senderGetter();
-    var Helpers_1 = require_Helpers();
-    var Utils_1 = require_Utils();
-    var inspect_1 = require_inspect();
-    var Forward = class extends senderGetter_1.SenderGetter {
-      [inspect_1.inspect.custom]() {
-        return (0, Helpers_1.betterConsoleLog)(this);
-      }
-      constructor(client, original, entities) {
-        super();
-        this.originalFwd = original;
-        let senderId = void 0;
-        let sender2 = void 0;
-        let inputSender = void 0;
-        let peer = void 0;
-        let chat = void 0;
-        let inputChat = void 0;
-        if (original.fromId) {
-          const ty = (0, Helpers_1._entityType)(original.fromId);
-          if (ty === Helpers_1._EntityType.USER) {
-            senderId = (0, Utils_1.getPeerId)(original.fromId);
-            [sender2, inputSender] = (0, Utils_1._getEntityPair)(senderId, entities, client._entityCache);
-          } else if (ty === Helpers_1._EntityType.CHANNEL || ty === Helpers_1._EntityType.CHAT) {
-            peer = original.fromId;
-            [chat, inputChat] = (0, Utils_1._getEntityPair)((0, Utils_1.getPeerId)(peer), entities, client._entityCache);
-          }
-        }
-        chatGetter_1.ChatGetter.initChatClass(this, {
-          chatPeer: peer,
-          chat,
-          inputChat
-        });
-        senderGetter_1.SenderGetter.initSenderClass(this, {
-          senderId: senderId ? (0, Helpers_1.returnBigInt)(senderId) : void 0,
-          sender: sender2,
-          inputSender
-        });
-        this._client = client;
-      }
-    };
-    exports2.Forward = Forward;
-  }
-});
-
-// node_modules/telegram/tl/custom/file.js
-var require_file = __commonJS({
-  "node_modules/telegram/tl/custom/file.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.File = void 0;
-    var api_1 = require_api();
-    var Utils_1 = require_Utils();
-    var Helpers_1 = require_Helpers();
-    var inspect_1 = require_inspect();
-    var File2 = class {
-      [inspect_1.inspect.custom]() {
-        return (0, Helpers_1.betterConsoleLog)(this);
-      }
-      constructor(media) {
-        this.media = media;
-      }
-      get id() {
-        throw new Error("Unsupported");
-      }
-      get name() {
-        return this._fromAttr(api_1.Api.DocumentAttributeFilename, "fileName");
-      }
-      get mimeType() {
-        if (this.media instanceof api_1.Api.Photo) {
-          return "image/jpeg";
-        } else if (this.media instanceof api_1.Api.Document) {
-          return this.media.mimeType;
-        }
-      }
-      get width() {
-        return this._fromAttr([api_1.Api.DocumentAttributeImageSize, api_1.Api.DocumentAttributeVideo], "w");
-      }
-      get height() {
-        return this._fromAttr([api_1.Api.DocumentAttributeImageSize, api_1.Api.DocumentAttributeVideo], "h");
-      }
-      get duration() {
-        return this._fromAttr([api_1.Api.DocumentAttributeAudio, api_1.Api.DocumentAttributeVideo], "duration");
-      }
-      get title() {
-        return this._fromAttr(api_1.Api.DocumentAttributeAudio, "title");
-      }
-      get performer() {
-        return this._fromAttr(api_1.Api.DocumentAttributeAudio, "performer");
-      }
-      get emoji() {
-        return this._fromAttr(api_1.Api.DocumentAttributeSticker, "alt");
-      }
-      get stickerSet() {
-        return this._fromAttr(api_1.Api.DocumentAttributeSticker, "stickerset");
-      }
-      get size() {
-        if (this.media instanceof api_1.Api.Photo) {
-          return (0, Utils_1._photoSizeByteCount)(this.media.sizes[this.media.sizes.length - 1]);
-        } else if (this.media instanceof api_1.Api.Document) {
-          return this.media.size;
-        }
-      }
-      _fromAttr(cls, field) {
-        if (this.media instanceof api_1.Api.Document) {
-          for (const attr of this.media.attributes) {
-            if (attr instanceof cls) {
-              return attr[field];
-            }
-          }
-        }
-      }
-    };
-    exports2.File = File2;
-  }
-});
-
 // node_modules/telegram/extensions/Logger.js
 var require_Logger = __commonJS({
   "node_modules/telegram/extensions/Logger.js"(exports2) {
@@ -9698,18 +4582,18 @@ var require_Logger = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.Logger = exports2.LogLevel = void 0;
     var platform_1 = require_platform();
-    var LogLevel;
-    (function(LogLevel2) {
-      LogLevel2["NONE"] = "none";
-      LogLevel2["ERROR"] = "error";
-      LogLevel2["WARN"] = "warn";
-      LogLevel2["INFO"] = "info";
-      LogLevel2["DEBUG"] = "debug";
-    })(LogLevel || (exports2.LogLevel = LogLevel = {}));
-    var Logger = class {
+    var LogLevel2;
+    (function(LogLevel3) {
+      LogLevel3["NONE"] = "none";
+      LogLevel3["ERROR"] = "error";
+      LogLevel3["WARN"] = "warn";
+      LogLevel3["INFO"] = "info";
+      LogLevel3["DEBUG"] = "debug";
+    })(LogLevel2 || (exports2.LogLevel = LogLevel2 = {}));
+    var Logger2 = class {
       constructor(level) {
         this.levels = ["error", "warn", "info", "debug"];
-        this._logLevel = level || LogLevel.INFO;
+        this._logLevel = level || LogLevel2.INFO;
         this.isBrowser = !platform_1.isNode;
         if (!this.isBrowser) {
           this.colors = {
@@ -9745,25 +4629,25 @@ var require_Logger = __commonJS({
        * @param message {string}
        */
       warn(message) {
-        this._log(LogLevel.WARN, message, this.colors.warn);
+        this._log(LogLevel2.WARN, message, this.colors.warn);
       }
       /**
        * @param message {string}
        */
       info(message) {
-        this._log(LogLevel.INFO, message, this.colors.info);
+        this._log(LogLevel2.INFO, message, this.colors.info);
       }
       /**
        * @param message {string}
        */
       debug(message) {
-        this._log(LogLevel.DEBUG, message, this.colors.debug);
+        this._log(LogLevel2.DEBUG, message, this.colors.debug);
       }
       /**
        * @param message {string}
        */
       error(message) {
-        this._log(LogLevel.ERROR, message, this.colors.error);
+        this._log(LogLevel2.ERROR, message, this.colors.error);
       }
       format(message, level) {
         return this.messageFormat.replace("%t", this.getDateTime()).replace("%l", level.toUpperCase()).replace("%m", message);
@@ -9808,1878 +4692,7 @@ var require_Logger = __commonJS({
         return new Date(Date.now() - this.tzOffset).toISOString().slice(0, -1);
       }
     };
-    exports2.Logger = Logger;
-  }
-});
-
-// node_modules/telegram/extensions/Deferred.js
-var require_Deferred = __commonJS({
-  "node_modules/telegram/extensions/Deferred.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    var Deferred = class _Deferred {
-      constructor() {
-        this.promise = new Promise((resolve2, reject) => {
-          this.reject = reject;
-          this.resolve = resolve2;
-        });
-      }
-      static resolved(value) {
-        const deferred = new _Deferred();
-        deferred.resolve(value);
-        return deferred;
-      }
-    };
-    exports2.default = Deferred;
-  }
-});
-
-// node_modules/telegram/network/RequestState.js
-var require_RequestState = __commonJS({
-  "node_modules/telegram/network/RequestState.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.RequestState = void 0;
-    var Deferred_1 = __importDefault2(require_Deferred());
-    var RequestState = class {
-      constructor(request) {
-        this.containerId = void 0;
-        this.msgId = void 0;
-        this.request = request;
-        this.data = request.getBytes();
-        this.after = void 0;
-        this.result = void 0;
-        this.finished = new Deferred_1.default();
-        this.resetPromise();
-      }
-      isReady() {
-        if (!this.after) {
-          return true;
-        }
-        return this.after.finished.promise;
-      }
-      resetPromise() {
-        var _a;
-        (_a = this.reject) === null || _a === void 0 ? void 0 : _a.call(this);
-        this.promise = new Promise((resolve2, reject) => {
-          this.resolve = resolve2;
-          this.reject = reject;
-        });
-      }
-    };
-    exports2.RequestState = RequestState;
-  }
-});
-
-// node_modules/telegram/client/users.js
-var require_users = __commonJS({
-  "node_modules/telegram/client/users.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.invoke = invoke;
-    exports2.getMe = getMe;
-    exports2.isBot = isBot;
-    exports2.isUserAuthorized = isUserAuthorized;
-    exports2.getEntity = getEntity;
-    exports2.getInputEntity = getInputEntity;
-    exports2._getEntityFromString = _getEntityFromString;
-    exports2.getPeerId = getPeerId;
-    exports2._getPeer = _getPeer;
-    exports2._getInputDialog = _getInputDialog;
-    exports2._getInputNotify = _getInputNotify;
-    exports2._selfId = _selfId;
-    var tl_1 = require_tl();
-    var Utils_1 = require_Utils();
-    var Helpers_1 = require_Helpers();
-    var __1 = require_telegram();
-    var big_integer_1 = __importDefault2(require_BigInteger());
-    var Logger_1 = require_Logger();
-    var RequestState_1 = require_RequestState();
-    async function invoke(client, request, dcId, otherSender) {
-      if (request.classType !== "request") {
-        throw new Error("You can only invoke MTProtoRequests");
-      }
-      let sender2 = client._sender;
-      if (dcId) {
-        sender2 = await client.getSender(dcId);
-      }
-      if (otherSender != void 0) {
-        sender2 = otherSender;
-      }
-      if (sender2 == void 0) {
-        throw new Error("Cannot send requests while disconnected. You need to call .connect()");
-      }
-      if (sender2.userDisconnected) {
-        throw new Error("Cannot send requests while disconnected. Please reconnect.");
-      }
-      await client._connectedDeferred.promise;
-      await request.resolve(client, __1.utils);
-      client._lastRequest = (/* @__PURE__ */ new Date()).getTime();
-      const state = new RequestState_1.RequestState(request);
-      let attempt = 0;
-      for (attempt = 0; attempt < client._requestRetries; attempt++) {
-        sender2.addStateToQueue(state);
-        try {
-          const result = await state.promise;
-          state.finished.resolve();
-          client.session.processEntities(result);
-          client._entityCache.add(result);
-          return result;
-        } catch (e) {
-          if (e instanceof __1.errors.ServerError || e.errorMessage === "RPC_CALL_FAIL" || e.errorMessage === "RPC_MCGET_FAIL") {
-            client._log.warn(`Telegram is having internal issues ${e.constructor.name}`);
-            await (0, Helpers_1.sleep)(2e3);
-          } else if (e instanceof __1.errors.FloodWaitError || e instanceof __1.errors.FloodTestPhoneWaitError) {
-            if (e.seconds <= client.floodSleepThreshold) {
-              client._log.info(`Sleeping for ${e.seconds}s on flood wait (Caused by ${request.className})`);
-              await (0, Helpers_1.sleep)(e.seconds * 1e3);
-            } else {
-              state.finished.resolve();
-              throw e;
-            }
-          } else if (e instanceof __1.errors.PhoneMigrateError || e instanceof __1.errors.NetworkMigrateError || e instanceof __1.errors.UserMigrateError) {
-            client._log.info(`Phone migrated to ${e.newDc}`);
-            const shouldRaise = e instanceof __1.errors.PhoneMigrateError || e instanceof __1.errors.NetworkMigrateError;
-            if (shouldRaise && await client.isUserAuthorized()) {
-              state.finished.resolve();
-              throw e;
-            }
-            await client._switchDC(e.newDc);
-            sender2 = dcId === void 0 ? client._sender : await client.getSender(dcId);
-          } else if (e instanceof __1.errors.MsgWaitError) {
-            await state.isReady();
-            state.after = void 0;
-          } else if (e.message === "CONNECTION_NOT_INITED") {
-            await client.disconnect();
-            await (0, Helpers_1.sleep)(2e3);
-            await client.connect();
-          } else {
-            state.finished.resolve();
-            throw e;
-          }
-        }
-        state.resetPromise();
-      }
-      throw new Error(`Request was unsuccessful ${attempt} time(s)`);
-    }
-    async function getMe(client, inputPeer) {
-      if (inputPeer && client._selfInputPeer) {
-        return client._selfInputPeer;
-      }
-      const me = (await client.invoke(new tl_1.Api.users.GetUsers({ id: [new tl_1.Api.InputUserSelf()] })))[0];
-      client._bot = me.bot;
-      if (!client._selfInputPeer) {
-        client._selfInputPeer = __1.utils.getInputPeer(me, false);
-      }
-      return inputPeer ? client._selfInputPeer : me;
-    }
-    async function isBot(client) {
-      if (client._bot === void 0) {
-        const me = await client.getMe();
-        if (me) {
-          return !(me instanceof tl_1.Api.InputPeerUser) ? me.bot : void 0;
-        }
-      }
-      return client._bot;
-    }
-    async function isUserAuthorized(client) {
-      try {
-        await client.invoke(new tl_1.Api.updates.GetState());
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-    async function getEntity(client, entity) {
-      const single = !(0, Helpers_1.isArrayLike)(entity);
-      let entityArray = [];
-      if ((0, Helpers_1.isArrayLike)(entity)) {
-        entityArray = entity;
-      } else {
-        entityArray.push(entity);
-      }
-      const inputs = [];
-      for (const x of entityArray) {
-        if (typeof x === "string") {
-          const valid = (0, Utils_1.parseID)(x);
-          if (valid) {
-            inputs.push(await client.getInputEntity(valid));
-          } else {
-            inputs.push(x);
-          }
-        } else {
-          inputs.push(await client.getInputEntity(x));
-        }
-      }
-      const lists = /* @__PURE__ */ new Map([
-        [Helpers_1._EntityType.USER, []],
-        [Helpers_1._EntityType.CHAT, []],
-        [Helpers_1._EntityType.CHANNEL, []]
-      ]);
-      for (const x of inputs) {
-        try {
-          lists.get((0, Helpers_1._entityType)(x)).push(x);
-        } catch (e) {
-        }
-      }
-      let users = lists.get(Helpers_1._EntityType.USER);
-      let chats = lists.get(Helpers_1._EntityType.CHAT);
-      let channels = lists.get(Helpers_1._EntityType.CHANNEL);
-      if (users.length) {
-        users = await client.invoke(new tl_1.Api.users.GetUsers({
-          id: users
-        }));
-      }
-      if (chats.length) {
-        const chatIds = chats.map((x) => x.chatId);
-        chats = (await client.invoke(new tl_1.Api.messages.GetChats({ id: chatIds }))).chats;
-      }
-      if (channels.length) {
-        channels = (await client.invoke(new tl_1.Api.channels.GetChannels({ id: channels }))).chats;
-      }
-      const idEntity = /* @__PURE__ */ new Map();
-      for (const user of users) {
-        idEntity.set((0, Utils_1.getPeerId)(user), user);
-      }
-      for (const channel of channels) {
-        idEntity.set((0, Utils_1.getPeerId)(channel), channel);
-      }
-      for (const chat of chats) {
-        idEntity.set((0, Utils_1.getPeerId)(chat), chat);
-      }
-      const result = [];
-      for (const x of inputs) {
-        if (typeof x === "string") {
-          result.push(await _getEntityFromString(client, x));
-        } else if (!(x instanceof tl_1.Api.InputPeerSelf)) {
-          result.push(idEntity.get((0, Utils_1.getPeerId)(x)));
-        } else {
-          for (const [key, u] of idEntity.entries()) {
-            if (u instanceof tl_1.Api.User && u.self) {
-              result.push(u);
-              break;
-            }
-          }
-        }
-      }
-      return single ? result[0] : result;
-    }
-    async function getInputEntity(client, peer) {
-      try {
-        return __1.utils.getInputPeer(peer);
-      } catch (e) {
-      }
-      try {
-        if (typeof peer == "string") {
-          const valid = (0, Utils_1.parseID)(peer);
-          if (valid) {
-            const res = client._entityCache.get(peer);
-            if (res) {
-              return res;
-            }
-          }
-        }
-        if (typeof peer === "number" || typeof peer === "bigint" || big_integer_1.default.isInstance(peer)) {
-          const res = client._entityCache.get(peer.toString());
-          if (res) {
-            return res;
-          }
-        }
-        if (typeof peer == "object" && !big_integer_1.default.isInstance(peer) && peer.SUBCLASS_OF_ID === 47470215) {
-          const res = client._entityCache.get(__1.utils.getPeerId(peer));
-          if (res) {
-            return res;
-          }
-        }
-      } catch (e) {
-      }
-      if (typeof peer == "string") {
-        if (["me", "this", "self"].includes(peer)) {
-          return new tl_1.Api.InputPeerSelf();
-        }
-      }
-      try {
-        if (peer != void 0) {
-          return client.session.getInputEntity(peer);
-        }
-      } catch (e) {
-      }
-      if (typeof peer === "string") {
-        return __1.utils.getInputPeer(await _getEntityFromString(client, peer));
-      }
-      if (typeof peer === "number") {
-        peer = (0, Helpers_1.returnBigInt)(peer);
-      }
-      peer = __1.utils.getPeer(peer);
-      if (peer instanceof tl_1.Api.PeerUser) {
-        const users = await client.invoke(new tl_1.Api.users.GetUsers({
-          id: [
-            new tl_1.Api.InputUser({
-              userId: peer.userId,
-              accessHash: big_integer_1.default.zero
-            })
-          ]
-        }));
-        if (users.length && !(users[0] instanceof tl_1.Api.UserEmpty)) {
-          return __1.utils.getInputPeer(users[0]);
-        }
-      } else if (peer instanceof tl_1.Api.PeerChat) {
-        return new tl_1.Api.InputPeerChat({
-          chatId: peer.chatId
-        });
-      } else if (peer instanceof tl_1.Api.PeerChannel) {
-        try {
-          const channels = await client.invoke(new tl_1.Api.channels.GetChannels({
-            id: [
-              new tl_1.Api.InputChannel({
-                channelId: peer.channelId,
-                accessHash: big_integer_1.default.zero
-              })
-            ]
-          }));
-          return __1.utils.getInputPeer(channels.chats[0]);
-        } catch (e) {
-          if (client._errorHandler) {
-            await client._errorHandler(e);
-          }
-          if (client._log.canSend(Logger_1.LogLevel.ERROR)) {
-            console.error(e);
-          }
-        }
-      }
-      throw new Error(`Could not find the input entity for ${JSON.stringify(peer)}.
-         Please read https://docs.telethon.dev/en/stable/concepts/entities.html to find out more details.`);
-    }
-    async function _getEntityFromString(client, string) {
-      const phone = __1.utils.parsePhone(string);
-      if (phone) {
-        try {
-          const result = await client.invoke(new tl_1.Api.contacts.GetContacts({
-            hash: big_integer_1.default.zero
-          }));
-          if (!(result instanceof tl_1.Api.contacts.ContactsNotModified)) {
-            for (const user of result.users) {
-              if (user instanceof tl_1.Api.User && user.phone === phone) {
-                return user;
-              }
-            }
-          }
-        } catch (e) {
-          if (e.errorMessage === "BOT_METHOD_INVALID") {
-            throw new Error("Cannot get entity by phone number as a bot (try using integer IDs, not strings)");
-          }
-          throw e;
-        }
-      }
-      const id = __1.utils.parseID(string);
-      if (id != void 0) {
-        return getInputEntity(client, id);
-      } else if (["me", "this"].includes(string.toLowerCase())) {
-        return client.getMe();
-      } else {
-        const { username, isInvite } = __1.utils.parseUsername(string);
-        if (isInvite) {
-          const invite = await client.invoke(new tl_1.Api.messages.CheckChatInvite({
-            hash: username
-          }));
-          if (invite instanceof tl_1.Api.ChatInvite) {
-            throw new Error("Cannot get entity from a channel (or group) that you are not part of. Join the group and retry");
-          } else if (invite instanceof tl_1.Api.ChatInviteAlready) {
-            return invite.chat;
-          }
-        } else if (username) {
-          try {
-            const result = await client.invoke(new tl_1.Api.contacts.ResolveUsername({ username }));
-            const pid = __1.utils.getPeerId(result.peer, false);
-            if (result.peer instanceof tl_1.Api.PeerUser) {
-              for (const x of result.users) {
-                if ((0, Helpers_1.returnBigInt)(x.id).equals((0, Helpers_1.returnBigInt)(pid))) {
-                  return x;
-                }
-              }
-            } else {
-              for (const x of result.chats) {
-                if ((0, Helpers_1.returnBigInt)(x.id).equals((0, Helpers_1.returnBigInt)(pid))) {
-                  return x;
-                }
-              }
-            }
-          } catch (e) {
-            if (e.errorMessage === "USERNAME_NOT_OCCUPIED") {
-              throw new Error(`No user has "${username}" as username`);
-            }
-            throw e;
-          }
-        }
-      }
-      throw new Error(`Cannot find any entity corresponding to "${string}"`);
-    }
-    async function getPeerId(client, peer, addMark = true) {
-      if (typeof peer == "string") {
-        const valid = (0, Utils_1.parseID)(peer);
-        if (valid) {
-          return __1.utils.getPeerId(peer, addMark);
-        } else {
-          peer = await client.getInputEntity(peer);
-        }
-      }
-      if (typeof peer == "number" || typeof peer == "bigint" || big_integer_1.default.isInstance(peer)) {
-        return __1.utils.getPeerId(peer, addMark);
-      }
-      if (peer.SUBCLASS_OF_ID == 47470215 || peer.SUBCLASS_OF_ID == 3374092470) {
-        peer = await client.getInputEntity(peer);
-      }
-      if (peer instanceof tl_1.Api.InputPeerSelf) {
-        peer = await client.getMe(true);
-      }
-      return __1.utils.getPeerId(peer, addMark);
-    }
-    async function _getPeer(client, peer) {
-      if (!peer) {
-        return void 0;
-      }
-      const [i, cls] = __1.utils.resolveId((0, Helpers_1.returnBigInt)(await client.getPeerId(peer)));
-      return new cls({
-        userId: i,
-        channelId: i,
-        chatId: i
-      });
-    }
-    async function _getInputDialog(client, dialog) {
-      try {
-        if (dialog.SUBCLASS_OF_ID == 2719782805) {
-          dialog.peer = await client.getInputEntity(dialog.peer);
-          return dialog;
-        } else if (dialog.SUBCLASS_OF_ID == 3374092470) {
-          return new tl_1.Api.InputDialogPeer({
-            peer: dialog
-          });
-        }
-      } catch (e) {
-      }
-      return new tl_1.Api.InputDialogPeer({
-        peer: dialog
-      });
-    }
-    async function _getInputNotify(client, notify2) {
-      try {
-        if (notify2.SUBCLASS_OF_ID == 1486362133) {
-          if (notify2 instanceof tl_1.Api.InputNotifyPeer) {
-            notify2.peer = await client.getInputEntity(notify2.peer);
-          }
-          return notify2;
-        }
-      } catch (e) {
-      }
-      return new tl_1.Api.InputNotifyPeer({
-        peer: await client.getInputEntity(notify2)
-      });
-    }
-    function _selfId(client) {
-      return client._selfInputPeer ? client._selfInputPeer.userId : void 0;
-    }
-  }
-});
-
-// node_modules/telegram/tl/custom/button.js
-var require_button = __commonJS({
-  "node_modules/telegram/tl/custom/button.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Button = void 0;
-    var api_1 = require_api();
-    var __1 = require_telegram();
-    var Helpers_1 = require_Helpers();
-    var inspect_1 = require_inspect();
-    var Button = class {
-      [inspect_1.inspect.custom]() {
-        return (0, Helpers_1.betterConsoleLog)(this);
-      }
-      constructor(button, resize, singleUse, selective) {
-        this.button = button;
-        this.resize = resize;
-        this.singleUse = singleUse;
-        this.selective = selective;
-      }
-      static _isInline(button) {
-        return button instanceof api_1.Api.KeyboardButtonCallback || button instanceof api_1.Api.KeyboardButtonSwitchInline || button instanceof api_1.Api.KeyboardButtonUrl || button instanceof api_1.Api.KeyboardButtonUrlAuth || button instanceof api_1.Api.InputKeyboardButtonUrlAuth;
-      }
-      static inline(text, data) {
-        if (!data) {
-          data = Buffer.from(text, "utf-8");
-        }
-        if (data.length > 64) {
-          throw new Error("Too many bytes for the data");
-        }
-        return new api_1.Api.KeyboardButtonCallback({
-          text,
-          data
-        });
-      }
-      static switchInline(text, query = "", samePeer = false) {
-        return new api_1.Api.KeyboardButtonSwitchInline({
-          text,
-          query,
-          samePeer
-        });
-      }
-      static url(text, url) {
-        return new api_1.Api.KeyboardButtonUrl({
-          text,
-          url: url || text
-        });
-      }
-      static auth(text, url, bot, writeAccess, fwdText) {
-        return new api_1.Api.InputKeyboardButtonUrlAuth({
-          text,
-          url: url || text,
-          bot: __1.utils.getInputUser(bot || new api_1.Api.InputUserSelf()),
-          requestWriteAccess: writeAccess,
-          fwdText
-        });
-      }
-      static text(text, resize, singleUse, selective) {
-        return new this(new api_1.Api.KeyboardButton({ text }), resize, singleUse, selective);
-      }
-      static requestLocation(text, resize, singleUse, selective) {
-        return new this(new api_1.Api.KeyboardButtonRequestGeoLocation({ text }), resize, singleUse, selective);
-      }
-      static requestPhone(text, resize, singleUse, selective) {
-        return new this(new api_1.Api.KeyboardButtonRequestPhone({ text }), resize, singleUse, selective);
-      }
-      static requestPoll(text, resize, singleUse, selective) {
-        return new this(new api_1.Api.KeyboardButtonRequestPoll({ text }), resize, singleUse, selective);
-      }
-      static clear() {
-        return new api_1.Api.ReplyKeyboardHide({});
-      }
-      static forceReply() {
-        return new api_1.Api.ReplyKeyboardForceReply({});
-      }
-    };
-    exports2.Button = Button;
-  }
-});
-
-// node_modules/telegram/Password.js
-var require_Password = __commonJS({
-  "node_modules/telegram/Password.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.computeCheck = computeCheck;
-    exports2.computeDigest = computeDigest;
-    var tl_1 = require_tl();
-    var Helpers_1 = require_Helpers();
-    var big_integer_1 = __importDefault2(require_BigInteger());
-    var CryptoFile_1 = __importDefault2(require_CryptoFile());
-    var SIZE_FOR_HASH = 256;
-    function checkPrimeAndGood(primeBytes, g) {
-      const goodPrime = Buffer.from([
-        199,
-        28,
-        174,
-        185,
-        198,
-        177,
-        201,
-        4,
-        142,
-        108,
-        82,
-        47,
-        112,
-        241,
-        63,
-        115,
-        152,
-        13,
-        64,
-        35,
-        142,
-        62,
-        33,
-        193,
-        73,
-        52,
-        208,
-        55,
-        86,
-        61,
-        147,
-        15,
-        72,
-        25,
-        138,
-        10,
-        167,
-        193,
-        64,
-        88,
-        34,
-        148,
-        147,
-        210,
-        37,
-        48,
-        244,
-        219,
-        250,
-        51,
-        111,
-        110,
-        10,
-        201,
-        37,
-        19,
-        149,
-        67,
-        174,
-        212,
-        76,
-        206,
-        124,
-        55,
-        32,
-        253,
-        81,
-        246,
-        148,
-        88,
-        112,
-        90,
-        198,
-        140,
-        212,
-        254,
-        107,
-        107,
-        19,
-        171,
-        220,
-        151,
-        70,
-        81,
-        41,
-        105,
-        50,
-        132,
-        84,
-        241,
-        143,
-        175,
-        140,
-        89,
-        95,
-        100,
-        36,
-        119,
-        254,
-        150,
-        187,
-        42,
-        148,
-        29,
-        91,
-        205,
-        29,
-        74,
-        200,
-        204,
-        73,
-        136,
-        7,
-        8,
-        250,
-        155,
-        55,
-        142,
-        60,
-        79,
-        58,
-        144,
-        96,
-        190,
-        230,
-        124,
-        249,
-        164,
-        164,
-        166,
-        149,
-        129,
-        16,
-        81,
-        144,
-        126,
-        22,
-        39,
-        83,
-        181,
-        107,
-        15,
-        107,
-        65,
-        13,
-        186,
-        116,
-        216,
-        168,
-        75,
-        42,
-        20,
-        179,
-        20,
-        78,
-        14,
-        241,
-        40,
-        71,
-        84,
-        253,
-        23,
-        237,
-        149,
-        13,
-        89,
-        101,
-        180,
-        185,
-        221,
-        70,
-        88,
-        45,
-        177,
-        23,
-        141,
-        22,
-        156,
-        107,
-        196,
-        101,
-        176,
-        214,
-        255,
-        156,
-        163,
-        146,
-        143,
-        239,
-        91,
-        154,
-        228,
-        228,
-        24,
-        252,
-        21,
-        232,
-        62,
-        190,
-        160,
-        248,
-        127,
-        169,
-        255,
-        94,
-        237,
-        112,
-        5,
-        13,
-        237,
-        40,
-        73,
-        244,
-        123,
-        249,
-        89,
-        217,
-        86,
-        133,
-        12,
-        233,
-        41,
-        133,
-        31,
-        13,
-        129,
-        21,
-        246,
-        53,
-        177,
-        5,
-        238,
-        46,
-        78,
-        21,
-        208,
-        75,
-        36,
-        84,
-        191,
-        111,
-        79,
-        173,
-        240,
-        52,
-        177,
-        4,
-        3,
-        17,
-        156,
-        216,
-        227,
-        185,
-        47,
-        204,
-        91
-      ]);
-      if (goodPrime.equals(primeBytes)) {
-        if ([3, 4, 5, 7].includes(g)) {
-          return;
-        }
-      }
-      throw new Error("Changing passwords unsupported");
-    }
-    function isGoodLarge(number, p) {
-      return number.greater((0, big_integer_1.default)(0)) && p.subtract(number).greater((0, big_integer_1.default)(0));
-    }
-    function numBytesForHash(number) {
-      return Buffer.concat([Buffer.alloc(SIZE_FOR_HASH - number.length), number]);
-    }
-    function bigNumForHash(g) {
-      return (0, Helpers_1.readBufferFromBigInt)(g, SIZE_FOR_HASH, false);
-    }
-    function isGoodModExpFirst(modexp, prime) {
-      const diff = prime.subtract(modexp);
-      const minDiffBitsCount = 2048 - 64;
-      const maxModExpSize = 256;
-      return !(diff.lesser((0, big_integer_1.default)(0)) || diff.bitLength().toJSNumber() < minDiffBitsCount || modexp.bitLength().toJSNumber() < minDiffBitsCount || Math.floor((modexp.bitLength().toJSNumber() + 7) / 8) > maxModExpSize);
-    }
-    function xor(a, b) {
-      const length = Math.min(a.length, b.length);
-      for (let i = 0; i < length; i++) {
-        a[i] = a[i] ^ b[i];
-      }
-      return a;
-    }
-    function pbkdf2sha512(password, salt, iterations) {
-      return CryptoFile_1.default.pbkdf2Sync(password, salt, iterations, 64, "sha512");
-    }
-    async function computeHash(algo, password) {
-      const hash1 = await (0, Helpers_1.sha256)(Buffer.concat([algo.salt1, Buffer.from(password, "utf-8"), algo.salt1]));
-      const hash2 = await (0, Helpers_1.sha256)(Buffer.concat([algo.salt2, hash1, algo.salt2]));
-      const hash3 = await pbkdf2sha512(hash2, algo.salt1, 1e5);
-      return (0, Helpers_1.sha256)(Buffer.concat([algo.salt2, hash3, algo.salt2]));
-    }
-    async function computeDigest(algo, password) {
-      try {
-        checkPrimeAndGood(algo.p, algo.g);
-      } catch (e) {
-        throw new Error("bad p/g in password");
-      }
-      const value = (0, Helpers_1.modExp)((0, big_integer_1.default)(algo.g), (0, Helpers_1.readBigIntFromBuffer)(await computeHash(algo, password), false), (0, Helpers_1.readBigIntFromBuffer)(algo.p, false));
-      return bigNumForHash(value);
-    }
-    async function computeCheck(request, password) {
-      const algo = request.currentAlgo;
-      if (!(algo instanceof tl_1.Api.PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow)) {
-        throw new Error(`Unsupported password algorithm ${algo === null || algo === void 0 ? void 0 : algo.className}`);
-      }
-      const srp_B = request.srp_B;
-      const srpId = request.srpId;
-      if (!srp_B || !srpId) {
-        throw new Error(`Undefined srp_b  ${request}`);
-      }
-      const pwHash = await computeHash(algo, password);
-      const p = (0, Helpers_1.readBigIntFromBuffer)(algo.p, false);
-      const g = algo.g;
-      const B = (0, Helpers_1.readBigIntFromBuffer)(srp_B, false);
-      try {
-        checkPrimeAndGood(algo.p, g);
-      } catch (e) {
-        throw new Error("bad /g in password");
-      }
-      if (!isGoodLarge(B, p)) {
-        throw new Error("bad b in check");
-      }
-      const x = (0, Helpers_1.readBigIntFromBuffer)(pwHash, false);
-      const pForHash = numBytesForHash(algo.p);
-      const gForHash = bigNumForHash((0, big_integer_1.default)(g));
-      const bForHash = numBytesForHash(srp_B);
-      const gX = (0, Helpers_1.modExp)((0, big_integer_1.default)(g), x, p);
-      const k = (0, Helpers_1.readBigIntFromBuffer)(await (0, Helpers_1.sha256)(Buffer.concat([pForHash, gForHash])), false);
-      const kgX = (0, Helpers_1.bigIntMod)(k.multiply(gX), p);
-      const generateAndCheckRandom = async () => {
-        const randomSize = 256;
-        while (true) {
-          const random = (0, Helpers_1.generateRandomBytes)(randomSize);
-          const a2 = (0, Helpers_1.readBigIntFromBuffer)(random, false);
-          const A = (0, Helpers_1.modExp)((0, big_integer_1.default)(g), a2, p);
-          if (isGoodModExpFirst(A, p)) {
-            const aForHash2 = bigNumForHash(A);
-            const u2 = (0, Helpers_1.readBigIntFromBuffer)(await (0, Helpers_1.sha256)(Buffer.concat([aForHash2, bForHash])), false);
-            if (u2.greater((0, big_integer_1.default)(0))) {
-              return {
-                a: a2,
-                aForHash: aForHash2,
-                u: u2
-              };
-            }
-          }
-        }
-      };
-      const { a, aForHash, u } = await generateAndCheckRandom();
-      const gB = (0, Helpers_1.bigIntMod)(B.subtract(kgX), p);
-      if (!isGoodModExpFirst(gB, p)) {
-        throw new Error("bad gB");
-      }
-      const ux = u.multiply(x);
-      const aUx = a.add(ux);
-      const S = (0, Helpers_1.modExp)(gB, aUx, p);
-      const [K, pSha, gSha, salt1Sha, salt2Sha] = await Promise.all([
-        (0, Helpers_1.sha256)(bigNumForHash(S)),
-        (0, Helpers_1.sha256)(pForHash),
-        (0, Helpers_1.sha256)(gForHash),
-        (0, Helpers_1.sha256)(algo.salt1),
-        (0, Helpers_1.sha256)(algo.salt2)
-      ]);
-      const M1 = await (0, Helpers_1.sha256)(Buffer.concat([
-        xor(pSha, gSha),
-        salt1Sha,
-        salt2Sha,
-        aForHash,
-        bForHash,
-        K
-      ]));
-      return new tl_1.Api.InputCheckPasswordSRP({
-        srpId,
-        A: Buffer.from(aForHash),
-        M1
-      });
-    }
-  }
-});
-
-// node_modules/telegram/tl/custom/messageButton.js
-var require_messageButton = __commonJS({
-  "node_modules/telegram/tl/custom/messageButton.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.MessageButton = void 0;
-    var api_1 = require_api();
-    var button_1 = require_button();
-    var Helpers_1 = require_Helpers();
-    var Password_1 = require_Password();
-    var inspect_1 = require_inspect();
-    var MessageButton = class {
-      [inspect_1.inspect.custom]() {
-        return (0, Helpers_1.betterConsoleLog)(this);
-      }
-      constructor(client, original, chat, bot, msgId) {
-        this.button = original;
-        this._bot = bot;
-        this._chat = chat;
-        this._msgId = msgId;
-        this._client = client;
-      }
-      get client() {
-        return this._client;
-      }
-      get text() {
-        return !(this.button instanceof button_1.Button) ? this.button.text : "";
-      }
-      get data() {
-        if (this.button instanceof api_1.Api.KeyboardButtonCallback) {
-          return this.button.data;
-        }
-      }
-      get inlineQuery() {
-        if (this.button instanceof api_1.Api.KeyboardButtonSwitchInline) {
-          return this.button.query;
-        }
-      }
-      get url() {
-        if (this.button instanceof api_1.Api.KeyboardButtonUrl) {
-          return this.button.url;
-        }
-      }
-      /**
-           * Emulates the behaviour of clicking this button.
-      
-           If it's a normal `KeyboardButton` with text, a message will be
-           sent, and the sent `Message <Message>` returned.
-      
-           If it's an inline `KeyboardButtonCallback` with text and data,
-           it will be "clicked" and the `BotCallbackAnswer` returned.
-      
-           If it's an inline `KeyboardButtonSwitchInline` button, the
-           `StartBot` will be invoked and the resulting updates
-           returned.
-      
-           If it's a `KeyboardButtonUrl`, the URL of the button will
-           be returned.
-      
-           If it's a `KeyboardButtonRequestPhone`, you must indicate that you
-           want to ``sharePhone=True`` in order to share it. Sharing it is not a
-           default because it is a privacy concern and could happen accidentally.
-      
-           You may also use ``sharePhone=phone`` to share a specific number, in
-           which case either `str` or `InputMediaContact` should be used.
-      
-           If it's a `KeyboardButtonRequestGeoLocation`, you must pass a
-           tuple in ``shareGeo=[longitude, latitude]``. Note that Telegram seems
-           to have some heuristics to determine impossible locations, so changing
-           this value a lot quickly may not work as expected. You may also pass a
-           `InputGeoPoint` if you find the order confusing.
-           */
-      async click({ sharePhone = false, shareGeo = [0, 0], password }) {
-        if (this.button instanceof api_1.Api.KeyboardButton) {
-          return this._client.sendMessage(this._chat, {
-            message: this.button.text,
-            parseMode: void 0
-          });
-        } else if (this.button instanceof api_1.Api.KeyboardButtonCallback) {
-          let encryptedPassword;
-          if (password != void 0) {
-            const pwd = await this.client.invoke(new api_1.Api.account.GetPassword());
-            encryptedPassword = await (0, Password_1.computeCheck)(pwd, password);
-          }
-          const request = new api_1.Api.messages.GetBotCallbackAnswer({
-            peer: this._chat,
-            msgId: this._msgId,
-            data: this.button.data,
-            password: encryptedPassword
-          });
-          try {
-            return await this._client.invoke(request);
-          } catch (e) {
-            if (e.errorMessage == "BOT_RESPONSE_TIMEOUT") {
-              return null;
-            }
-            throw e;
-          }
-        } else if (this.button instanceof api_1.Api.KeyboardButtonSwitchInline) {
-          return this._client.invoke(new api_1.Api.messages.StartBot({
-            bot: this._bot,
-            peer: this._chat,
-            startParam: this.button.query
-          }));
-        } else if (this.button instanceof api_1.Api.KeyboardButtonUrl) {
-          return this.button.url;
-        } else if (this.button instanceof api_1.Api.KeyboardButtonGame) {
-          const request = new api_1.Api.messages.GetBotCallbackAnswer({
-            peer: this._chat,
-            msgId: this._msgId,
-            game: true
-          });
-          try {
-            return await this._client.invoke(request);
-          } catch (e) {
-            if (e.errorMessage == "BOT_RESPONSE_TIMEOUT") {
-              return null;
-            }
-            throw e;
-          }
-        } else if (this.button instanceof api_1.Api.KeyboardButtonRequestPhone) {
-          if (!sharePhone) {
-            throw new Error("cannot click on phone buttons unless sharePhone=true");
-          }
-          if (sharePhone == true || typeof sharePhone == "string") {
-            const me = await this._client.getMe();
-            sharePhone = new api_1.Api.InputMediaContact({
-              phoneNumber: (sharePhone == true ? me.phone : sharePhone) || "",
-              firstName: me.firstName || "",
-              lastName: me.lastName || "",
-              vcard: ""
-            });
-          }
-          throw new Error("Not supported for now");
-        } else if (this.button instanceof api_1.Api.InputWebFileGeoPointLocation) {
-          if (!shareGeo) {
-            throw new Error("cannot click on geo buttons unless shareGeo=[longitude, latitude]");
-          }
-          throw new Error("Not supported for now");
-        }
-      }
-    };
-    exports2.MessageButton = MessageButton;
-  }
-});
-
-// node_modules/telegram/tl/custom/message.js
-var require_message = __commonJS({
-  "node_modules/telegram/tl/custom/message.js"(exports2) {
-    "use strict";
-    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
-      }
-      __setModuleDefault2(result, mod);
-      return result;
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.CustomMessage = void 0;
-    var senderGetter_1 = require_senderGetter();
-    var api_1 = require_api();
-    var chatGetter_1 = require_chatGetter();
-    var utils = __importStar2(require_Utils());
-    var forward_1 = require_forward();
-    var file_1 = require_file();
-    var Helpers_1 = require_Helpers();
-    var users_1 = require_users();
-    var Logger_1 = require_Logger();
-    var messageButton_1 = require_messageButton();
-    var inspect_1 = require_inspect();
-    var CustomMessage = class extends senderGetter_1.SenderGetter {
-      [inspect_1.inspect.custom]() {
-        return (0, Helpers_1.betterConsoleLog)(this);
-      }
-      init({ id, peerId = void 0, date = void 0, out = void 0, mentioned = void 0, mediaUnread = void 0, silent = void 0, post = void 0, fromId = void 0, replyTo = void 0, message = void 0, fwdFrom = void 0, viaBotId = void 0, media = void 0, replyMarkup = void 0, entities = void 0, views = void 0, editDate = void 0, postAuthor = void 0, groupedId = void 0, fromScheduled = void 0, legacy = void 0, editHide = void 0, pinned = void 0, restrictionReason = void 0, forwards = void 0, replies = void 0, action = void 0, reactions = void 0, noforwards = void 0, ttlPeriod = void 0, _entities = /* @__PURE__ */ new Map() }) {
-        if (!id)
-          throw new Error("id is a required attribute for Message");
-        let senderId = void 0;
-        if (fromId) {
-          senderId = utils.getPeerId(fromId);
-        } else if (peerId) {
-          if (post || !out && peerId instanceof api_1.Api.PeerUser) {
-            senderId = utils.getPeerId(peerId);
-          }
-        }
-        this._entities = _entities;
-        this.out = out;
-        this.mentioned = mentioned;
-        this.mediaUnread = mediaUnread;
-        this.silent = silent;
-        this.post = post;
-        this.post = post;
-        this.fromScheduled = fromScheduled;
-        this.legacy = legacy;
-        this.editHide = editHide;
-        this.ttlPeriod = ttlPeriod;
-        this.id = id;
-        this.fromId = fromId;
-        this.peerId = peerId;
-        this.fwdFrom = fwdFrom;
-        this.viaBotId = viaBotId;
-        this.replyTo = replyTo;
-        this.date = date;
-        this.message = message;
-        this.media = media instanceof api_1.Api.MessageMediaEmpty ? media : void 0;
-        this.replyMarkup = replyMarkup;
-        this.entities = entities;
-        this.views = views;
-        this.forwards = forwards;
-        this.replies = replies;
-        this.editDate = editDate;
-        this.pinned = pinned;
-        this.postAuthor = postAuthor;
-        this.groupedId = groupedId;
-        this.restrictionReason = restrictionReason;
-        this.action = action;
-        this.noforwards = noforwards;
-        this.reactions = reactions;
-        this._client = void 0;
-        this._text = void 0;
-        this._file = void 0;
-        this._replyMessage = void 0;
-        this._buttons = void 0;
-        this._buttonsFlat = void 0;
-        this._buttonsCount = 0;
-        this._viaBot = void 0;
-        this._viaInputBot = void 0;
-        this._actionEntities = void 0;
-        chatGetter_1.ChatGetter.initChatClass(this, { chatPeer: peerId, broadcast: post });
-        senderGetter_1.SenderGetter.initSenderClass(this, {
-          senderId: senderId ? (0, Helpers_1.returnBigInt)(senderId) : void 0
-        });
-        this._forward = void 0;
-      }
-      constructor(args) {
-        super();
-        this.init(args);
-      }
-      _finishInit(client, entities, inputChat) {
-        this._client = client;
-        const cache = client._entityCache;
-        if (this.senderId) {
-          [this._sender, this._inputSender] = utils._getEntityPair(this.senderId.toString(), entities, cache);
-        }
-        if (this.chatId) {
-          [this._chat, this._inputChat] = utils._getEntityPair(this.chatId.toString(), entities, cache);
-        }
-        if (inputChat) {
-          this._inputChat = inputChat;
-        }
-        if (this.viaBotId) {
-          [this._viaBot, this._viaInputBot] = utils._getEntityPair(this.viaBotId.toString(), entities, cache);
-        }
-        if (this.fwdFrom) {
-          this._forward = new forward_1.Forward(this._client, this.fwdFrom, entities);
-        }
-        if (this.action) {
-          if (this.action instanceof api_1.Api.MessageActionChatAddUser || this.action instanceof api_1.Api.MessageActionChatCreate) {
-            this._actionEntities = this.action.users.map((i) => entities.get(i.toString()));
-          } else if (this.action instanceof api_1.Api.MessageActionChatDeleteUser) {
-            this._actionEntities = [
-              entities.get(this.action.userId.toString())
-            ];
-          } else if (this.action instanceof api_1.Api.MessageActionChatJoinedByLink) {
-            this._actionEntities = [
-              entities.get(utils.getPeerId(new api_1.Api.PeerChannel({
-                channelId: this.action.inviterId
-              })))
-            ];
-          } else if (this.action instanceof api_1.Api.MessageActionChannelMigrateFrom) {
-            this._actionEntities = [
-              entities.get(utils.getPeerId(new api_1.Api.PeerChat({ chatId: this.action.chatId })))
-            ];
-          }
-        }
-      }
-      get client() {
-        return this._client;
-      }
-      get text() {
-        if (this._text === void 0 && this._client) {
-          if (!this._client.parseMode) {
-            this._text = this.message;
-          } else {
-            this._text = this._client.parseMode.unparse(this.message || "", this.entities || []);
-          }
-        }
-        return this._text || "";
-      }
-      set text(value) {
-        this._text = value;
-        if (this._client && this._client.parseMode) {
-          [this.message, this.entities] = this._client.parseMode.parse(value);
-        } else {
-          this.message = value;
-          this.entities = [];
-        }
-      }
-      get rawText() {
-        return this.message || "";
-      }
-      /**
-       * @param {string} value
-       */
-      set rawText(value) {
-        this.message = value;
-        this.entities = [];
-        this._text = "";
-      }
-      get isReply() {
-        return !!this.replyTo;
-      }
-      get forward() {
-        return this._forward;
-      }
-      async _refetchSender() {
-        await this._reloadMessage();
-      }
-      /**
-       * Re-fetches this message to reload the sender and chat entities,
-       * along with their input versions.
-       * @private
-       */
-      async _reloadMessage() {
-        if (!this._client)
-          return;
-        let msg = void 0;
-        try {
-          const chat = this.isChannel ? await this.getInputChat() : void 0;
-          let temp = await this._client.getMessages(chat, { ids: this.id });
-          if (temp) {
-            msg = temp[0];
-          }
-        } catch (e) {
-          this._client._log.error("Got error while trying to finish init message with id " + this.id);
-          if (this._client._errorHandler) {
-            await this._client._errorHandler(e);
-          }
-          if (this._client._log.canSend(Logger_1.LogLevel.ERROR)) {
-            console.error(e);
-          }
-        }
-        if (msg == void 0)
-          return;
-        this._sender = msg._sender;
-        this._inputSender = msg._inputSender;
-        this._chat = msg._chat;
-        this._inputChat = msg._inputChat;
-        this._viaBot = msg._viaBot;
-        this._viaInputBot = msg._viaInputBot;
-        this._forward = msg._forward;
-        this._actionEntities = msg._actionEntities;
-      }
-      /**
-       * Returns a list of lists of `MessageButton <MessageButton>`, if any.
-       * Otherwise, it returns `undefined`.
-       */
-      get buttons() {
-        if (!this._buttons && this.replyMarkup) {
-          if (!this.inputChat) {
-            return;
-          }
-          try {
-            const bot = this._neededMarkupBot();
-            this._setButtons(this.inputChat, bot);
-          } catch (e) {
-            return;
-          }
-        }
-        return this._buttons;
-      }
-      /**
-       * Returns `buttons` when that property fails (this is rarely needed).
-       */
-      async getButtons() {
-        if (!this.buttons && this.replyMarkup) {
-          const chat = await this.getInputChat();
-          if (!chat)
-            return;
-          let bot;
-          try {
-            bot = this._neededMarkupBot();
-          } catch (e) {
-            await this._reloadMessage();
-            bot = this._neededMarkupBot();
-          }
-          this._setButtons(chat, bot);
-        }
-        return this._buttons;
-      }
-      get buttonCount() {
-        if (!this._buttonsCount) {
-          if (this.replyMarkup instanceof api_1.Api.ReplyInlineMarkup || this.replyMarkup instanceof api_1.Api.ReplyKeyboardMarkup) {
-            this._buttonsCount = this.replyMarkup.rows.map((r) => r.buttons.length).reduce(function(a, b) {
-              return a + b;
-            }, 0);
-          } else {
-            this._buttonsCount = 0;
-          }
-        }
-        return this._buttonsCount;
-      }
-      get file() {
-        if (!this._file) {
-          const media = this.photo || this.document;
-          if (media) {
-            this._file = new file_1.File(media);
-          }
-        }
-        return this._file;
-      }
-      get photo() {
-        if (this.media instanceof api_1.Api.MessageMediaPhoto) {
-          if (this.media.photo instanceof api_1.Api.Photo)
-            return this.media.photo;
-        } else if (this.action instanceof api_1.Api.MessageActionChatEditPhoto) {
-          return this.action.photo;
-        } else {
-          return this.webPreview && this.webPreview.photo instanceof api_1.Api.Photo ? this.webPreview.photo : void 0;
-        }
-        return void 0;
-      }
-      get document() {
-        if (this.media instanceof api_1.Api.MessageMediaDocument) {
-          if (this.media.document instanceof api_1.Api.Document)
-            return this.media.document;
-        } else {
-          const web = this.webPreview;
-          return web && web.document instanceof api_1.Api.Document ? web.document : void 0;
-        }
-        return void 0;
-      }
-      get webPreview() {
-        if (this.media instanceof api_1.Api.MessageMediaWebPage) {
-          if (this.media.webpage instanceof api_1.Api.WebPage)
-            return this.media.webpage;
-        }
-      }
-      get audio() {
-        return this._documentByAttribute(api_1.Api.DocumentAttributeAudio, (attr) => !attr.voice);
-      }
-      get voice() {
-        return this._documentByAttribute(api_1.Api.DocumentAttributeAudio, (attr) => !!attr.voice);
-      }
-      get video() {
-        return this._documentByAttribute(api_1.Api.DocumentAttributeVideo);
-      }
-      get videoNote() {
-        return this._documentByAttribute(api_1.Api.DocumentAttributeVideo, (attr) => !!attr.roundMessage);
-      }
-      get gif() {
-        return this._documentByAttribute(api_1.Api.DocumentAttributeAnimated);
-      }
-      get sticker() {
-        return this._documentByAttribute(api_1.Api.DocumentAttributeSticker);
-      }
-      get contact() {
-        if (this.media instanceof api_1.Api.MessageMediaContact) {
-          return this.media;
-        }
-      }
-      get game() {
-        if (this.media instanceof api_1.Api.MessageMediaGame) {
-          return this.media.game;
-        }
-      }
-      get geo() {
-        if (this.media instanceof api_1.Api.MessageMediaGeo || this.media instanceof api_1.Api.MessageMediaGeoLive || this.media instanceof api_1.Api.MessageMediaVenue) {
-          return this.media.geo;
-        }
-      }
-      get invoice() {
-        if (this.media instanceof api_1.Api.MessageMediaInvoice) {
-          return this.media;
-        }
-      }
-      get poll() {
-        if (this.media instanceof api_1.Api.MessageMediaPoll) {
-          return this.media;
-        }
-      }
-      get venue() {
-        if (this.media instanceof api_1.Api.MessageMediaVenue) {
-          return this.media;
-        }
-      }
-      get dice() {
-        if (this.media instanceof api_1.Api.MessageMediaDice) {
-          return this.media;
-        }
-      }
-      get actionEntities() {
-        return this._actionEntities;
-      }
-      get viaBot() {
-        return this._viaBot;
-      }
-      get viaInputBot() {
-        return this._viaInputBot;
-      }
-      get replyToMsgId() {
-        var _a;
-        return (_a = this.replyTo) === null || _a === void 0 ? void 0 : _a.replyToMsgId;
-      }
-      get toId() {
-        if (this._client && !this.out && this.isPrivate) {
-          return new api_1.Api.PeerUser({
-            userId: (0, users_1._selfId)(this._client)
-          });
-        }
-        return this.peerId;
-      }
-      getEntitiesText(cls) {
-        let ent = this.entities;
-        if (!ent || ent.length == 0)
-          return;
-        if (cls) {
-          ent = ent.filter((v) => v instanceof cls);
-        }
-        const texts = utils.getInnerText(this.message || "", ent);
-        const zip = (rows) => rows[0].map((_, c) => rows.map((row) => row[c]));
-        return zip([ent, texts]);
-      }
-      async getReplyMessage() {
-        if (!this._replyMessage && this._client) {
-          if (!this.replyTo)
-            return void 0;
-          this._replyMessage = (await this._client.getMessages(this.isChannel ? await this.getInputChat() : void 0, {
-            ids: new api_1.Api.InputMessageReplyTo({ id: this.id })
-          }))[0];
-          if (!this._replyMessage) {
-            this._replyMessage = (await this._client.getMessages(this.isChannel ? this._inputChat : void 0, {
-              ids: this.replyToMsgId
-            }))[0];
-          }
-        }
-        return this._replyMessage;
-      }
-      async respond(params) {
-        if (this._client) {
-          return this._client.sendMessage(await this.getInputChat(), params);
-        }
-      }
-      async reply(params) {
-        if (this._client) {
-          params.replyTo = this.id;
-          return this._client.sendMessage(await this.getInputChat(), params);
-        }
-      }
-      async forwardTo(entity) {
-        if (this._client) {
-          entity = await this._client.getInputEntity(entity);
-          const params = {
-            messages: [this.id],
-            fromPeer: await this.getInputChat()
-          };
-          return this._client.forwardMessages(entity, params);
-        }
-      }
-      async edit(params) {
-        const param = params;
-        if (this.fwdFrom || !this._client)
-          return void 0;
-        if (param.linkPreview == void 0) {
-          param.linkPreview = !!this.webPreview;
-        }
-        if (param.buttons == void 0) {
-          param.buttons = this.replyMarkup;
-        }
-        param.message = this.id;
-        return this._client.editMessage(await this.getInputChat(), param);
-      }
-      async delete({ revoke } = { revoke: false }) {
-        if (this._client) {
-          return this._client.deleteMessages(await this.getInputChat(), [this.id], {
-            revoke
-          });
-        }
-      }
-      async pin(params) {
-        if (this._client) {
-          const entity = await this.getInputChat();
-          if (entity === void 0) {
-            throw Error("Failed to pin message due to cannot get input chat.");
-          }
-          return this._client.pinMessage(entity, this.id, params);
-        }
-      }
-      async unpin(params) {
-        if (this._client) {
-          const entity = await this.getInputChat();
-          if (entity === void 0) {
-            throw Error("Failed to unpin message due to cannot get input chat.");
-          }
-          return this._client.unpinMessage(entity, this.id, params);
-        }
-      }
-      async downloadMedia(params) {
-        if (this._client)
-          return this._client.downloadMedia(this, params || {});
-      }
-      async markAsRead() {
-        if (this._client) {
-          const entity = await this.getInputChat();
-          if (entity === void 0) {
-            throw Error(`Failed to mark message id ${this.id} as read due to cannot get input chat.`);
-          }
-          return this._client.markAsRead(entity, this.id);
-        }
-      }
-      async click({ i, j, text, filter, data, sharePhone, shareGeo, password }) {
-        if (!this.client) {
-          return;
-        }
-        if (data) {
-          const chat = await this.getInputChat();
-          if (!chat) {
-            return;
-          }
-          const button2 = new api_1.Api.KeyboardButtonCallback({
-            text: "",
-            data
-          });
-          return await new messageButton_1.MessageButton(this.client, button2, chat, void 0, this.id).click({
-            sharePhone,
-            shareGeo,
-            password
-          });
-        }
-        if (this.poll) {
-          let findPoll = function(answers) {
-            if (i != void 0) {
-              if (Array.isArray(i)) {
-                const corrects = [];
-                for (let x = 0; x < i.length; x++) {
-                  corrects.push(answers[x].option);
-                }
-                return corrects;
-              }
-              return [answers[i].option];
-            }
-            if (text != void 0) {
-              if (typeof text == "function") {
-                for (const answer of answers) {
-                  if (text(answer.text)) {
-                    return [answer.option];
-                  }
-                }
-              } else {
-                for (const answer of answers) {
-                  if (answer.text.text == text) {
-                    return [answer.option];
-                  }
-                }
-              }
-              return;
-            }
-            if (filter != void 0) {
-              for (const answer of answers) {
-                if (filter(answer)) {
-                  return [answer.option];
-                }
-              }
-              return;
-            }
-          };
-          const options = findPoll(this.poll.poll.answers) || [];
-          return await this.client.invoke(new api_1.Api.messages.SendVote({
-            peer: this.inputChat,
-            msgId: this.id,
-            options
-          }));
-        }
-        if (!await this.getButtons()) {
-          return;
-        }
-        function findButton(self2) {
-          if (!self2._buttonsFlat || !self2._buttons) {
-            return;
-          }
-          if (Array.isArray(i)) {
-            i = i[0];
-          }
-          if (text != void 0) {
-            if (typeof text == "function") {
-              for (const button2 of self2._buttonsFlat) {
-                if (text(button2.text)) {
-                  return button2;
-                }
-              }
-            } else {
-              for (const button2 of self2._buttonsFlat) {
-                if (button2.text == text) {
-                  return button2;
-                }
-              }
-            }
-            return;
-          }
-          if (filter != void 0) {
-            for (const button2 of self2._buttonsFlat) {
-              if (filter(button2)) {
-                return button2;
-              }
-            }
-            return;
-          }
-          if (i == void 0) {
-            i = 0;
-          }
-          if (j == void 0) {
-            return self2._buttonsFlat[i];
-          } else {
-            return self2._buttons[i][j];
-          }
-        }
-        const button = findButton(this);
-        if (button) {
-          return await button.click({
-            sharePhone,
-            shareGeo,
-            password
-          });
-        }
-      }
-      /**
-       * Helper methods to set the buttons given the input sender and chat.
-       */
-      _setButtons(chat, bot) {
-        if (this.client && (this.replyMarkup instanceof api_1.Api.ReplyInlineMarkup || this.replyMarkup instanceof api_1.Api.ReplyKeyboardMarkup)) {
-          this._buttons = [];
-          this._buttonsFlat = [];
-          for (const row of this.replyMarkup.rows) {
-            const tmp = [];
-            for (const button of row.buttons) {
-              const btn = new messageButton_1.MessageButton(this.client, button, chat, bot, this.id);
-              tmp.push(btn);
-              this._buttonsFlat.push(btn);
-            }
-            this._buttons.push(tmp);
-          }
-        }
-      }
-      /**
-           *Returns the input peer of the bot that's needed for the reply markup.
-      
-           This is necessary for `KeyboardButtonSwitchInline` since we need
-           to know what bot we want to start. Raises ``Error`` if the bot
-           cannot be found but is needed. Returns `None` if it's not needed.
-           */
-      _neededMarkupBot() {
-        if (!this.client || this.replyMarkup == void 0) {
-          return;
-        }
-        if (!(this.replyMarkup instanceof api_1.Api.ReplyInlineMarkup || this.replyMarkup instanceof api_1.Api.ReplyKeyboardMarkup)) {
-          return;
-        }
-        for (const row of this.replyMarkup.rows) {
-          for (const button of row.buttons) {
-            if (button instanceof api_1.Api.KeyboardButtonSwitchInline) {
-              if (button.samePeer || !this.viaBotId) {
-                const bot = this._inputSender;
-                if (!bot)
-                  throw new Error("No input sender");
-                return bot;
-              } else {
-                const ent = this.client._entityCache.get(this.viaBotId);
-                if (!ent)
-                  throw new Error("No input sender");
-                return ent;
-              }
-            }
-          }
-        }
-      }
-      // TODO fix this
-      _documentByAttribute(kind, condition) {
-        const doc = this.document;
-        if (doc) {
-          for (const attr of doc.attributes) {
-            if (attr instanceof kind) {
-              if (condition == void 0 || typeof condition == "function" && condition(attr)) {
-                return doc;
-              }
-              return void 0;
-            }
-          }
-        }
-      }
-    };
-    exports2.CustomMessage = CustomMessage;
-  }
-});
-
-// node_modules/telegram/tl/patched/index.js
-var require_patched = __commonJS({
-  "node_modules/telegram/tl/patched/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.patchAll = patchAll;
-    var api_1 = require_api();
-    var message_1 = require_message();
-    function getGetter(obj, prop) {
-      while (obj) {
-        let getter = Object.getOwnPropertyDescriptor(obj, prop);
-        if (getter && getter.get) {
-          return getter.get;
-        }
-        obj = Object.getPrototypeOf(obj);
-      }
-    }
-    function getSetter(obj, prop) {
-      while (obj) {
-        let getter = Object.getOwnPropertyDescriptor(obj, prop);
-        if (getter && getter.set) {
-          return getter.set;
-        }
-        obj = Object.getPrototypeOf(obj);
-      }
-    }
-    var getInstanceMethods = (obj) => {
-      let keys = {
-        methods: /* @__PURE__ */ new Set(),
-        setters: /* @__PURE__ */ new Set(),
-        getters: /* @__PURE__ */ new Set()
-      };
-      let topObject = obj;
-      const mapAllMethods = (property) => {
-        const getter = getGetter(topObject, property);
-        const setter = getSetter(topObject, property);
-        if (getter) {
-          keys["getters"].add(property);
-        } else if (setter) {
-          keys["setters"].add(property);
-        } else {
-          if (!(property == "constructor")) {
-            keys["methods"].add(property);
-          }
-        }
-      };
-      do {
-        Object.getOwnPropertyNames(obj).map(mapAllMethods);
-        obj = Object.getPrototypeOf(obj);
-      } while (
-        // not the the Object prototype methods (hasOwnProperty, etc...)
-        obj && Object.getPrototypeOf(obj)
-      );
-      return keys;
-    };
-    function patchClass(clazz) {
-      const { getters, setters, methods } = getInstanceMethods(message_1.CustomMessage.prototype);
-      for (const getter of getters) {
-        Object.defineProperty(clazz.prototype, getter, {
-          get: getGetter(message_1.CustomMessage.prototype, getter)
-        });
-      }
-      for (const setter of setters) {
-        Object.defineProperty(clazz.prototype, setter, {
-          set: getSetter(message_1.CustomMessage.prototype, setter)
-        });
-      }
-      for (const method of methods) {
-        clazz.prototype[method] = message_1.CustomMessage.prototype[method];
-      }
-    }
-    function patchAll() {
-      patchClass(api_1.Api.Message);
-      patchClass(api_1.Api.MessageService);
-      patchClass(api_1.Api.MessageEmpty);
-    }
-  }
-});
-
-// node_modules/telegram/tl/index.js
-var require_tl = __commonJS({
-  "node_modules/telegram/tl/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.serializeDate = exports2.serializeBytes = exports2.Api = void 0;
-    var api_1 = require_api();
-    Object.defineProperty(exports2, "Api", { enumerable: true, get: function() {
-      return api_1.Api;
-    } });
-    var patched_1 = require_patched();
-    (0, patched_1.patchAll)();
-    var generationHelpers_1 = require_generationHelpers();
-    Object.defineProperty(exports2, "serializeBytes", { enumerable: true, get: function() {
-      return generationHelpers_1.serializeBytes;
-    } });
-    Object.defineProperty(exports2, "serializeDate", { enumerable: true, get: function() {
-      return generationHelpers_1.serializeDate;
-    } });
+    exports2.Logger = Logger2;
   }
 });
 
@@ -14505,7 +7518,7 @@ var require_inffast = __commonJS({
       let from;
       let from_source;
       let input, output;
-      const state = strm.state;
+      const state2 = strm.state;
       _in = strm.next_in;
       input = strm.input;
       last = _in + (strm.avail_in - 5);
@@ -14513,17 +7526,17 @@ var require_inffast = __commonJS({
       output = strm.output;
       beg = _out - (start - strm.avail_out);
       end = _out + (strm.avail_out - 257);
-      dmax = state.dmax;
-      wsize = state.wsize;
-      whave = state.whave;
-      wnext = state.wnext;
-      s_window = state.window;
-      hold = state.hold;
-      bits = state.bits;
-      lcode = state.lencode;
-      dcode = state.distcode;
-      lmask = (1 << state.lenbits) - 1;
-      dmask = (1 << state.distbits) - 1;
+      dmax = state2.dmax;
+      wsize = state2.wsize;
+      whave = state2.whave;
+      wnext = state2.wnext;
+      s_window = state2.window;
+      hold = state2.hold;
+      bits = state2.bits;
+      lcode = state2.lencode;
+      dcode = state2.distcode;
+      lmask = (1 << state2.lenbits) - 1;
+      dmask = (1 << state2.distbits) - 1;
       top:
         do {
           if (bits < 15) {
@@ -14580,7 +7593,7 @@ var require_inffast = __commonJS({
                       dist += hold & (1 << op) - 1;
                       if (dist > dmax) {
                         strm.msg = "invalid distance too far back";
-                        state.mode = BAD;
+                        state2.mode = BAD;
                         break top;
                       }
                       hold >>>= op;
@@ -14589,9 +7602,9 @@ var require_inffast = __commonJS({
                       if (dist > op) {
                         op = dist - op;
                         if (op > whave) {
-                          if (state.sane) {
+                          if (state2.sane) {
                             strm.msg = "invalid distance too far back";
-                            state.mode = BAD;
+                            state2.mode = BAD;
                             break top;
                           }
                         }
@@ -14669,7 +7682,7 @@ var require_inffast = __commonJS({
                       continue dodist;
                     } else {
                       strm.msg = "invalid distance code";
-                      state.mode = BAD;
+                      state2.mode = BAD;
                       break top;
                     }
                     break;
@@ -14678,11 +7691,11 @@ var require_inffast = __commonJS({
                 here = lcode[(here & 65535) + (hold & (1 << op) - 1)];
                 continue dolen;
               } else if (op & 32) {
-                state.mode = TYPE;
+                state2.mode = TYPE;
                 break top;
               } else {
                 strm.msg = "invalid literal/length code";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break top;
               }
               break;
@@ -14696,8 +7709,8 @@ var require_inffast = __commonJS({
       strm.next_out = _out;
       strm.avail_in = _in < last ? 5 + (last - _in) : 5 - (_in - last);
       strm.avail_out = _out < end ? 257 + (end - _out) : 257 - (_out - end);
-      state.hold = hold;
-      state.bits = bits;
+      state2.hold = hold;
+      state2.bits = bits;
       return;
     };
   }
@@ -14851,7 +7864,7 @@ var require_inftrees = __commonJS({
       64,
       64
     ]);
-    var inflate_table = (type, lens, lens_index, codes, table, table_index, work, opts) => {
+    var inflate_table = (type2, lens, lens_index, codes, table, table_index, work, opts) => {
       const bits = opts.bits;
       let len = 0;
       let sym = 0;
@@ -14910,7 +7923,7 @@ var require_inftrees = __commonJS({
           return -1;
         }
       }
-      if (left > 0 && (type === CODES || max !== 1)) {
+      if (left > 0 && (type2 === CODES || max !== 1)) {
         return -1;
       }
       offs[1] = 0;
@@ -14922,10 +7935,10 @@ var require_inftrees = __commonJS({
           work[offs[lens[lens_index + sym]]++] = sym;
         }
       }
-      if (type === CODES) {
+      if (type2 === CODES) {
         base = extra = work;
         match = 20;
-      } else if (type === LENS) {
+      } else if (type2 === LENS) {
         base = lbase;
         extra = lext;
         match = 257;
@@ -14943,7 +7956,7 @@ var require_inftrees = __commonJS({
       low = -1;
       used = 1 << root;
       mask = used - 1;
-      if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+      if (type2 === LENS && used > ENOUGH_LENS || type2 === DISTS && used > ENOUGH_DISTS) {
         return 1;
       }
       for (; ; ) {
@@ -14998,7 +8011,7 @@ var require_inftrees = __commonJS({
             left <<= 1;
           }
           used += 1 << curr;
-          if (type === LENS && used > ENOUGH_LENS || type === DISTS && used > ENOUGH_DISTS) {
+          if (type2 === LENS && used > ENOUGH_LENS || type2 === DISTS && used > ENOUGH_DISTS) {
             return 1;
           }
           low = huff & mask;
@@ -15120,8 +8133,8 @@ var require_inflate = __commonJS({
       if (!strm) {
         return 1;
       }
-      const state = strm.state;
-      if (!state || state.strm !== strm || state.mode < HEAD || state.mode > SYNC) {
+      const state2 = strm.state;
+      if (!state2 || state2.strm !== strm || state2.mode < HEAD || state2.mode > SYNC) {
         return 1;
       }
       return 0;
@@ -15130,34 +8143,34 @@ var require_inflate = __commonJS({
       if (inflateStateCheck(strm)) {
         return Z_STREAM_ERROR;
       }
-      const state = strm.state;
-      strm.total_in = strm.total_out = state.total = 0;
+      const state2 = strm.state;
+      strm.total_in = strm.total_out = state2.total = 0;
       strm.msg = "";
-      if (state.wrap) {
-        strm.adler = state.wrap & 1;
+      if (state2.wrap) {
+        strm.adler = state2.wrap & 1;
       }
-      state.mode = HEAD;
-      state.last = 0;
-      state.havedict = 0;
-      state.flags = -1;
-      state.dmax = 32768;
-      state.head = null;
-      state.hold = 0;
-      state.bits = 0;
-      state.lencode = state.lendyn = new Int32Array(ENOUGH_LENS);
-      state.distcode = state.distdyn = new Int32Array(ENOUGH_DISTS);
-      state.sane = 1;
-      state.back = -1;
+      state2.mode = HEAD;
+      state2.last = 0;
+      state2.havedict = 0;
+      state2.flags = -1;
+      state2.dmax = 32768;
+      state2.head = null;
+      state2.hold = 0;
+      state2.bits = 0;
+      state2.lencode = state2.lendyn = new Int32Array(ENOUGH_LENS);
+      state2.distcode = state2.distdyn = new Int32Array(ENOUGH_DISTS);
+      state2.sane = 1;
+      state2.back = -1;
       return Z_OK;
     };
     var inflateReset = (strm) => {
       if (inflateStateCheck(strm)) {
         return Z_STREAM_ERROR;
       }
-      const state = strm.state;
-      state.wsize = 0;
-      state.whave = 0;
-      state.wnext = 0;
+      const state2 = strm.state;
+      state2.wsize = 0;
+      state2.whave = 0;
+      state2.wnext = 0;
       return inflateResetKeep(strm);
     };
     var inflateReset2 = (strm, windowBits) => {
@@ -15165,7 +8178,7 @@ var require_inflate = __commonJS({
       if (inflateStateCheck(strm)) {
         return Z_STREAM_ERROR;
       }
-      const state = strm.state;
+      const state2 = strm.state;
       if (windowBits < 0) {
         wrap = 0;
         windowBits = -windowBits;
@@ -15178,22 +8191,22 @@ var require_inflate = __commonJS({
       if (windowBits && (windowBits < 8 || windowBits > 15)) {
         return Z_STREAM_ERROR;
       }
-      if (state.window !== null && state.wbits !== windowBits) {
-        state.window = null;
+      if (state2.window !== null && state2.wbits !== windowBits) {
+        state2.window = null;
       }
-      state.wrap = wrap;
-      state.wbits = windowBits;
+      state2.wrap = wrap;
+      state2.wbits = windowBits;
       return inflateReset(strm);
     };
     var inflateInit2 = (strm, windowBits) => {
       if (!strm) {
         return Z_STREAM_ERROR;
       }
-      const state = new InflateState();
-      strm.state = state;
-      state.strm = strm;
-      state.window = null;
-      state.mode = HEAD;
+      const state2 = new InflateState();
+      strm.state = state2;
+      state2.strm = strm;
+      state2.window = null;
+      state2.mode = HEAD;
       const ret = inflateReset2(strm, windowBits);
       if (ret !== Z_OK) {
         strm.state = null;
@@ -15206,74 +8219,74 @@ var require_inflate = __commonJS({
     var virgin = true;
     var lenfix;
     var distfix;
-    var fixedtables = (state) => {
+    var fixedtables = (state2) => {
       if (virgin) {
         lenfix = new Int32Array(512);
         distfix = new Int32Array(32);
         let sym = 0;
         while (sym < 144) {
-          state.lens[sym++] = 8;
+          state2.lens[sym++] = 8;
         }
         while (sym < 256) {
-          state.lens[sym++] = 9;
+          state2.lens[sym++] = 9;
         }
         while (sym < 280) {
-          state.lens[sym++] = 7;
+          state2.lens[sym++] = 7;
         }
         while (sym < 288) {
-          state.lens[sym++] = 8;
+          state2.lens[sym++] = 8;
         }
-        inflate_table(LENS, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 });
+        inflate_table(LENS, state2.lens, 0, 288, lenfix, 0, state2.work, { bits: 9 });
         sym = 0;
         while (sym < 32) {
-          state.lens[sym++] = 5;
+          state2.lens[sym++] = 5;
         }
-        inflate_table(DISTS, state.lens, 0, 32, distfix, 0, state.work, { bits: 5 });
+        inflate_table(DISTS, state2.lens, 0, 32, distfix, 0, state2.work, { bits: 5 });
         virgin = false;
       }
-      state.lencode = lenfix;
-      state.lenbits = 9;
-      state.distcode = distfix;
-      state.distbits = 5;
+      state2.lencode = lenfix;
+      state2.lenbits = 9;
+      state2.distcode = distfix;
+      state2.distbits = 5;
     };
     var updatewindow = (strm, src, end, copy) => {
       let dist;
-      const state = strm.state;
-      if (state.window === null) {
-        state.wsize = 1 << state.wbits;
-        state.wnext = 0;
-        state.whave = 0;
-        state.window = new Uint8Array(state.wsize);
+      const state2 = strm.state;
+      if (state2.window === null) {
+        state2.wsize = 1 << state2.wbits;
+        state2.wnext = 0;
+        state2.whave = 0;
+        state2.window = new Uint8Array(state2.wsize);
       }
-      if (copy >= state.wsize) {
-        state.window.set(src.subarray(end - state.wsize, end), 0);
-        state.wnext = 0;
-        state.whave = state.wsize;
+      if (copy >= state2.wsize) {
+        state2.window.set(src.subarray(end - state2.wsize, end), 0);
+        state2.wnext = 0;
+        state2.whave = state2.wsize;
       } else {
-        dist = state.wsize - state.wnext;
+        dist = state2.wsize - state2.wnext;
         if (dist > copy) {
           dist = copy;
         }
-        state.window.set(src.subarray(end - copy, end - copy + dist), state.wnext);
+        state2.window.set(src.subarray(end - copy, end - copy + dist), state2.wnext);
         copy -= dist;
         if (copy) {
-          state.window.set(src.subarray(end - copy, end), 0);
-          state.wnext = copy;
-          state.whave = state.wsize;
+          state2.window.set(src.subarray(end - copy, end), 0);
+          state2.wnext = copy;
+          state2.whave = state2.wsize;
         } else {
-          state.wnext += dist;
-          if (state.wnext === state.wsize) {
-            state.wnext = 0;
+          state2.wnext += dist;
+          if (state2.wnext === state2.wsize) {
+            state2.wnext = 0;
           }
-          if (state.whave < state.wsize) {
-            state.whave += dist;
+          if (state2.whave < state2.wsize) {
+            state2.whave += dist;
           }
         }
       }
       return 0;
     };
     var inflate = (strm, flush) => {
-      let state;
+      let state2;
       let input, output;
       let next;
       let put;
@@ -15299,9 +8312,9 @@ var require_inflate = __commonJS({
       if (inflateStateCheck(strm) || !strm.output || !strm.input && strm.avail_in !== 0) {
         return Z_STREAM_ERROR;
       }
-      state = strm.state;
-      if (state.mode === TYPE) {
-        state.mode = TYPEDO;
+      state2 = strm.state;
+      if (state2.mode === TYPE) {
+        state2.mode = TYPEDO;
       }
       put = strm.next_out;
       output = strm.output;
@@ -15309,17 +8322,17 @@ var require_inflate = __commonJS({
       next = strm.next_in;
       input = strm.input;
       have = strm.avail_in;
-      hold = state.hold;
-      bits = state.bits;
+      hold = state2.hold;
+      bits = state2.bits;
       _in = have;
       _out = left;
       ret = Z_OK;
       inf_leave:
         for (; ; ) {
-          switch (state.mode) {
+          switch (state2.mode) {
             case HEAD:
-              if (state.wrap === 0) {
-                state.mode = TYPEDO;
+              if (state2.wrap === 0) {
+                state2.mode = TYPEDO;
                 break;
               }
               while (bits < 16) {
@@ -15330,48 +8343,48 @@ var require_inflate = __commonJS({
                 hold += input[next++] << bits;
                 bits += 8;
               }
-              if (state.wrap & 2 && hold === 35615) {
-                if (state.wbits === 0) {
-                  state.wbits = 15;
+              if (state2.wrap & 2 && hold === 35615) {
+                if (state2.wbits === 0) {
+                  state2.wbits = 15;
                 }
-                state.check = 0;
+                state2.check = 0;
                 hbuf[0] = hold & 255;
                 hbuf[1] = hold >>> 8 & 255;
-                state.check = crc32(state.check, hbuf, 2, 0);
+                state2.check = crc32(state2.check, hbuf, 2, 0);
                 hold = 0;
                 bits = 0;
-                state.mode = FLAGS;
+                state2.mode = FLAGS;
                 break;
               }
-              if (state.head) {
-                state.head.done = false;
+              if (state2.head) {
+                state2.head.done = false;
               }
-              if (!(state.wrap & 1) || /* check if zlib header allowed */
+              if (!(state2.wrap & 1) || /* check if zlib header allowed */
               (((hold & 255) << 8) + (hold >> 8)) % 31) {
                 strm.msg = "incorrect header check";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
               if ((hold & 15) !== Z_DEFLATED) {
                 strm.msg = "unknown compression method";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
               hold >>>= 4;
               bits -= 4;
               len = (hold & 15) + 8;
-              if (state.wbits === 0) {
-                state.wbits = len;
+              if (state2.wbits === 0) {
+                state2.wbits = len;
               }
-              if (len > 15 || len > state.wbits) {
+              if (len > 15 || len > state2.wbits) {
                 strm.msg = "invalid window size";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.dmax = 1 << state.wbits;
-              state.flags = 0;
-              strm.adler = state.check = 1;
-              state.mode = hold & 512 ? DICTID : TYPE;
+              state2.dmax = 1 << state2.wbits;
+              state2.flags = 0;
+              strm.adler = state2.check = 1;
+              state2.mode = hold & 512 ? DICTID : TYPE;
               hold = 0;
               bits = 0;
               break;
@@ -15384,28 +8397,28 @@ var require_inflate = __commonJS({
                 hold += input[next++] << bits;
                 bits += 8;
               }
-              state.flags = hold;
-              if ((state.flags & 255) !== Z_DEFLATED) {
+              state2.flags = hold;
+              if ((state2.flags & 255) !== Z_DEFLATED) {
                 strm.msg = "unknown compression method";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              if (state.flags & 57344) {
+              if (state2.flags & 57344) {
                 strm.msg = "unknown header flags set";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              if (state.head) {
-                state.head.text = hold >> 8 & 1;
+              if (state2.head) {
+                state2.head.text = hold >> 8 & 1;
               }
-              if (state.flags & 512 && state.wrap & 4) {
+              if (state2.flags & 512 && state2.wrap & 4) {
                 hbuf[0] = hold & 255;
                 hbuf[1] = hold >>> 8 & 255;
-                state.check = crc32(state.check, hbuf, 2, 0);
+                state2.check = crc32(state2.check, hbuf, 2, 0);
               }
               hold = 0;
               bits = 0;
-              state.mode = TIME;
+              state2.mode = TIME;
             /* falls through */
             case TIME:
               while (bits < 32) {
@@ -15416,19 +8429,19 @@ var require_inflate = __commonJS({
                 hold += input[next++] << bits;
                 bits += 8;
               }
-              if (state.head) {
-                state.head.time = hold;
+              if (state2.head) {
+                state2.head.time = hold;
               }
-              if (state.flags & 512 && state.wrap & 4) {
+              if (state2.flags & 512 && state2.wrap & 4) {
                 hbuf[0] = hold & 255;
                 hbuf[1] = hold >>> 8 & 255;
                 hbuf[2] = hold >>> 16 & 255;
                 hbuf[3] = hold >>> 24 & 255;
-                state.check = crc32(state.check, hbuf, 4, 0);
+                state2.check = crc32(state2.check, hbuf, 4, 0);
               }
               hold = 0;
               bits = 0;
-              state.mode = OS;
+              state2.mode = OS;
             /* falls through */
             case OS:
               while (bits < 16) {
@@ -15439,21 +8452,21 @@ var require_inflate = __commonJS({
                 hold += input[next++] << bits;
                 bits += 8;
               }
-              if (state.head) {
-                state.head.xflags = hold & 255;
-                state.head.os = hold >> 8;
+              if (state2.head) {
+                state2.head.xflags = hold & 255;
+                state2.head.os = hold >> 8;
               }
-              if (state.flags & 512 && state.wrap & 4) {
+              if (state2.flags & 512 && state2.wrap & 4) {
                 hbuf[0] = hold & 255;
                 hbuf[1] = hold >>> 8 & 255;
-                state.check = crc32(state.check, hbuf, 2, 0);
+                state2.check = crc32(state2.check, hbuf, 2, 0);
               }
               hold = 0;
               bits = 0;
-              state.mode = EXLEN;
+              state2.mode = EXLEN;
             /* falls through */
             case EXLEN:
-              if (state.flags & 1024) {
+              if (state2.flags & 1024) {
                 while (bits < 16) {
                   if (have === 0) {
                     break inf_leave;
@@ -15462,35 +8475,35 @@ var require_inflate = __commonJS({
                   hold += input[next++] << bits;
                   bits += 8;
                 }
-                state.length = hold;
-                if (state.head) {
-                  state.head.extra_len = hold;
+                state2.length = hold;
+                if (state2.head) {
+                  state2.head.extra_len = hold;
                 }
-                if (state.flags & 512 && state.wrap & 4) {
+                if (state2.flags & 512 && state2.wrap & 4) {
                   hbuf[0] = hold & 255;
                   hbuf[1] = hold >>> 8 & 255;
-                  state.check = crc32(state.check, hbuf, 2, 0);
+                  state2.check = crc32(state2.check, hbuf, 2, 0);
                 }
                 hold = 0;
                 bits = 0;
-              } else if (state.head) {
-                state.head.extra = null;
+              } else if (state2.head) {
+                state2.head.extra = null;
               }
-              state.mode = EXTRA;
+              state2.mode = EXTRA;
             /* falls through */
             case EXTRA:
-              if (state.flags & 1024) {
-                copy = state.length;
+              if (state2.flags & 1024) {
+                copy = state2.length;
                 if (copy > have) {
                   copy = have;
                 }
                 if (copy) {
-                  if (state.head) {
-                    len = state.head.extra_len - state.length;
-                    if (!state.head.extra) {
-                      state.head.extra = new Uint8Array(state.head.extra_len);
+                  if (state2.head) {
+                    len = state2.head.extra_len - state2.length;
+                    if (!state2.head.extra) {
+                      state2.head.extra = new Uint8Array(state2.head.extra_len);
                     }
-                    state.head.extra.set(
+                    state2.head.extra.set(
                       input.subarray(
                         next,
                         // extra field is limited to 65536 bytes
@@ -15501,73 +8514,73 @@ var require_inflate = __commonJS({
                       len
                     );
                   }
-                  if (state.flags & 512 && state.wrap & 4) {
-                    state.check = crc32(state.check, input, copy, next);
+                  if (state2.flags & 512 && state2.wrap & 4) {
+                    state2.check = crc32(state2.check, input, copy, next);
                   }
                   have -= copy;
                   next += copy;
-                  state.length -= copy;
+                  state2.length -= copy;
                 }
-                if (state.length) {
+                if (state2.length) {
                   break inf_leave;
                 }
               }
-              state.length = 0;
-              state.mode = NAME;
+              state2.length = 0;
+              state2.mode = NAME;
             /* falls through */
             case NAME:
-              if (state.flags & 2048) {
+              if (state2.flags & 2048) {
                 if (have === 0) {
                   break inf_leave;
                 }
                 copy = 0;
                 do {
                   len = input[next + copy++];
-                  if (state.head && len && state.length < 65536) {
-                    state.head.name += String.fromCharCode(len);
+                  if (state2.head && len && state2.length < 65536) {
+                    state2.head.name += String.fromCharCode(len);
                   }
                 } while (len && copy < have);
-                if (state.flags & 512 && state.wrap & 4) {
-                  state.check = crc32(state.check, input, copy, next);
+                if (state2.flags & 512 && state2.wrap & 4) {
+                  state2.check = crc32(state2.check, input, copy, next);
                 }
                 have -= copy;
                 next += copy;
                 if (len) {
                   break inf_leave;
                 }
-              } else if (state.head) {
-                state.head.name = null;
+              } else if (state2.head) {
+                state2.head.name = null;
               }
-              state.length = 0;
-              state.mode = COMMENT;
+              state2.length = 0;
+              state2.mode = COMMENT;
             /* falls through */
             case COMMENT:
-              if (state.flags & 4096) {
+              if (state2.flags & 4096) {
                 if (have === 0) {
                   break inf_leave;
                 }
                 copy = 0;
                 do {
                   len = input[next + copy++];
-                  if (state.head && len && state.length < 65536) {
-                    state.head.comment += String.fromCharCode(len);
+                  if (state2.head && len && state2.length < 65536) {
+                    state2.head.comment += String.fromCharCode(len);
                   }
                 } while (len && copy < have);
-                if (state.flags & 512 && state.wrap & 4) {
-                  state.check = crc32(state.check, input, copy, next);
+                if (state2.flags & 512 && state2.wrap & 4) {
+                  state2.check = crc32(state2.check, input, copy, next);
                 }
                 have -= copy;
                 next += copy;
                 if (len) {
                   break inf_leave;
                 }
-              } else if (state.head) {
-                state.head.comment = null;
+              } else if (state2.head) {
+                state2.head.comment = null;
               }
-              state.mode = HCRC;
+              state2.mode = HCRC;
             /* falls through */
             case HCRC:
-              if (state.flags & 512) {
+              if (state2.flags & 512) {
                 while (bits < 16) {
                   if (have === 0) {
                     break inf_leave;
@@ -15576,20 +8589,20 @@ var require_inflate = __commonJS({
                   hold += input[next++] << bits;
                   bits += 8;
                 }
-                if (state.wrap & 4 && hold !== (state.check & 65535)) {
+                if (state2.wrap & 4 && hold !== (state2.check & 65535)) {
                   strm.msg = "header crc mismatch";
-                  state.mode = BAD;
+                  state2.mode = BAD;
                   break;
                 }
                 hold = 0;
                 bits = 0;
               }
-              if (state.head) {
-                state.head.hcrc = state.flags >> 9 & 1;
-                state.head.done = true;
+              if (state2.head) {
+                state2.head.hcrc = state2.flags >> 9 & 1;
+                state2.head.done = true;
               }
-              strm.adler = state.check = 0;
-              state.mode = TYPE;
+              strm.adler = state2.check = 0;
+              state2.mode = TYPE;
               break;
             case DICTID:
               while (bits < 32) {
@@ -15600,23 +8613,23 @@ var require_inflate = __commonJS({
                 hold += input[next++] << bits;
                 bits += 8;
               }
-              strm.adler = state.check = zswap32(hold);
+              strm.adler = state2.check = zswap32(hold);
               hold = 0;
               bits = 0;
-              state.mode = DICT;
+              state2.mode = DICT;
             /* falls through */
             case DICT:
-              if (state.havedict === 0) {
+              if (state2.havedict === 0) {
                 strm.next_out = put;
                 strm.avail_out = left;
                 strm.next_in = next;
                 strm.avail_in = have;
-                state.hold = hold;
-                state.bits = bits;
+                state2.hold = hold;
+                state2.bits = bits;
                 return Z_NEED_DICT;
               }
-              strm.adler = state.check = 1;
-              state.mode = TYPE;
+              strm.adler = state2.check = 1;
+              state2.mode = TYPE;
             /* falls through */
             case TYPE:
               if (flush === Z_BLOCK || flush === Z_TREES) {
@@ -15624,10 +8637,10 @@ var require_inflate = __commonJS({
               }
             /* falls through */
             case TYPEDO:
-              if (state.last) {
+              if (state2.last) {
                 hold >>>= bits & 7;
                 bits -= bits & 7;
-                state.mode = CHECK;
+                state2.mode = CHECK;
                 break;
               }
               while (bits < 3) {
@@ -15638,16 +8651,16 @@ var require_inflate = __commonJS({
                 hold += input[next++] << bits;
                 bits += 8;
               }
-              state.last = hold & 1;
+              state2.last = hold & 1;
               hold >>>= 1;
               bits -= 1;
               switch (hold & 3) {
                 case 0:
-                  state.mode = STORED;
+                  state2.mode = STORED;
                   break;
                 case 1:
-                  fixedtables(state);
-                  state.mode = LEN_;
+                  fixedtables(state2);
+                  state2.mode = LEN_;
                   if (flush === Z_TREES) {
                     hold >>>= 2;
                     bits -= 2;
@@ -15655,11 +8668,11 @@ var require_inflate = __commonJS({
                   }
                   break;
                 case 2:
-                  state.mode = TABLE;
+                  state2.mode = TABLE;
                   break;
                 case 3:
                   strm.msg = "invalid block type";
-                  state.mode = BAD;
+                  state2.mode = BAD;
               }
               hold >>>= 2;
               bits -= 2;
@@ -15677,22 +8690,22 @@ var require_inflate = __commonJS({
               }
               if ((hold & 65535) !== (hold >>> 16 ^ 65535)) {
                 strm.msg = "invalid stored block lengths";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.length = hold & 65535;
+              state2.length = hold & 65535;
               hold = 0;
               bits = 0;
-              state.mode = COPY_;
+              state2.mode = COPY_;
               if (flush === Z_TREES) {
                 break inf_leave;
               }
             /* falls through */
             case COPY_:
-              state.mode = COPY;
+              state2.mode = COPY;
             /* falls through */
             case COPY:
-              copy = state.length;
+              copy = state2.length;
               if (copy) {
                 if (copy > have) {
                   copy = have;
@@ -15708,10 +8721,10 @@ var require_inflate = __commonJS({
                 next += copy;
                 left -= copy;
                 put += copy;
-                state.length -= copy;
+                state2.length -= copy;
                 break;
               }
-              state.mode = TYPE;
+              state2.mode = TYPE;
               break;
             case TABLE:
               while (bits < 14) {
@@ -15722,25 +8735,25 @@ var require_inflate = __commonJS({
                 hold += input[next++] << bits;
                 bits += 8;
               }
-              state.nlen = (hold & 31) + 257;
+              state2.nlen = (hold & 31) + 257;
               hold >>>= 5;
               bits -= 5;
-              state.ndist = (hold & 31) + 1;
+              state2.ndist = (hold & 31) + 1;
               hold >>>= 5;
               bits -= 5;
-              state.ncode = (hold & 15) + 4;
+              state2.ncode = (hold & 15) + 4;
               hold >>>= 4;
               bits -= 4;
-              if (state.nlen > 286 || state.ndist > 30) {
+              if (state2.nlen > 286 || state2.ndist > 30) {
                 strm.msg = "too many length or distance symbols";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.have = 0;
-              state.mode = LENLENS;
+              state2.have = 0;
+              state2.mode = LENLENS;
             /* falls through */
             case LENLENS:
-              while (state.have < state.ncode) {
+              while (state2.have < state2.ncode) {
                 while (bits < 3) {
                   if (have === 0) {
                     break inf_leave;
@@ -15749,30 +8762,30 @@ var require_inflate = __commonJS({
                   hold += input[next++] << bits;
                   bits += 8;
                 }
-                state.lens[order[state.have++]] = hold & 7;
+                state2.lens[order[state2.have++]] = hold & 7;
                 hold >>>= 3;
                 bits -= 3;
               }
-              while (state.have < 19) {
-                state.lens[order[state.have++]] = 0;
+              while (state2.have < 19) {
+                state2.lens[order[state2.have++]] = 0;
               }
-              state.lencode = state.lendyn;
-              state.lenbits = 7;
-              opts = { bits: state.lenbits };
-              ret = inflate_table(CODES, state.lens, 0, 19, state.lencode, 0, state.work, opts);
-              state.lenbits = opts.bits;
+              state2.lencode = state2.lendyn;
+              state2.lenbits = 7;
+              opts = { bits: state2.lenbits };
+              ret = inflate_table(CODES, state2.lens, 0, 19, state2.lencode, 0, state2.work, opts);
+              state2.lenbits = opts.bits;
               if (ret) {
                 strm.msg = "invalid code lengths set";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.have = 0;
-              state.mode = CODELENS;
+              state2.have = 0;
+              state2.mode = CODELENS;
             /* falls through */
             case CODELENS:
-              while (state.have < state.nlen + state.ndist) {
+              while (state2.have < state2.nlen + state2.ndist) {
                 for (; ; ) {
-                  here = state.lencode[hold & (1 << state.lenbits) - 1];
+                  here = state2.lencode[hold & (1 << state2.lenbits) - 1];
                   here_bits = here >>> 24;
                   here_op = here >>> 16 & 255;
                   here_val = here & 65535;
@@ -15789,7 +8802,7 @@ var require_inflate = __commonJS({
                 if (here_val < 16) {
                   hold >>>= here_bits;
                   bits -= here_bits;
-                  state.lens[state.have++] = here_val;
+                  state2.lens[state2.have++] = here_val;
                 } else {
                   if (here_val === 16) {
                     n = here_bits + 2;
@@ -15803,12 +8816,12 @@ var require_inflate = __commonJS({
                     }
                     hold >>>= here_bits;
                     bits -= here_bits;
-                    if (state.have === 0) {
+                    if (state2.have === 0) {
                       strm.msg = "invalid bit length repeat";
-                      state.mode = BAD;
+                      state2.mode = BAD;
                       break;
                     }
-                    len = state.lens[state.have - 1];
+                    len = state2.lens[state2.have - 1];
                     copy = 3 + (hold & 3);
                     hold >>>= 2;
                     bits -= 2;
@@ -15845,50 +8858,50 @@ var require_inflate = __commonJS({
                     hold >>>= 7;
                     bits -= 7;
                   }
-                  if (state.have + copy > state.nlen + state.ndist) {
+                  if (state2.have + copy > state2.nlen + state2.ndist) {
                     strm.msg = "invalid bit length repeat";
-                    state.mode = BAD;
+                    state2.mode = BAD;
                     break;
                   }
                   while (copy--) {
-                    state.lens[state.have++] = len;
+                    state2.lens[state2.have++] = len;
                   }
                 }
               }
-              if (state.mode === BAD) {
+              if (state2.mode === BAD) {
                 break;
               }
-              if (state.lens[256] === 0) {
+              if (state2.lens[256] === 0) {
                 strm.msg = "invalid code -- missing end-of-block";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.lenbits = 9;
-              opts = { bits: state.lenbits };
-              ret = inflate_table(LENS, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts);
-              state.lenbits = opts.bits;
+              state2.lenbits = 9;
+              opts = { bits: state2.lenbits };
+              ret = inflate_table(LENS, state2.lens, 0, state2.nlen, state2.lencode, 0, state2.work, opts);
+              state2.lenbits = opts.bits;
               if (ret) {
                 strm.msg = "invalid literal/lengths set";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.distbits = 6;
-              state.distcode = state.distdyn;
-              opts = { bits: state.distbits };
-              ret = inflate_table(DISTS, state.lens, state.nlen, state.ndist, state.distcode, 0, state.work, opts);
-              state.distbits = opts.bits;
+              state2.distbits = 6;
+              state2.distcode = state2.distdyn;
+              opts = { bits: state2.distbits };
+              ret = inflate_table(DISTS, state2.lens, state2.nlen, state2.ndist, state2.distcode, 0, state2.work, opts);
+              state2.distbits = opts.bits;
               if (ret) {
                 strm.msg = "invalid distances set";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.mode = LEN_;
+              state2.mode = LEN_;
               if (flush === Z_TREES) {
                 break inf_leave;
               }
             /* falls through */
             case LEN_:
-              state.mode = LEN;
+              state2.mode = LEN;
             /* falls through */
             case LEN:
               if (have >= 6 && left >= 258) {
@@ -15896,8 +8909,8 @@ var require_inflate = __commonJS({
                 strm.avail_out = left;
                 strm.next_in = next;
                 strm.avail_in = have;
-                state.hold = hold;
-                state.bits = bits;
+                state2.hold = hold;
+                state2.bits = bits;
                 inflate_fast(strm, _out);
                 put = strm.next_out;
                 output = strm.output;
@@ -15905,16 +8918,16 @@ var require_inflate = __commonJS({
                 next = strm.next_in;
                 input = strm.input;
                 have = strm.avail_in;
-                hold = state.hold;
-                bits = state.bits;
-                if (state.mode === TYPE) {
-                  state.back = -1;
+                hold = state2.hold;
+                bits = state2.bits;
+                if (state2.mode === TYPE) {
+                  state2.back = -1;
                 }
                 break;
               }
-              state.back = 0;
+              state2.back = 0;
               for (; ; ) {
-                here = state.lencode[hold & (1 << state.lenbits) - 1];
+                here = state2.lencode[hold & (1 << state2.lenbits) - 1];
                 here_bits = here >>> 24;
                 here_op = here >>> 16 & 255;
                 here_val = here & 65535;
@@ -15933,7 +8946,7 @@ var require_inflate = __commonJS({
                 last_op = here_op;
                 last_val = here_val;
                 for (; ; ) {
-                  here = state.lencode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here = state2.lencode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
                   here_bits = here >>> 24;
                   here_op = here >>> 16 & 255;
                   here_val = here & 65535;
@@ -15949,32 +8962,32 @@ var require_inflate = __commonJS({
                 }
                 hold >>>= last_bits;
                 bits -= last_bits;
-                state.back += last_bits;
+                state2.back += last_bits;
               }
               hold >>>= here_bits;
               bits -= here_bits;
-              state.back += here_bits;
-              state.length = here_val;
+              state2.back += here_bits;
+              state2.length = here_val;
               if (here_op === 0) {
-                state.mode = LIT;
+                state2.mode = LIT;
                 break;
               }
               if (here_op & 32) {
-                state.back = -1;
-                state.mode = TYPE;
+                state2.back = -1;
+                state2.mode = TYPE;
                 break;
               }
               if (here_op & 64) {
                 strm.msg = "invalid literal/length code";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.extra = here_op & 15;
-              state.mode = LENEXT;
+              state2.extra = here_op & 15;
+              state2.mode = LENEXT;
             /* falls through */
             case LENEXT:
-              if (state.extra) {
-                n = state.extra;
+              if (state2.extra) {
+                n = state2.extra;
                 while (bits < n) {
                   if (have === 0) {
                     break inf_leave;
@@ -15983,17 +8996,17 @@ var require_inflate = __commonJS({
                   hold += input[next++] << bits;
                   bits += 8;
                 }
-                state.length += hold & (1 << state.extra) - 1;
-                hold >>>= state.extra;
-                bits -= state.extra;
-                state.back += state.extra;
+                state2.length += hold & (1 << state2.extra) - 1;
+                hold >>>= state2.extra;
+                bits -= state2.extra;
+                state2.back += state2.extra;
               }
-              state.was = state.length;
-              state.mode = DIST;
+              state2.was = state2.length;
+              state2.mode = DIST;
             /* falls through */
             case DIST:
               for (; ; ) {
-                here = state.distcode[hold & (1 << state.distbits) - 1];
+                here = state2.distcode[hold & (1 << state2.distbits) - 1];
                 here_bits = here >>> 24;
                 here_op = here >>> 16 & 255;
                 here_val = here & 65535;
@@ -16012,7 +9025,7 @@ var require_inflate = __commonJS({
                 last_op = here_op;
                 last_val = here_val;
                 for (; ; ) {
-                  here = state.distcode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
+                  here = state2.distcode[last_val + ((hold & (1 << last_bits + last_op) - 1) >> last_bits)];
                   here_bits = here >>> 24;
                   here_op = here >>> 16 & 255;
                   here_val = here & 65535;
@@ -16028,23 +9041,23 @@ var require_inflate = __commonJS({
                 }
                 hold >>>= last_bits;
                 bits -= last_bits;
-                state.back += last_bits;
+                state2.back += last_bits;
               }
               hold >>>= here_bits;
               bits -= here_bits;
-              state.back += here_bits;
+              state2.back += here_bits;
               if (here_op & 64) {
                 strm.msg = "invalid distance code";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.offset = here_val;
-              state.extra = here_op & 15;
-              state.mode = DISTEXT;
+              state2.offset = here_val;
+              state2.extra = here_op & 15;
+              state2.mode = DISTEXT;
             /* falls through */
             case DISTEXT:
-              if (state.extra) {
-                n = state.extra;
+              if (state2.extra) {
+                n = state2.extra;
                 while (bits < n) {
                   if (have === 0) {
                     break inf_leave;
@@ -16053,69 +9066,69 @@ var require_inflate = __commonJS({
                   hold += input[next++] << bits;
                   bits += 8;
                 }
-                state.offset += hold & (1 << state.extra) - 1;
-                hold >>>= state.extra;
-                bits -= state.extra;
-                state.back += state.extra;
+                state2.offset += hold & (1 << state2.extra) - 1;
+                hold >>>= state2.extra;
+                bits -= state2.extra;
+                state2.back += state2.extra;
               }
-              if (state.offset > state.dmax) {
+              if (state2.offset > state2.dmax) {
                 strm.msg = "invalid distance too far back";
-                state.mode = BAD;
+                state2.mode = BAD;
                 break;
               }
-              state.mode = MATCH;
+              state2.mode = MATCH;
             /* falls through */
             case MATCH:
               if (left === 0) {
                 break inf_leave;
               }
               copy = _out - left;
-              if (state.offset > copy) {
-                copy = state.offset - copy;
-                if (copy > state.whave) {
-                  if (state.sane) {
+              if (state2.offset > copy) {
+                copy = state2.offset - copy;
+                if (copy > state2.whave) {
+                  if (state2.sane) {
                     strm.msg = "invalid distance too far back";
-                    state.mode = BAD;
+                    state2.mode = BAD;
                     break;
                   }
                 }
-                if (copy > state.wnext) {
-                  copy -= state.wnext;
-                  from = state.wsize - copy;
+                if (copy > state2.wnext) {
+                  copy -= state2.wnext;
+                  from = state2.wsize - copy;
                 } else {
-                  from = state.wnext - copy;
+                  from = state2.wnext - copy;
                 }
-                if (copy > state.length) {
-                  copy = state.length;
+                if (copy > state2.length) {
+                  copy = state2.length;
                 }
-                from_source = state.window;
+                from_source = state2.window;
               } else {
                 from_source = output;
-                from = put - state.offset;
-                copy = state.length;
+                from = put - state2.offset;
+                copy = state2.length;
               }
               if (copy > left) {
                 copy = left;
               }
               left -= copy;
-              state.length -= copy;
+              state2.length -= copy;
               do {
                 output[put++] = from_source[from++];
               } while (--copy);
-              if (state.length === 0) {
-                state.mode = LEN;
+              if (state2.length === 0) {
+                state2.mode = LEN;
               }
               break;
             case LIT:
               if (left === 0) {
                 break inf_leave;
               }
-              output[put++] = state.length;
+              output[put++] = state2.length;
               left--;
-              state.mode = LEN;
+              state2.mode = LEN;
               break;
             case CHECK:
-              if (state.wrap) {
+              if (state2.wrap) {
                 while (bits < 32) {
                   if (have === 0) {
                     break inf_leave;
@@ -16126,24 +9139,24 @@ var require_inflate = __commonJS({
                 }
                 _out -= left;
                 strm.total_out += _out;
-                state.total += _out;
-                if (state.wrap & 4 && _out) {
-                  strm.adler = state.check = /*UPDATE_CHECK(state.check, put - _out, _out);*/
-                  state.flags ? crc32(state.check, output, _out, put - _out) : adler32(state.check, output, _out, put - _out);
+                state2.total += _out;
+                if (state2.wrap & 4 && _out) {
+                  strm.adler = state2.check = /*UPDATE_CHECK(state.check, put - _out, _out);*/
+                  state2.flags ? crc32(state2.check, output, _out, put - _out) : adler32(state2.check, output, _out, put - _out);
                 }
                 _out = left;
-                if (state.wrap & 4 && (state.flags ? hold : zswap32(hold)) !== state.check) {
+                if (state2.wrap & 4 && (state2.flags ? hold : zswap32(hold)) !== state2.check) {
                   strm.msg = "incorrect data check";
-                  state.mode = BAD;
+                  state2.mode = BAD;
                   break;
                 }
                 hold = 0;
                 bits = 0;
               }
-              state.mode = LENGTH;
+              state2.mode = LENGTH;
             /* falls through */
             case LENGTH:
-              if (state.wrap && state.flags) {
+              if (state2.wrap && state2.flags) {
                 while (bits < 32) {
                   if (have === 0) {
                     break inf_leave;
@@ -16152,15 +9165,15 @@ var require_inflate = __commonJS({
                   hold += input[next++] << bits;
                   bits += 8;
                 }
-                if (state.wrap & 4 && hold !== (state.total & 4294967295)) {
+                if (state2.wrap & 4 && hold !== (state2.total & 4294967295)) {
                   strm.msg = "incorrect length check";
-                  state.mode = BAD;
+                  state2.mode = BAD;
                   break;
                 }
                 hold = 0;
                 bits = 0;
               }
-              state.mode = DONE;
+              state2.mode = DONE;
             /* falls through */
             case DONE:
               ret = Z_STREAM_END;
@@ -16180,11 +9193,11 @@ var require_inflate = __commonJS({
       strm.avail_out = left;
       strm.next_in = next;
       strm.avail_in = have;
-      state.hold = hold;
-      state.bits = bits;
-      if (state.wsize || _out !== strm.avail_out && state.mode < BAD && (state.mode < CHECK || flush !== Z_FINISH)) {
+      state2.hold = hold;
+      state2.bits = bits;
+      if (state2.wsize || _out !== strm.avail_out && state2.mode < BAD && (state2.mode < CHECK || flush !== Z_FINISH)) {
         if (updatewindow(strm, strm.output, strm.next_out, _out - strm.avail_out)) {
-          state.mode = MEM;
+          state2.mode = MEM;
           return Z_MEM_ERROR;
         }
       }
@@ -16192,12 +9205,12 @@ var require_inflate = __commonJS({
       _out -= strm.avail_out;
       strm.total_in += _in;
       strm.total_out += _out;
-      state.total += _out;
-      if (state.wrap & 4 && _out) {
-        strm.adler = state.check = /*UPDATE_CHECK(state.check, strm.next_out - _out, _out);*/
-        state.flags ? crc32(state.check, output, _out, strm.next_out - _out) : adler32(state.check, output, _out, strm.next_out - _out);
+      state2.total += _out;
+      if (state2.wrap & 4 && _out) {
+        strm.adler = state2.check = /*UPDATE_CHECK(state.check, strm.next_out - _out, _out);*/
+        state2.flags ? crc32(state2.check, output, _out, strm.next_out - _out) : adler32(state2.check, output, _out, strm.next_out - _out);
       }
-      strm.data_type = state.bits + (state.last ? 64 : 0) + (state.mode === TYPE ? 128 : 0) + (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
+      strm.data_type = state2.bits + (state2.last ? 64 : 0) + (state2.mode === TYPE ? 128 : 0) + (state2.mode === LEN_ || state2.mode === COPY_ ? 256 : 0);
       if ((_in === 0 && _out === 0 || flush === Z_FINISH) && ret === Z_OK) {
         ret = Z_BUF_ERROR;
       }
@@ -16207,9 +9220,9 @@ var require_inflate = __commonJS({
       if (inflateStateCheck(strm)) {
         return Z_STREAM_ERROR;
       }
-      let state = strm.state;
-      if (state.window) {
-        state.window = null;
+      let state2 = strm.state;
+      if (state2.window) {
+        state2.window = null;
       }
       strm.state = null;
       return Z_OK;
@@ -16218,39 +9231,39 @@ var require_inflate = __commonJS({
       if (inflateStateCheck(strm)) {
         return Z_STREAM_ERROR;
       }
-      const state = strm.state;
-      if ((state.wrap & 2) === 0) {
+      const state2 = strm.state;
+      if ((state2.wrap & 2) === 0) {
         return Z_STREAM_ERROR;
       }
-      state.head = head;
+      state2.head = head;
       head.done = false;
       return Z_OK;
     };
     var inflateSetDictionary = (strm, dictionary) => {
       const dictLength = dictionary.length;
-      let state;
+      let state2;
       let dictid;
       let ret;
       if (inflateStateCheck(strm)) {
         return Z_STREAM_ERROR;
       }
-      state = strm.state;
-      if (state.wrap !== 0 && state.mode !== DICT) {
+      state2 = strm.state;
+      if (state2.wrap !== 0 && state2.mode !== DICT) {
         return Z_STREAM_ERROR;
       }
-      if (state.mode === DICT) {
+      if (state2.mode === DICT) {
         dictid = 1;
         dictid = adler32(dictid, dictionary, dictLength, 0);
-        if (dictid !== state.check) {
+        if (dictid !== state2.check) {
           return Z_DATA_ERROR;
         }
       }
       ret = updatewindow(strm, dictionary, dictLength, dictLength);
       if (ret) {
-        state.mode = MEM;
+        state2.mode = MEM;
         return Z_MEM_ERROR;
       }
-      state.havedict = 1;
+      state2.havedict = 1;
       return Z_OK;
     };
     module2.exports.inflateReset = inflateReset;
@@ -16825,10 +9838,10 @@ var require_ms = __commonJS({
     var y = d * 365.25;
     module2.exports = function(val, options) {
       options = options || {};
-      var type = typeof val;
-      if (type === "string" && val.length > 0) {
+      var type2 = typeof val;
+      if (type2 === "string" && val.length > 0) {
         return parse(val);
-      } else if (type === "number" && isNaN(val) === false) {
+      } else if (type2 === "number" && isNaN(val) === false) {
         return options.long ? fmtLong(val) : fmtShort(val);
       }
       throw new Error(
@@ -16847,8 +9860,8 @@ var require_ms = __commonJS({
         return;
       }
       var n = parseFloat(match[1]);
-      var type = (match[2] || "ms").toLowerCase();
-      switch (type) {
+      var type2 = (match[2] || "ms").toLowerCase();
+      switch (type2) {
         case "years":
         case "year":
         case "yrs":
@@ -17109,7 +10122,7 @@ var require_browser = __commonJS({
 });
 
 // node_modules/websocket/node_modules/debug/src/node.js
-var require_node2 = __commonJS({
+var require_node = __commonJS({
   "node_modules/websocket/node_modules/debug/src/node.js"(exports2, module2) {
     var tty = require("tty");
     var util = require("util");
@@ -17197,8 +10210,8 @@ var require_node2 = __commonJS({
           break;
         case "PIPE":
         case "TCP":
-          var net = require("net");
-          stream2 = new net.Socket({
+          var net2 = require("net");
+          stream2 = new net2.Socket({
             fd: fd2,
             readable: false,
             writable: true
@@ -17234,7 +10247,7 @@ var require_src = __commonJS({
     if (typeof process !== "undefined" && process.type === "renderer") {
       module2.exports = require_browser();
     } else {
-      module2.exports = require_node2();
+      module2.exports = require_node();
     }
   }
 });
@@ -17249,8 +10262,8 @@ var require_utils = __commonJS({
         dest[prop] = source[prop];
       }
     };
-    exports2.eventEmitterListenerCount = require("events").EventEmitter.listenerCount || function(emitter, type) {
-      return emitter.listeners(type).length;
+    exports2.eventEmitterListenerCount = require("events").EventEmitter.listenerCount || function(emitter, type2) {
+      return emitter.listeners(type2).length;
     };
     exports2.bufferAllocUnsafe = Buffer.allocUnsafe ? Buffer.allocUnsafe : function oldBufferAllocUnsafe(size) {
       return new Buffer(size);
@@ -17331,8 +10344,8 @@ var require_node_gyp_build = __commonJS({
       } catch (err) {
       }
       if (!prebuildsOnly) {
-        var release = getFirst(path5.join(dir, "build/Release"), matchBuild);
-        if (release) return release;
+        var release2 = getFirst(path5.join(dir, "build/Release"), matchBuild);
+        if (release2) return release2;
         var debug = getFirst(path5.join(dir, "build/Debug"), matchBuild);
         if (debug) return debug;
       }
@@ -19265,7 +12278,7 @@ var require_WebSocketClient = __commonJS({
     var extend = utils.extend;
     var util = require("util");
     var EventEmitter = require("events").EventEmitter;
-    var http = require("http");
+    var http2 = require("http");
     var https = require("https");
     var url = require("url");
     var crypto2 = require("crypto");
@@ -19464,7 +12477,7 @@ var require_WebSocketClient = __commonJS({
           }
         }
       }
-      var req = this._req = (this.secure ? https : http).request(requestOptions);
+      var req = this._req = (this.secure ? https : http2).request(requestOptions);
       req.on("upgrade", function handleRequestUpgrade(response, socket, head) {
         self2._req = null;
         req.removeListener("error", handleRequestError);
@@ -19714,7 +12727,7 @@ var require_is_typedarray = __commonJS({
     isTypedArray.strict = isStrictTypedArray;
     isTypedArray.loose = isLooseTypedArray;
     var toString = Object.prototype.toString;
-    var names = {
+    var names2 = {
       "[object Int8Array]": true,
       "[object Int16Array]": true,
       "[object Int32Array]": true,
@@ -19732,7 +12745,7 @@ var require_is_typedarray = __commonJS({
       return arr instanceof Int8Array || arr instanceof Int16Array || arr instanceof Int32Array || arr instanceof Uint8Array || arr instanceof Uint8ClampedArray || arr instanceof Uint16Array || arr instanceof Uint32Array || arr instanceof Float32Array || arr instanceof Float64Array;
     }
     function isLooseTypedArray(arr) {
-      return names[toString.call(arr)];
+      return names2[toString.call(arr)];
     }
   }
 });
@@ -19775,14 +12788,14 @@ var require_EventTarget = __commonJS({
         }
       }
     });
-    function _addEventListener(type, newListener) {
+    function _addEventListener(type2, newListener) {
       var listenersType, i, listener;
-      if (!type || !newListener) {
+      if (!type2 || !newListener) {
         return;
       }
-      listenersType = this._listeners[type];
+      listenersType = this._listeners[type2];
       if (listenersType === void 0) {
-        this._listeners[type] = listenersType = [];
+        this._listeners[type2] = listenersType = [];
       }
       for (i = 0; !!(listener = listenersType[i]); i++) {
         if (listener === newListener) {
@@ -19791,12 +12804,12 @@ var require_EventTarget = __commonJS({
       }
       listenersType.push(newListener);
     }
-    function _removeEventListener(type, oldListener) {
+    function _removeEventListener(type2, oldListener) {
       var listenersType, i, listener;
-      if (!type || !oldListener) {
+      if (!type2 || !oldListener) {
         return;
       }
-      listenersType = this._listeners[type];
+      listenersType = this._listeners[type2];
       if (listenersType === void 0) {
         return;
       }
@@ -19807,11 +12820,11 @@ var require_EventTarget = __commonJS({
         }
       }
       if (listenersType.length === 0) {
-        delete this._listeners[type];
+        delete this._listeners[type2];
       }
     }
     function _dispatchEvent(event) {
-      var type, listenersType, dummyListener, stopImmediatePropagation = false, i, listener;
+      var type2, listenersType, dummyListener, stopImmediatePropagation = false, i, listener;
       if (!event || typeof event.type !== "string") {
         throw new Error("`event` must have a valid `type` property");
       }
@@ -19825,9 +12838,9 @@ var require_EventTarget = __commonJS({
         };
       } catch (error) {
       }
-      type = event.type;
-      listenersType = this._listeners[type] || [];
-      dummyListener = this["on" + type];
+      type2 = event.type;
+      listenersType = this._listeners[type2] || [];
+      dummyListener = this["on" + type2];
       if (typeof dummyListener === "function") {
         dummyListener.call(this, event);
       }
@@ -19846,8 +12859,8 @@ var require_EventTarget = __commonJS({
 var require_Event = __commonJS({
   "node_modules/yaeti/lib/Event.js"(exports2, module2) {
     module2.exports = _Event;
-    function _Event(type) {
-      this.type = type;
+    function _Event(type2) {
+      this.type = type2;
       this.isTrusted = false;
       this._yaeti = true;
     }
@@ -19918,11 +12931,11 @@ var require_W3CWebSocket = __commonJS({
         get: function() {
           return this._binaryType;
         },
-        set: function(type) {
-          if (type !== "arraybuffer") {
+        set: function(type2) {
+          if (type2 !== "arraybuffer") {
             throw new SyntaxError('just "arraybuffer" type allowed for "binaryType" attribute');
           }
-          this._binaryType = type;
+          this._binaryType = type2;
         }
       }
     });
@@ -20519,20 +13532,20 @@ function __importStar(mod) {
 function __importDefault(mod) {
   return mod && mod.__esModule ? mod : { default: mod };
 }
-function __classPrivateFieldGet(receiver, state, kind, f) {
+function __classPrivateFieldGet(receiver, state2, kind, f) {
   if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a getter");
-  if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
-  return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state.get(receiver);
+  if (typeof state2 === "function" ? receiver !== state2 || !f : !state2.has(receiver)) throw new TypeError("Cannot read private member from an object whose class did not declare it");
+  return kind === "m" ? f : kind === "a" ? f.call(receiver) : f ? f.value : state2.get(receiver);
 }
-function __classPrivateFieldSet(receiver, state, value, kind, f) {
+function __classPrivateFieldSet(receiver, state2, value, kind, f) {
   if (kind === "m") throw new TypeError("Private method is not writable");
   if (kind === "a" && !f) throw new TypeError("Private accessor was defined without a setter");
-  if (typeof state === "function" ? receiver !== state || !f : !state.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
-  return kind === "a" ? f.call(receiver, value) : f ? f.value = value : state.set(receiver, value), value;
+  if (typeof state2 === "function" ? receiver !== state2 || !f : !state2.has(receiver)) throw new TypeError("Cannot write private member to an object whose class did not declare it");
+  return kind === "a" ? f.call(receiver, value) : f ? f.value = value : state2.set(receiver, value), value;
 }
-function __classPrivateFieldIn(state, receiver) {
+function __classPrivateFieldIn(state2, receiver) {
   if (receiver === null || typeof receiver !== "object" && typeof receiver !== "function") throw new TypeError("Cannot use 'in' operator on non-object");
-  return typeof state === "function" ? receiver === state : state.has(receiver);
+  return typeof state2 === "function" ? receiver === state2 : state2.has(receiver);
 }
 function __addDisposableResource(env, value, async) {
   if (value !== null && value !== void 0) {
@@ -20730,13 +13743,13 @@ var require_Semaphore = __commonJS({
         };
         Semaphore2.prototype.runExclusive = function(callback) {
           return (0, tslib_1.__awaiter)(this, void 0, void 0, function() {
-            var _a, value, release;
+            var _a, value, release2;
             return (0, tslib_1.__generator)(this, function(_b) {
               switch (_b.label) {
                 case 0:
                   return [4, this.acquire()];
                 case 1:
-                  _a = _b.sent(), value = _a[0], release = _a[1];
+                  _a = _b.sent(), value = _a[0], release2 = _a[1];
                   _b.label = 2;
                 case 2:
                   _b.trys.push([2, , 4, 5]);
@@ -20744,7 +13757,7 @@ var require_Semaphore = __commonJS({
                 case 3:
                   return [2, _b.sent()];
                 case 4:
-                  release();
+                  release2();
                   return [
                     7
                     /*endfinally*/
@@ -20890,12 +13903,12 @@ var require_withTimeout = __commonJS({
         acquire: function() {
           return new Promise(function(resolve2, reject) {
             return (0, tslib_1.__awaiter)(_this, void 0, void 0, function() {
-              var isTimeout, handle, ticket, release, e_1;
+              var isTimeout, handle2, ticket, release2, e_1;
               return (0, tslib_1.__generator)(this, function(_a) {
                 switch (_a.label) {
                   case 0:
                     isTimeout = false;
-                    handle = setTimeout(function() {
+                    handle2 = setTimeout(function() {
                       isTimeout = true;
                       reject(timeoutError);
                     }, timeout);
@@ -20906,17 +13919,17 @@ var require_withTimeout = __commonJS({
                   case 2:
                     ticket = _a.sent();
                     if (isTimeout) {
-                      release = Array.isArray(ticket) ? ticket[1] : ticket;
-                      release();
+                      release2 = Array.isArray(ticket) ? ticket[1] : ticket;
+                      release2();
                     } else {
-                      clearTimeout(handle);
+                      clearTimeout(handle2);
                       resolve2(ticket);
                     }
                     return [3, 4];
                   case 3:
                     e_1 = _a.sent();
                     if (!isTimeout) {
-                      clearTimeout(handle);
+                      clearTimeout(handle2);
                       reject(e_1);
                     }
                     return [3, 4];
@@ -20932,11 +13945,11 @@ var require_withTimeout = __commonJS({
         },
         runExclusive: function(callback) {
           return (0, tslib_1.__awaiter)(this, void 0, void 0, function() {
-            var release, ticket;
+            var release2, ticket;
             return (0, tslib_1.__generator)(this, function(_a) {
               switch (_a.label) {
                 case 0:
-                  release = function() {
+                  release2 = function() {
                     return void 0;
                   };
                   _a.label = 1;
@@ -20946,19 +13959,19 @@ var require_withTimeout = __commonJS({
                 case 2:
                   ticket = _a.sent();
                   if (!Array.isArray(ticket)) return [3, 4];
-                  release = ticket[1];
+                  release2 = ticket[1];
                   return [4, callback(ticket[0])];
                 case 3:
                   return [2, _a.sent()];
                 case 4:
-                  release = ticket;
+                  release2 = ticket;
                   return [4, callback()];
                 case 5:
                   return [2, _a.sent()];
                 case 6:
                   return [3, 8];
                 case 7:
-                  release();
+                  release2();
                   return [
                     7
                     /*endfinally*/
@@ -21010,7 +14023,7 @@ var require_tryAcquire = __commonJS({
 });
 
 // node_modules/async-mutex/lib/index.js
-var require_lib7 = __commonJS({
+var require_lib = __commonJS({
   "node_modules/async-mutex/lib/index.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -21043,7 +14056,7 @@ var require_PromisedWebSockets = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PromisedWebSockets = void 0;
     var websocket_1 = require_websocket2();
-    var async_mutex_1 = require_lib7();
+    var async_mutex_1 = require_lib();
     var platform_1 = require_platform();
     var mutex = new async_mutex_1.Mutex();
     var closeError = new Error("WebSocket was closed");
@@ -21150,7 +14163,7 @@ var require_PromisedWebSockets = __commonJS({
       async receive() {
         if (this.client) {
           this.client.onmessage = async (message) => {
-            const release = await mutex.acquire();
+            const release2 = await mutex.acquire();
             try {
               let data;
               data = Buffer.from(await new Response(message.data).arrayBuffer());
@@ -21159,7 +14172,7 @@ var require_PromisedWebSockets = __commonJS({
                 this.resolveRead(true);
               }
             } finally {
-              release();
+              release2();
             }
           };
         }
@@ -23185,7 +16198,7 @@ var require_constants4 = __commonJS({
 });
 
 // node_modules/ip-address/dist/v6/helpers.js
-var require_helpers2 = __commonJS({
+var require_helpers = __commonJS({
   "node_modules/ip-address/dist/v6/helpers.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -23351,7 +16364,7 @@ var require_ipv6 = __commonJS({
     var common = __importStar2(require_common2());
     var constants4 = __importStar2(require_constants3());
     var constants6 = __importStar2(require_constants4());
-    var helpers = __importStar2(require_helpers2());
+    var helpers = __importStar2(require_helpers());
     var ipv4_1 = require_ipv4();
     var regular_expressions_1 = require_regular_expressions();
     var address_error_1 = require_address_error();
@@ -23748,15 +16761,15 @@ var require_ipv6 = __commonJS({
        * @returns {String}
        */
       getScope() {
-        const type = this.getType();
-        if (type === "Multicast" || type.startsWith("Multicast ")) {
+        const type2 = this.getType();
+        if (type2 === "Multicast" || type2.startsWith("Multicast ")) {
           const scope = constants6.SCOPES[parseInt(this.getBits(12, 16).toString(10), 10)];
           return scope || "Unknown";
         }
-        if (type === "Link-local unicast" || type === "Loopback") {
+        if (type2 === "Link-local unicast" || type2 === "Loopback") {
           return "Link local";
         }
-        if (type === "Unspecified") {
+        if (type2 === "Unspecified") {
           return "Unknown";
         }
         return "Global";
@@ -24220,8 +17233,8 @@ var require_ipv6 = __commonJS({
        * @returns {boolean}
        */
       isMulticast() {
-        const type = this.getType();
-        return type === "Multicast" || type.startsWith("Multicast ");
+        const type2 = this.getType();
+        return type2 === "Multicast" || type2.startsWith("Multicast ");
       }
       /**
        * Returns true if the address was written in v4-in-v6 dotted-quad notation
@@ -24477,13 +17490,13 @@ var require_ip_address = __commonJS({
     Object.defineProperty(exports2, "AddressError", { enumerable: true, get: function() {
       return address_error_1.AddressError;
     } });
-    var helpers = __importStar2(require_helpers2());
+    var helpers = __importStar2(require_helpers());
     exports2.v6 = { helpers };
   }
 });
 
 // node_modules/socks/build/common/helpers.js
-var require_helpers3 = __commonJS({
+var require_helpers2 = __commonJS({
   "node_modules/socks/build/common/helpers.js"(exports2) {
     "use strict";
     Object.defineProperty(exports2, "__esModule", { value: true });
@@ -24492,7 +17505,7 @@ var require_helpers3 = __commonJS({
     var constants_1 = require_constants2();
     var stream = require("stream");
     var ip_address_1 = require_ip_address();
-    var net = require("net");
+    var net2 = require("net");
     function validateSocksClientOptions(options, acceptedCommands = ["connect", "bind", "associate"]) {
       if (!constants_1.SocksCommand[options.command]) {
         throw new util_1.SocksClientError(constants_1.ERRORS.InvalidSocksCommand, options);
@@ -24575,10 +17588,10 @@ var require_helpers3 = __commonJS({
     }
     exports2.int32ToIpv4 = int32ToIpv4;
     function ipToBuffer(ip) {
-      if (net.isIPv4(ip)) {
+      if (net2.isIPv4(ip)) {
         const address = new ip_address_1.Address4(ip);
         return Buffer.from(address.toArray());
-      } else if (net.isIPv6(ip)) {
+      } else if (net2.isIPv6(ip)) {
         const address = new ip_address_1.Address6(ip);
         return Buffer.from(address.canonicalForm().split(":").map((segment) => segment.padStart(4, "0")).join(""), "hex");
       } else {
@@ -24671,10 +17684,10 @@ var require_socksclient = __commonJS({
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.SocksClientError = exports2.SocksClient = void 0;
     var events_1 = require("events");
-    var net = require("net");
+    var net2 = require("net");
     var smart_buffer_1 = require_smartbuffer();
     var constants_1 = require_constants2();
-    var helpers_1 = require_helpers3();
+    var helpers_1 = require_helpers2();
     var receivebuffer_1 = require_receivebuffer();
     var util_1 = require_util();
     Object.defineProperty(exports2, "SocksClientError", { enumerable: true, get: function() {
@@ -24794,10 +17807,10 @@ var require_socksclient = __commonJS({
         const buff = new smart_buffer_1.SmartBuffer();
         buff.writeUInt16BE(0);
         buff.writeUInt8(options.frameNumber || 0);
-        if (net.isIPv4(options.remoteHost.host)) {
+        if (net2.isIPv4(options.remoteHost.host)) {
           buff.writeUInt8(constants_1.Socks5HostType.IPv4);
           buff.writeUInt32BE((0, helpers_1.ipv4ToInt32)(options.remoteHost.host));
-        } else if (net.isIPv6(options.remoteHost.host)) {
+        } else if (net2.isIPv6(options.remoteHost.host)) {
           buff.writeUInt8(constants_1.Socks5HostType.IPv6);
           buff.writeBuffer((0, helpers_1.ipToBuffer)(options.remoteHost.host));
         } else {
@@ -24860,7 +17873,7 @@ var require_socksclient = __commonJS({
         if (existingSocket) {
           this.socket = existingSocket;
         } else {
-          this.socket = new net.Socket();
+          this.socket = new net2.Socket();
         }
         this.socket.once("close", this.onClose);
         this.socket.once("error", this.onError);
@@ -24991,7 +18004,7 @@ var require_socksclient = __commonJS({
         buff.writeUInt8(4);
         buff.writeUInt8(constants_1.SocksCommand[this.options.command]);
         buff.writeUInt16BE(this.options.destination.port);
-        if (net.isIPv4(this.options.destination.host)) {
+        if (net2.isIPv4(this.options.destination.host)) {
           buff.writeBuffer((0, helpers_1.ipToBuffer)(this.options.destination.host));
           buff.writeStringNT(userId);
         } else {
@@ -25169,10 +18182,10 @@ var require_socksclient = __commonJS({
         buff.writeUInt8(5);
         buff.writeUInt8(constants_1.SocksCommand[this.options.command]);
         buff.writeUInt8(0);
-        if (net.isIPv4(this.options.destination.host)) {
+        if (net2.isIPv4(this.options.destination.host)) {
           buff.writeUInt8(constants_1.Socks5HostType.IPv4);
           buff.writeBuffer((0, helpers_1.ipToBuffer)(this.options.destination.host));
-        } else if (net.isIPv6(this.options.destination.host)) {
+        } else if (net2.isIPv6(this.options.destination.host)) {
           buff.writeUInt8(constants_1.Socks5HostType.IPv6);
           buff.writeBuffer((0, helpers_1.ipToBuffer)(this.options.destination.host));
         } else {
@@ -25399,9 +18412,9 @@ var require_PromisedNetSockets = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.PromisedNetSockets = void 0;
-    var net = __importStar2(require_net());
+    var net2 = __importStar2(require_net());
     var socks_1 = require_socks();
-    var async_mutex_1 = require_lib7();
+    var async_mutex_1 = require_lib();
     var mutex = new async_mutex_1.Mutex();
     var closeError = new Error("NetSocket was closed");
     var PromisedNetSockets = class {
@@ -25485,7 +18498,7 @@ var require_PromisedNetSockets = __commonJS({
           this.client = info.socket;
           connected = true;
         } else {
-          this.client = new net.Socket();
+          this.client = new net2.Socket();
         }
         this.canRead = new Promise((resolve2) => {
           this.resolveRead = resolve2;
@@ -25532,7 +18545,7 @@ var require_PromisedNetSockets = __commonJS({
       async receive() {
         if (this.client) {
           this.client.on("data", async (message) => {
-            const release = await mutex.acquire();
+            const release2 = await mutex.acquire();
             try {
               let data;
               this.stream = Buffer.concat([this.stream, message]);
@@ -25540,7 +18553,7 @@ var require_PromisedNetSockets = __commonJS({
                 this.resolveRead(true);
               }
             } finally {
-              release();
+              release2();
             }
           });
         }
@@ -25570,8 +18583,8 @@ var require_MessagePacker = __commonJS({
       "messages.SendInlineBotResult"
     ]);
     var MessagePacker = class {
-      constructor(state, logger) {
-        this._state = state;
+      constructor(state2, logger) {
+        this._state = state2;
         this._queue = [];
         this._pendingStates = [];
         this._ready = new Promise((resolve2) => {
@@ -25582,52 +18595,52 @@ var require_MessagePacker = __commonJS({
       values() {
         return this._queue;
       }
-      append(state, setReady = true, atStart = false) {
+      append(state2, setReady = true, atStart = false) {
         var _a, _b;
-        if (state && USE_INVOKE_AFTER_WITH.has(state.request.className)) {
+        if (state2 && USE_INVOKE_AFTER_WITH.has(state2.request.className)) {
           if (atStart) {
             for (let i = 0; i < this._queue.length; i++) {
               if (USE_INVOKE_AFTER_WITH.has((_a = this._queue[i]) === null || _a === void 0 ? void 0 : _a.request.className)) {
-                this._queue[i].after = state;
+                this._queue[i].after = state2;
                 break;
               }
             }
           } else {
             for (let i = this._queue.length - 1; i >= 0; i--) {
               if (USE_INVOKE_AFTER_WITH.has((_b = this._queue[i]) === null || _b === void 0 ? void 0 : _b.request.className)) {
-                state.after = this._queue[i];
+                state2.after = this._queue[i];
                 break;
               }
             }
           }
         }
         if (atStart) {
-          this._queue.unshift(state);
+          this._queue.unshift(state2);
         } else {
-          this._queue.push(state);
+          this._queue.push(state2);
         }
         if (setReady && this.setReady) {
           this.setReady(true);
         }
-        if (state && state.request.CONSTRUCTOR_ID !== 1658238041) {
-          this._pendingStates.push(state);
-          state.promise.catch((err) => {
+        if (state2 && state2.request.CONSTRUCTOR_ID !== 1658238041) {
+          this._pendingStates.push(state2);
+          state2.promise.catch((err) => {
           }).finally(() => {
-            this._pendingStates = this._pendingStates.filter((s) => s !== state);
+            this._pendingStates = this._pendingStates.filter((s) => s !== state2);
           });
         }
       }
       prepend(states) {
-        states.reverse().forEach((state) => {
-          this.append(state, false, true);
+        states.reverse().forEach((state2) => {
+          this.append(state2, false, true);
         });
         if (this.setReady) {
           this.setReady(true);
         }
       }
       extend(states) {
-        states.forEach((state) => {
-          this.append(state, false);
+        states.forEach((state2) => {
+          this.append(state2, false);
         });
         if (this.setReady) {
           this.setReady(true);
@@ -25655,30 +18668,30 @@ var require_MessagePacker = __commonJS({
         const batch = [];
         let size = 0;
         while (this._queue.length && batch.length <= core_1.MessageContainer.MAXIMUM_LENGTH) {
-          const state = this._queue.shift();
-          if (!state) {
+          const state2 = this._queue.shift();
+          if (!state2) {
             continue;
           }
-          size += state.data.length + core_2.TLMessage.SIZE_OVERHEAD;
+          size += state2.data.length + core_2.TLMessage.SIZE_OVERHEAD;
           if (size <= core_1.MessageContainer.MAXIMUM_SIZE) {
             let afterId;
-            if (state.after) {
-              afterId = state.after.msgId;
+            if (state2.after) {
+              afterId = state2.after.msgId;
             }
-            if (state.after) {
-              afterId = state.after.msgId;
+            if (state2.after) {
+              afterId = state2.after.msgId;
             }
-            state.msgId = await this._state.writeDataAsMessage(buffer, state.data, state.request.classType === "request", afterId);
-            this._log.debug(`Assigned msgId = ${state.msgId} to ${state.request.className || state.request.constructor.name}`);
-            batch.push(state);
+            state2.msgId = await this._state.writeDataAsMessage(buffer, state2.data, state2.request.classType === "request", afterId);
+            this._log.debug(`Assigned msgId = ${state2.msgId} to ${state2.request.className || state2.request.constructor.name}`);
+            batch.push(state2);
             continue;
           }
           if (batch.length) {
-            this._queue.unshift(state);
+            this._queue.unshift(state2);
             break;
           }
-          this._log.warn(`Message payload for ${state.request.className || state.request.constructor.name} is too long ${state.data.length} and cannot be sent`);
-          state.promise.reject("Request Payload is too big");
+          this._log.warn(`Message payload for ${state2.request.className || state2.request.constructor.name} is too long ${state2.data.length} and cannot be sent`);
+          state2.promise.reject("Request Payload is too big");
           size = 0;
         }
         if (!batch.length) {
@@ -26237,7 +19250,7 @@ var require_crypto = __commonJS({
     exports2.Hash = exports2.CTR = exports2.Counter = void 0;
     exports2.createDecipheriv = createDecipheriv;
     exports2.createCipheriv = createCipheriv;
-    exports2.randomBytes = randomBytes;
+    exports2.randomBytes = randomBytes2;
     exports2.pbkdf2Sync = pbkdf2Sync;
     exports2.createHash = createHash;
     var aes_1 = __importDefault2(require_aes_min());
@@ -26302,7 +19315,7 @@ var require_crypto = __commonJS({
         return new CTR(key, iv);
       }
     }
-    function randomBytes(count) {
+    function randomBytes2(count) {
       const bytes = new Uint8Array(count);
       crypto.getRandomValues(bytes);
       return bytes;
@@ -26504,6 +19517,4814 @@ var require_Abstract = __commonJS({
     var Session = class {
     };
     exports2.Session = Session;
+  }
+});
+
+// node_modules/mime/Mime.js
+var require_Mime = __commonJS({
+  "node_modules/mime/Mime.js"(exports2, module2) {
+    "use strict";
+    function Mime() {
+      this._types = /* @__PURE__ */ Object.create(null);
+      this._extensions = /* @__PURE__ */ Object.create(null);
+      for (let i = 0; i < arguments.length; i++) {
+        this.define(arguments[i]);
+      }
+      this.define = this.define.bind(this);
+      this.getType = this.getType.bind(this);
+      this.getExtension = this.getExtension.bind(this);
+    }
+    Mime.prototype.define = function(typeMap, force) {
+      for (let type2 in typeMap) {
+        let extensions = typeMap[type2].map(function(t) {
+          return t.toLowerCase();
+        });
+        type2 = type2.toLowerCase();
+        for (let i = 0; i < extensions.length; i++) {
+          const ext = extensions[i];
+          if (ext[0] === "*") {
+            continue;
+          }
+          if (!force && ext in this._types) {
+            throw new Error(
+              'Attempt to change mapping for "' + ext + '" extension from "' + this._types[ext] + '" to "' + type2 + '". Pass `force=true` to allow this, otherwise remove "' + ext + '" from the list of extensions for "' + type2 + '".'
+            );
+          }
+          this._types[ext] = type2;
+        }
+        if (force || !this._extensions[type2]) {
+          const ext = extensions[0];
+          this._extensions[type2] = ext[0] !== "*" ? ext : ext.substr(1);
+        }
+      }
+    };
+    Mime.prototype.getType = function(path5) {
+      path5 = String(path5);
+      let last = path5.replace(/^.*[/\\]/, "").toLowerCase();
+      let ext = last.replace(/^.*\./, "").toLowerCase();
+      let hasPath = last.length < path5.length;
+      let hasDot = ext.length < last.length - 1;
+      return (hasDot || !hasPath) && this._types[ext] || null;
+    };
+    Mime.prototype.getExtension = function(type2) {
+      type2 = /^\s*([^;\s]*)/.test(type2) && RegExp.$1;
+      return type2 && this._extensions[type2.toLowerCase()] || null;
+    };
+    module2.exports = Mime;
+  }
+});
+
+// node_modules/mime/types/standard.js
+var require_standard = __commonJS({
+  "node_modules/mime/types/standard.js"(exports2, module2) {
+    module2.exports = { "application/andrew-inset": ["ez"], "application/applixware": ["aw"], "application/atom+xml": ["atom"], "application/atomcat+xml": ["atomcat"], "application/atomdeleted+xml": ["atomdeleted"], "application/atomsvc+xml": ["atomsvc"], "application/atsc-dwd+xml": ["dwd"], "application/atsc-held+xml": ["held"], "application/atsc-rsat+xml": ["rsat"], "application/bdoc": ["bdoc"], "application/calendar+xml": ["xcs"], "application/ccxml+xml": ["ccxml"], "application/cdfx+xml": ["cdfx"], "application/cdmi-capability": ["cdmia"], "application/cdmi-container": ["cdmic"], "application/cdmi-domain": ["cdmid"], "application/cdmi-object": ["cdmio"], "application/cdmi-queue": ["cdmiq"], "application/cu-seeme": ["cu"], "application/dash+xml": ["mpd"], "application/davmount+xml": ["davmount"], "application/docbook+xml": ["dbk"], "application/dssc+der": ["dssc"], "application/dssc+xml": ["xdssc"], "application/ecmascript": ["es", "ecma"], "application/emma+xml": ["emma"], "application/emotionml+xml": ["emotionml"], "application/epub+zip": ["epub"], "application/exi": ["exi"], "application/express": ["exp"], "application/fdt+xml": ["fdt"], "application/font-tdpfr": ["pfr"], "application/geo+json": ["geojson"], "application/gml+xml": ["gml"], "application/gpx+xml": ["gpx"], "application/gxf": ["gxf"], "application/gzip": ["gz"], "application/hjson": ["hjson"], "application/hyperstudio": ["stk"], "application/inkml+xml": ["ink", "inkml"], "application/ipfix": ["ipfix"], "application/its+xml": ["its"], "application/java-archive": ["jar", "war", "ear"], "application/java-serialized-object": ["ser"], "application/java-vm": ["class"], "application/javascript": ["js", "mjs"], "application/json": ["json", "map"], "application/json5": ["json5"], "application/jsonml+json": ["jsonml"], "application/ld+json": ["jsonld"], "application/lgr+xml": ["lgr"], "application/lost+xml": ["lostxml"], "application/mac-binhex40": ["hqx"], "application/mac-compactpro": ["cpt"], "application/mads+xml": ["mads"], "application/manifest+json": ["webmanifest"], "application/marc": ["mrc"], "application/marcxml+xml": ["mrcx"], "application/mathematica": ["ma", "nb", "mb"], "application/mathml+xml": ["mathml"], "application/mbox": ["mbox"], "application/mediaservercontrol+xml": ["mscml"], "application/metalink+xml": ["metalink"], "application/metalink4+xml": ["meta4"], "application/mets+xml": ["mets"], "application/mmt-aei+xml": ["maei"], "application/mmt-usd+xml": ["musd"], "application/mods+xml": ["mods"], "application/mp21": ["m21", "mp21"], "application/mp4": ["mp4s", "m4p"], "application/msword": ["doc", "dot"], "application/mxf": ["mxf"], "application/n-quads": ["nq"], "application/n-triples": ["nt"], "application/node": ["cjs"], "application/octet-stream": ["bin", "dms", "lrf", "mar", "so", "dist", "distz", "pkg", "bpk", "dump", "elc", "deploy", "exe", "dll", "deb", "dmg", "iso", "img", "msi", "msp", "msm", "buffer"], "application/oda": ["oda"], "application/oebps-package+xml": ["opf"], "application/ogg": ["ogx"], "application/omdoc+xml": ["omdoc"], "application/onenote": ["onetoc", "onetoc2", "onetmp", "onepkg"], "application/oxps": ["oxps"], "application/p2p-overlay+xml": ["relo"], "application/patch-ops-error+xml": ["xer"], "application/pdf": ["pdf"], "application/pgp-encrypted": ["pgp"], "application/pgp-signature": ["asc", "sig"], "application/pics-rules": ["prf"], "application/pkcs10": ["p10"], "application/pkcs7-mime": ["p7m", "p7c"], "application/pkcs7-signature": ["p7s"], "application/pkcs8": ["p8"], "application/pkix-attr-cert": ["ac"], "application/pkix-cert": ["cer"], "application/pkix-crl": ["crl"], "application/pkix-pkipath": ["pkipath"], "application/pkixcmp": ["pki"], "application/pls+xml": ["pls"], "application/postscript": ["ai", "eps", "ps"], "application/provenance+xml": ["provx"], "application/pskc+xml": ["pskcxml"], "application/raml+yaml": ["raml"], "application/rdf+xml": ["rdf", "owl"], "application/reginfo+xml": ["rif"], "application/relax-ng-compact-syntax": ["rnc"], "application/resource-lists+xml": ["rl"], "application/resource-lists-diff+xml": ["rld"], "application/rls-services+xml": ["rs"], "application/route-apd+xml": ["rapd"], "application/route-s-tsid+xml": ["sls"], "application/route-usd+xml": ["rusd"], "application/rpki-ghostbusters": ["gbr"], "application/rpki-manifest": ["mft"], "application/rpki-roa": ["roa"], "application/rsd+xml": ["rsd"], "application/rss+xml": ["rss"], "application/rtf": ["rtf"], "application/sbml+xml": ["sbml"], "application/scvp-cv-request": ["scq"], "application/scvp-cv-response": ["scs"], "application/scvp-vp-request": ["spq"], "application/scvp-vp-response": ["spp"], "application/sdp": ["sdp"], "application/senml+xml": ["senmlx"], "application/sensml+xml": ["sensmlx"], "application/set-payment-initiation": ["setpay"], "application/set-registration-initiation": ["setreg"], "application/shf+xml": ["shf"], "application/sieve": ["siv", "sieve"], "application/smil+xml": ["smi", "smil"], "application/sparql-query": ["rq"], "application/sparql-results+xml": ["srx"], "application/srgs": ["gram"], "application/srgs+xml": ["grxml"], "application/sru+xml": ["sru"], "application/ssdl+xml": ["ssdl"], "application/ssml+xml": ["ssml"], "application/swid+xml": ["swidtag"], "application/tei+xml": ["tei", "teicorpus"], "application/thraud+xml": ["tfi"], "application/timestamped-data": ["tsd"], "application/toml": ["toml"], "application/trig": ["trig"], "application/ttml+xml": ["ttml"], "application/ubjson": ["ubj"], "application/urc-ressheet+xml": ["rsheet"], "application/urc-targetdesc+xml": ["td"], "application/voicexml+xml": ["vxml"], "application/wasm": ["wasm"], "application/widget": ["wgt"], "application/winhlp": ["hlp"], "application/wsdl+xml": ["wsdl"], "application/wspolicy+xml": ["wspolicy"], "application/xaml+xml": ["xaml"], "application/xcap-att+xml": ["xav"], "application/xcap-caps+xml": ["xca"], "application/xcap-diff+xml": ["xdf"], "application/xcap-el+xml": ["xel"], "application/xcap-ns+xml": ["xns"], "application/xenc+xml": ["xenc"], "application/xhtml+xml": ["xhtml", "xht"], "application/xliff+xml": ["xlf"], "application/xml": ["xml", "xsl", "xsd", "rng"], "application/xml-dtd": ["dtd"], "application/xop+xml": ["xop"], "application/xproc+xml": ["xpl"], "application/xslt+xml": ["*xsl", "xslt"], "application/xspf+xml": ["xspf"], "application/xv+xml": ["mxml", "xhvml", "xvml", "xvm"], "application/yang": ["yang"], "application/yin+xml": ["yin"], "application/zip": ["zip"], "audio/3gpp": ["*3gpp"], "audio/adpcm": ["adp"], "audio/amr": ["amr"], "audio/basic": ["au", "snd"], "audio/midi": ["mid", "midi", "kar", "rmi"], "audio/mobile-xmf": ["mxmf"], "audio/mp3": ["*mp3"], "audio/mp4": ["m4a", "mp4a"], "audio/mpeg": ["mpga", "mp2", "mp2a", "mp3", "m2a", "m3a"], "audio/ogg": ["oga", "ogg", "spx", "opus"], "audio/s3m": ["s3m"], "audio/silk": ["sil"], "audio/wav": ["wav"], "audio/wave": ["*wav"], "audio/webm": ["weba"], "audio/xm": ["xm"], "font/collection": ["ttc"], "font/otf": ["otf"], "font/ttf": ["ttf"], "font/woff": ["woff"], "font/woff2": ["woff2"], "image/aces": ["exr"], "image/apng": ["apng"], "image/avif": ["avif"], "image/bmp": ["bmp"], "image/cgm": ["cgm"], "image/dicom-rle": ["drle"], "image/emf": ["emf"], "image/fits": ["fits"], "image/g3fax": ["g3"], "image/gif": ["gif"], "image/heic": ["heic"], "image/heic-sequence": ["heics"], "image/heif": ["heif"], "image/heif-sequence": ["heifs"], "image/hej2k": ["hej2"], "image/hsj2": ["hsj2"], "image/ief": ["ief"], "image/jls": ["jls"], "image/jp2": ["jp2", "jpg2"], "image/jpeg": ["jpeg", "jpg", "jpe"], "image/jph": ["jph"], "image/jphc": ["jhc"], "image/jpm": ["jpm"], "image/jpx": ["jpx", "jpf"], "image/jxr": ["jxr"], "image/jxra": ["jxra"], "image/jxrs": ["jxrs"], "image/jxs": ["jxs"], "image/jxsc": ["jxsc"], "image/jxsi": ["jxsi"], "image/jxss": ["jxss"], "image/ktx": ["ktx"], "image/ktx2": ["ktx2"], "image/png": ["png"], "image/sgi": ["sgi"], "image/svg+xml": ["svg", "svgz"], "image/t38": ["t38"], "image/tiff": ["tif", "tiff"], "image/tiff-fx": ["tfx"], "image/webp": ["webp"], "image/wmf": ["wmf"], "message/disposition-notification": ["disposition-notification"], "message/global": ["u8msg"], "message/global-delivery-status": ["u8dsn"], "message/global-disposition-notification": ["u8mdn"], "message/global-headers": ["u8hdr"], "message/rfc822": ["eml", "mime"], "model/3mf": ["3mf"], "model/gltf+json": ["gltf"], "model/gltf-binary": ["glb"], "model/iges": ["igs", "iges"], "model/mesh": ["msh", "mesh", "silo"], "model/mtl": ["mtl"], "model/obj": ["obj"], "model/step+xml": ["stpx"], "model/step+zip": ["stpz"], "model/step-xml+zip": ["stpxz"], "model/stl": ["stl"], "model/vrml": ["wrl", "vrml"], "model/x3d+binary": ["*x3db", "x3dbz"], "model/x3d+fastinfoset": ["x3db"], "model/x3d+vrml": ["*x3dv", "x3dvz"], "model/x3d+xml": ["x3d", "x3dz"], "model/x3d-vrml": ["x3dv"], "text/cache-manifest": ["appcache", "manifest"], "text/calendar": ["ics", "ifb"], "text/coffeescript": ["coffee", "litcoffee"], "text/css": ["css"], "text/csv": ["csv"], "text/html": ["html", "htm", "shtml"], "text/jade": ["jade"], "text/jsx": ["jsx"], "text/less": ["less"], "text/markdown": ["markdown", "md"], "text/mathml": ["mml"], "text/mdx": ["mdx"], "text/n3": ["n3"], "text/plain": ["txt", "text", "conf", "def", "list", "log", "in", "ini"], "text/richtext": ["rtx"], "text/rtf": ["*rtf"], "text/sgml": ["sgml", "sgm"], "text/shex": ["shex"], "text/slim": ["slim", "slm"], "text/spdx": ["spdx"], "text/stylus": ["stylus", "styl"], "text/tab-separated-values": ["tsv"], "text/troff": ["t", "tr", "roff", "man", "me", "ms"], "text/turtle": ["ttl"], "text/uri-list": ["uri", "uris", "urls"], "text/vcard": ["vcard"], "text/vtt": ["vtt"], "text/xml": ["*xml"], "text/yaml": ["yaml", "yml"], "video/3gpp": ["3gp", "3gpp"], "video/3gpp2": ["3g2"], "video/h261": ["h261"], "video/h263": ["h263"], "video/h264": ["h264"], "video/iso.segment": ["m4s"], "video/jpeg": ["jpgv"], "video/jpm": ["*jpm", "jpgm"], "video/mj2": ["mj2", "mjp2"], "video/mp2t": ["ts"], "video/mp4": ["mp4", "mp4v", "mpg4"], "video/mpeg": ["mpeg", "mpg", "mpe", "m1v", "m2v"], "video/ogg": ["ogv"], "video/quicktime": ["qt", "mov"], "video/webm": ["webm"] };
+  }
+});
+
+// node_modules/mime/types/other.js
+var require_other = __commonJS({
+  "node_modules/mime/types/other.js"(exports2, module2) {
+    module2.exports = { "application/prs.cww": ["cww"], "application/vnd.1000minds.decision-model+xml": ["1km"], "application/vnd.3gpp.pic-bw-large": ["plb"], "application/vnd.3gpp.pic-bw-small": ["psb"], "application/vnd.3gpp.pic-bw-var": ["pvb"], "application/vnd.3gpp2.tcap": ["tcap"], "application/vnd.3m.post-it-notes": ["pwn"], "application/vnd.accpac.simply.aso": ["aso"], "application/vnd.accpac.simply.imp": ["imp"], "application/vnd.acucobol": ["acu"], "application/vnd.acucorp": ["atc", "acutc"], "application/vnd.adobe.air-application-installer-package+zip": ["air"], "application/vnd.adobe.formscentral.fcdt": ["fcdt"], "application/vnd.adobe.fxp": ["fxp", "fxpl"], "application/vnd.adobe.xdp+xml": ["xdp"], "application/vnd.adobe.xfdf": ["xfdf"], "application/vnd.ahead.space": ["ahead"], "application/vnd.airzip.filesecure.azf": ["azf"], "application/vnd.airzip.filesecure.azs": ["azs"], "application/vnd.amazon.ebook": ["azw"], "application/vnd.americandynamics.acc": ["acc"], "application/vnd.amiga.ami": ["ami"], "application/vnd.android.package-archive": ["apk"], "application/vnd.anser-web-certificate-issue-initiation": ["cii"], "application/vnd.anser-web-funds-transfer-initiation": ["fti"], "application/vnd.antix.game-component": ["atx"], "application/vnd.apple.installer+xml": ["mpkg"], "application/vnd.apple.keynote": ["key"], "application/vnd.apple.mpegurl": ["m3u8"], "application/vnd.apple.numbers": ["numbers"], "application/vnd.apple.pages": ["pages"], "application/vnd.apple.pkpass": ["pkpass"], "application/vnd.aristanetworks.swi": ["swi"], "application/vnd.astraea-software.iota": ["iota"], "application/vnd.audiograph": ["aep"], "application/vnd.balsamiq.bmml+xml": ["bmml"], "application/vnd.blueice.multipass": ["mpm"], "application/vnd.bmi": ["bmi"], "application/vnd.businessobjects": ["rep"], "application/vnd.chemdraw+xml": ["cdxml"], "application/vnd.chipnuts.karaoke-mmd": ["mmd"], "application/vnd.cinderella": ["cdy"], "application/vnd.citationstyles.style+xml": ["csl"], "application/vnd.claymore": ["cla"], "application/vnd.cloanto.rp9": ["rp9"], "application/vnd.clonk.c4group": ["c4g", "c4d", "c4f", "c4p", "c4u"], "application/vnd.cluetrust.cartomobile-config": ["c11amc"], "application/vnd.cluetrust.cartomobile-config-pkg": ["c11amz"], "application/vnd.commonspace": ["csp"], "application/vnd.contact.cmsg": ["cdbcmsg"], "application/vnd.cosmocaller": ["cmc"], "application/vnd.crick.clicker": ["clkx"], "application/vnd.crick.clicker.keyboard": ["clkk"], "application/vnd.crick.clicker.palette": ["clkp"], "application/vnd.crick.clicker.template": ["clkt"], "application/vnd.crick.clicker.wordbank": ["clkw"], "application/vnd.criticaltools.wbs+xml": ["wbs"], "application/vnd.ctc-posml": ["pml"], "application/vnd.cups-ppd": ["ppd"], "application/vnd.curl.car": ["car"], "application/vnd.curl.pcurl": ["pcurl"], "application/vnd.dart": ["dart"], "application/vnd.data-vision.rdz": ["rdz"], "application/vnd.dbf": ["dbf"], "application/vnd.dece.data": ["uvf", "uvvf", "uvd", "uvvd"], "application/vnd.dece.ttml+xml": ["uvt", "uvvt"], "application/vnd.dece.unspecified": ["uvx", "uvvx"], "application/vnd.dece.zip": ["uvz", "uvvz"], "application/vnd.denovo.fcselayout-link": ["fe_launch"], "application/vnd.dna": ["dna"], "application/vnd.dolby.mlp": ["mlp"], "application/vnd.dpgraph": ["dpg"], "application/vnd.dreamfactory": ["dfac"], "application/vnd.ds-keypoint": ["kpxx"], "application/vnd.dvb.ait": ["ait"], "application/vnd.dvb.service": ["svc"], "application/vnd.dynageo": ["geo"], "application/vnd.ecowin.chart": ["mag"], "application/vnd.enliven": ["nml"], "application/vnd.epson.esf": ["esf"], "application/vnd.epson.msf": ["msf"], "application/vnd.epson.quickanime": ["qam"], "application/vnd.epson.salt": ["slt"], "application/vnd.epson.ssf": ["ssf"], "application/vnd.eszigno3+xml": ["es3", "et3"], "application/vnd.ezpix-album": ["ez2"], "application/vnd.ezpix-package": ["ez3"], "application/vnd.fdf": ["fdf"], "application/vnd.fdsn.mseed": ["mseed"], "application/vnd.fdsn.seed": ["seed", "dataless"], "application/vnd.flographit": ["gph"], "application/vnd.fluxtime.clip": ["ftc"], "application/vnd.framemaker": ["fm", "frame", "maker", "book"], "application/vnd.frogans.fnc": ["fnc"], "application/vnd.frogans.ltf": ["ltf"], "application/vnd.fsc.weblaunch": ["fsc"], "application/vnd.fujitsu.oasys": ["oas"], "application/vnd.fujitsu.oasys2": ["oa2"], "application/vnd.fujitsu.oasys3": ["oa3"], "application/vnd.fujitsu.oasysgp": ["fg5"], "application/vnd.fujitsu.oasysprs": ["bh2"], "application/vnd.fujixerox.ddd": ["ddd"], "application/vnd.fujixerox.docuworks": ["xdw"], "application/vnd.fujixerox.docuworks.binder": ["xbd"], "application/vnd.fuzzysheet": ["fzs"], "application/vnd.genomatix.tuxedo": ["txd"], "application/vnd.geogebra.file": ["ggb"], "application/vnd.geogebra.tool": ["ggt"], "application/vnd.geometry-explorer": ["gex", "gre"], "application/vnd.geonext": ["gxt"], "application/vnd.geoplan": ["g2w"], "application/vnd.geospace": ["g3w"], "application/vnd.gmx": ["gmx"], "application/vnd.google-apps.document": ["gdoc"], "application/vnd.google-apps.presentation": ["gslides"], "application/vnd.google-apps.spreadsheet": ["gsheet"], "application/vnd.google-earth.kml+xml": ["kml"], "application/vnd.google-earth.kmz": ["kmz"], "application/vnd.grafeq": ["gqf", "gqs"], "application/vnd.groove-account": ["gac"], "application/vnd.groove-help": ["ghf"], "application/vnd.groove-identity-message": ["gim"], "application/vnd.groove-injector": ["grv"], "application/vnd.groove-tool-message": ["gtm"], "application/vnd.groove-tool-template": ["tpl"], "application/vnd.groove-vcard": ["vcg"], "application/vnd.hal+xml": ["hal"], "application/vnd.handheld-entertainment+xml": ["zmm"], "application/vnd.hbci": ["hbci"], "application/vnd.hhe.lesson-player": ["les"], "application/vnd.hp-hpgl": ["hpgl"], "application/vnd.hp-hpid": ["hpid"], "application/vnd.hp-hps": ["hps"], "application/vnd.hp-jlyt": ["jlt"], "application/vnd.hp-pcl": ["pcl"], "application/vnd.hp-pclxl": ["pclxl"], "application/vnd.hydrostatix.sof-data": ["sfd-hdstx"], "application/vnd.ibm.minipay": ["mpy"], "application/vnd.ibm.modcap": ["afp", "listafp", "list3820"], "application/vnd.ibm.rights-management": ["irm"], "application/vnd.ibm.secure-container": ["sc"], "application/vnd.iccprofile": ["icc", "icm"], "application/vnd.igloader": ["igl"], "application/vnd.immervision-ivp": ["ivp"], "application/vnd.immervision-ivu": ["ivu"], "application/vnd.insors.igm": ["igm"], "application/vnd.intercon.formnet": ["xpw", "xpx"], "application/vnd.intergeo": ["i2g"], "application/vnd.intu.qbo": ["qbo"], "application/vnd.intu.qfx": ["qfx"], "application/vnd.ipunplugged.rcprofile": ["rcprofile"], "application/vnd.irepository.package+xml": ["irp"], "application/vnd.is-xpr": ["xpr"], "application/vnd.isac.fcs": ["fcs"], "application/vnd.jam": ["jam"], "application/vnd.jcp.javame.midlet-rms": ["rms"], "application/vnd.jisp": ["jisp"], "application/vnd.joost.joda-archive": ["joda"], "application/vnd.kahootz": ["ktz", "ktr"], "application/vnd.kde.karbon": ["karbon"], "application/vnd.kde.kchart": ["chrt"], "application/vnd.kde.kformula": ["kfo"], "application/vnd.kde.kivio": ["flw"], "application/vnd.kde.kontour": ["kon"], "application/vnd.kde.kpresenter": ["kpr", "kpt"], "application/vnd.kde.kspread": ["ksp"], "application/vnd.kde.kword": ["kwd", "kwt"], "application/vnd.kenameaapp": ["htke"], "application/vnd.kidspiration": ["kia"], "application/vnd.kinar": ["kne", "knp"], "application/vnd.koan": ["skp", "skd", "skt", "skm"], "application/vnd.kodak-descriptor": ["sse"], "application/vnd.las.las+xml": ["lasxml"], "application/vnd.llamagraphics.life-balance.desktop": ["lbd"], "application/vnd.llamagraphics.life-balance.exchange+xml": ["lbe"], "application/vnd.lotus-1-2-3": ["123"], "application/vnd.lotus-approach": ["apr"], "application/vnd.lotus-freelance": ["pre"], "application/vnd.lotus-notes": ["nsf"], "application/vnd.lotus-organizer": ["org"], "application/vnd.lotus-screencam": ["scm"], "application/vnd.lotus-wordpro": ["lwp"], "application/vnd.macports.portpkg": ["portpkg"], "application/vnd.mapbox-vector-tile": ["mvt"], "application/vnd.mcd": ["mcd"], "application/vnd.medcalcdata": ["mc1"], "application/vnd.mediastation.cdkey": ["cdkey"], "application/vnd.mfer": ["mwf"], "application/vnd.mfmp": ["mfm"], "application/vnd.micrografx.flo": ["flo"], "application/vnd.micrografx.igx": ["igx"], "application/vnd.mif": ["mif"], "application/vnd.mobius.daf": ["daf"], "application/vnd.mobius.dis": ["dis"], "application/vnd.mobius.mbk": ["mbk"], "application/vnd.mobius.mqy": ["mqy"], "application/vnd.mobius.msl": ["msl"], "application/vnd.mobius.plc": ["plc"], "application/vnd.mobius.txf": ["txf"], "application/vnd.mophun.application": ["mpn"], "application/vnd.mophun.certificate": ["mpc"], "application/vnd.mozilla.xul+xml": ["xul"], "application/vnd.ms-artgalry": ["cil"], "application/vnd.ms-cab-compressed": ["cab"], "application/vnd.ms-excel": ["xls", "xlm", "xla", "xlc", "xlt", "xlw"], "application/vnd.ms-excel.addin.macroenabled.12": ["xlam"], "application/vnd.ms-excel.sheet.binary.macroenabled.12": ["xlsb"], "application/vnd.ms-excel.sheet.macroenabled.12": ["xlsm"], "application/vnd.ms-excel.template.macroenabled.12": ["xltm"], "application/vnd.ms-fontobject": ["eot"], "application/vnd.ms-htmlhelp": ["chm"], "application/vnd.ms-ims": ["ims"], "application/vnd.ms-lrm": ["lrm"], "application/vnd.ms-officetheme": ["thmx"], "application/vnd.ms-outlook": ["msg"], "application/vnd.ms-pki.seccat": ["cat"], "application/vnd.ms-pki.stl": ["*stl"], "application/vnd.ms-powerpoint": ["ppt", "pps", "pot"], "application/vnd.ms-powerpoint.addin.macroenabled.12": ["ppam"], "application/vnd.ms-powerpoint.presentation.macroenabled.12": ["pptm"], "application/vnd.ms-powerpoint.slide.macroenabled.12": ["sldm"], "application/vnd.ms-powerpoint.slideshow.macroenabled.12": ["ppsm"], "application/vnd.ms-powerpoint.template.macroenabled.12": ["potm"], "application/vnd.ms-project": ["mpp", "mpt"], "application/vnd.ms-word.document.macroenabled.12": ["docm"], "application/vnd.ms-word.template.macroenabled.12": ["dotm"], "application/vnd.ms-works": ["wps", "wks", "wcm", "wdb"], "application/vnd.ms-wpl": ["wpl"], "application/vnd.ms-xpsdocument": ["xps"], "application/vnd.mseq": ["mseq"], "application/vnd.musician": ["mus"], "application/vnd.muvee.style": ["msty"], "application/vnd.mynfc": ["taglet"], "application/vnd.neurolanguage.nlu": ["nlu"], "application/vnd.nitf": ["ntf", "nitf"], "application/vnd.noblenet-directory": ["nnd"], "application/vnd.noblenet-sealer": ["nns"], "application/vnd.noblenet-web": ["nnw"], "application/vnd.nokia.n-gage.ac+xml": ["*ac"], "application/vnd.nokia.n-gage.data": ["ngdat"], "application/vnd.nokia.n-gage.symbian.install": ["n-gage"], "application/vnd.nokia.radio-preset": ["rpst"], "application/vnd.nokia.radio-presets": ["rpss"], "application/vnd.novadigm.edm": ["edm"], "application/vnd.novadigm.edx": ["edx"], "application/vnd.novadigm.ext": ["ext"], "application/vnd.oasis.opendocument.chart": ["odc"], "application/vnd.oasis.opendocument.chart-template": ["otc"], "application/vnd.oasis.opendocument.database": ["odb"], "application/vnd.oasis.opendocument.formula": ["odf"], "application/vnd.oasis.opendocument.formula-template": ["odft"], "application/vnd.oasis.opendocument.graphics": ["odg"], "application/vnd.oasis.opendocument.graphics-template": ["otg"], "application/vnd.oasis.opendocument.image": ["odi"], "application/vnd.oasis.opendocument.image-template": ["oti"], "application/vnd.oasis.opendocument.presentation": ["odp"], "application/vnd.oasis.opendocument.presentation-template": ["otp"], "application/vnd.oasis.opendocument.spreadsheet": ["ods"], "application/vnd.oasis.opendocument.spreadsheet-template": ["ots"], "application/vnd.oasis.opendocument.text": ["odt"], "application/vnd.oasis.opendocument.text-master": ["odm"], "application/vnd.oasis.opendocument.text-template": ["ott"], "application/vnd.oasis.opendocument.text-web": ["oth"], "application/vnd.olpc-sugar": ["xo"], "application/vnd.oma.dd2+xml": ["dd2"], "application/vnd.openblox.game+xml": ["obgx"], "application/vnd.openofficeorg.extension": ["oxt"], "application/vnd.openstreetmap.data+xml": ["osm"], "application/vnd.openxmlformats-officedocument.presentationml.presentation": ["pptx"], "application/vnd.openxmlformats-officedocument.presentationml.slide": ["sldx"], "application/vnd.openxmlformats-officedocument.presentationml.slideshow": ["ppsx"], "application/vnd.openxmlformats-officedocument.presentationml.template": ["potx"], "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": ["xlsx"], "application/vnd.openxmlformats-officedocument.spreadsheetml.template": ["xltx"], "application/vnd.openxmlformats-officedocument.wordprocessingml.document": ["docx"], "application/vnd.openxmlformats-officedocument.wordprocessingml.template": ["dotx"], "application/vnd.osgeo.mapguide.package": ["mgp"], "application/vnd.osgi.dp": ["dp"], "application/vnd.osgi.subsystem": ["esa"], "application/vnd.palm": ["pdb", "pqa", "oprc"], "application/vnd.pawaafile": ["paw"], "application/vnd.pg.format": ["str"], "application/vnd.pg.osasli": ["ei6"], "application/vnd.picsel": ["efif"], "application/vnd.pmi.widget": ["wg"], "application/vnd.pocketlearn": ["plf"], "application/vnd.powerbuilder6": ["pbd"], "application/vnd.previewsystems.box": ["box"], "application/vnd.proteus.magazine": ["mgz"], "application/vnd.publishare-delta-tree": ["qps"], "application/vnd.pvi.ptid1": ["ptid"], "application/vnd.quark.quarkxpress": ["qxd", "qxt", "qwd", "qwt", "qxl", "qxb"], "application/vnd.rar": ["rar"], "application/vnd.realvnc.bed": ["bed"], "application/vnd.recordare.musicxml": ["mxl"], "application/vnd.recordare.musicxml+xml": ["musicxml"], "application/vnd.rig.cryptonote": ["cryptonote"], "application/vnd.rim.cod": ["cod"], "application/vnd.rn-realmedia": ["rm"], "application/vnd.rn-realmedia-vbr": ["rmvb"], "application/vnd.route66.link66+xml": ["link66"], "application/vnd.sailingtracker.track": ["st"], "application/vnd.seemail": ["see"], "application/vnd.sema": ["sema"], "application/vnd.semd": ["semd"], "application/vnd.semf": ["semf"], "application/vnd.shana.informed.formdata": ["ifm"], "application/vnd.shana.informed.formtemplate": ["itp"], "application/vnd.shana.informed.interchange": ["iif"], "application/vnd.shana.informed.package": ["ipk"], "application/vnd.simtech-mindmapper": ["twd", "twds"], "application/vnd.smaf": ["mmf"], "application/vnd.smart.teacher": ["teacher"], "application/vnd.software602.filler.form+xml": ["fo"], "application/vnd.solent.sdkm+xml": ["sdkm", "sdkd"], "application/vnd.spotfire.dxp": ["dxp"], "application/vnd.spotfire.sfs": ["sfs"], "application/vnd.stardivision.calc": ["sdc"], "application/vnd.stardivision.draw": ["sda"], "application/vnd.stardivision.impress": ["sdd"], "application/vnd.stardivision.math": ["smf"], "application/vnd.stardivision.writer": ["sdw", "vor"], "application/vnd.stardivision.writer-global": ["sgl"], "application/vnd.stepmania.package": ["smzip"], "application/vnd.stepmania.stepchart": ["sm"], "application/vnd.sun.wadl+xml": ["wadl"], "application/vnd.sun.xml.calc": ["sxc"], "application/vnd.sun.xml.calc.template": ["stc"], "application/vnd.sun.xml.draw": ["sxd"], "application/vnd.sun.xml.draw.template": ["std"], "application/vnd.sun.xml.impress": ["sxi"], "application/vnd.sun.xml.impress.template": ["sti"], "application/vnd.sun.xml.math": ["sxm"], "application/vnd.sun.xml.writer": ["sxw"], "application/vnd.sun.xml.writer.global": ["sxg"], "application/vnd.sun.xml.writer.template": ["stw"], "application/vnd.sus-calendar": ["sus", "susp"], "application/vnd.svd": ["svd"], "application/vnd.symbian.install": ["sis", "sisx"], "application/vnd.syncml+xml": ["xsm"], "application/vnd.syncml.dm+wbxml": ["bdm"], "application/vnd.syncml.dm+xml": ["xdm"], "application/vnd.syncml.dmddf+xml": ["ddf"], "application/vnd.tao.intent-module-archive": ["tao"], "application/vnd.tcpdump.pcap": ["pcap", "cap", "dmp"], "application/vnd.tmobile-livetv": ["tmo"], "application/vnd.trid.tpt": ["tpt"], "application/vnd.triscape.mxs": ["mxs"], "application/vnd.trueapp": ["tra"], "application/vnd.ufdl": ["ufd", "ufdl"], "application/vnd.uiq.theme": ["utz"], "application/vnd.umajin": ["umj"], "application/vnd.unity": ["unityweb"], "application/vnd.uoml+xml": ["uoml"], "application/vnd.vcx": ["vcx"], "application/vnd.visio": ["vsd", "vst", "vss", "vsw"], "application/vnd.visionary": ["vis"], "application/vnd.vsf": ["vsf"], "application/vnd.wap.wbxml": ["wbxml"], "application/vnd.wap.wmlc": ["wmlc"], "application/vnd.wap.wmlscriptc": ["wmlsc"], "application/vnd.webturbo": ["wtb"], "application/vnd.wolfram.player": ["nbp"], "application/vnd.wordperfect": ["wpd"], "application/vnd.wqd": ["wqd"], "application/vnd.wt.stf": ["stf"], "application/vnd.xara": ["xar"], "application/vnd.xfdl": ["xfdl"], "application/vnd.yamaha.hv-dic": ["hvd"], "application/vnd.yamaha.hv-script": ["hvs"], "application/vnd.yamaha.hv-voice": ["hvp"], "application/vnd.yamaha.openscoreformat": ["osf"], "application/vnd.yamaha.openscoreformat.osfpvg+xml": ["osfpvg"], "application/vnd.yamaha.smaf-audio": ["saf"], "application/vnd.yamaha.smaf-phrase": ["spf"], "application/vnd.yellowriver-custom-menu": ["cmp"], "application/vnd.zul": ["zir", "zirz"], "application/vnd.zzazz.deck+xml": ["zaz"], "application/x-7z-compressed": ["7z"], "application/x-abiword": ["abw"], "application/x-ace-compressed": ["ace"], "application/x-apple-diskimage": ["*dmg"], "application/x-arj": ["arj"], "application/x-authorware-bin": ["aab", "x32", "u32", "vox"], "application/x-authorware-map": ["aam"], "application/x-authorware-seg": ["aas"], "application/x-bcpio": ["bcpio"], "application/x-bdoc": ["*bdoc"], "application/x-bittorrent": ["torrent"], "application/x-blorb": ["blb", "blorb"], "application/x-bzip": ["bz"], "application/x-bzip2": ["bz2", "boz"], "application/x-cbr": ["cbr", "cba", "cbt", "cbz", "cb7"], "application/x-cdlink": ["vcd"], "application/x-cfs-compressed": ["cfs"], "application/x-chat": ["chat"], "application/x-chess-pgn": ["pgn"], "application/x-chrome-extension": ["crx"], "application/x-cocoa": ["cco"], "application/x-conference": ["nsc"], "application/x-cpio": ["cpio"], "application/x-csh": ["csh"], "application/x-debian-package": ["*deb", "udeb"], "application/x-dgc-compressed": ["dgc"], "application/x-director": ["dir", "dcr", "dxr", "cst", "cct", "cxt", "w3d", "fgd", "swa"], "application/x-doom": ["wad"], "application/x-dtbncx+xml": ["ncx"], "application/x-dtbook+xml": ["dtb"], "application/x-dtbresource+xml": ["res"], "application/x-dvi": ["dvi"], "application/x-envoy": ["evy"], "application/x-eva": ["eva"], "application/x-font-bdf": ["bdf"], "application/x-font-ghostscript": ["gsf"], "application/x-font-linux-psf": ["psf"], "application/x-font-pcf": ["pcf"], "application/x-font-snf": ["snf"], "application/x-font-type1": ["pfa", "pfb", "pfm", "afm"], "application/x-freearc": ["arc"], "application/x-futuresplash": ["spl"], "application/x-gca-compressed": ["gca"], "application/x-glulx": ["ulx"], "application/x-gnumeric": ["gnumeric"], "application/x-gramps-xml": ["gramps"], "application/x-gtar": ["gtar"], "application/x-hdf": ["hdf"], "application/x-httpd-php": ["php"], "application/x-install-instructions": ["install"], "application/x-iso9660-image": ["*iso"], "application/x-iwork-keynote-sffkey": ["*key"], "application/x-iwork-numbers-sffnumbers": ["*numbers"], "application/x-iwork-pages-sffpages": ["*pages"], "application/x-java-archive-diff": ["jardiff"], "application/x-java-jnlp-file": ["jnlp"], "application/x-keepass2": ["kdbx"], "application/x-latex": ["latex"], "application/x-lua-bytecode": ["luac"], "application/x-lzh-compressed": ["lzh", "lha"], "application/x-makeself": ["run"], "application/x-mie": ["mie"], "application/x-mobipocket-ebook": ["prc", "mobi"], "application/x-ms-application": ["application"], "application/x-ms-shortcut": ["lnk"], "application/x-ms-wmd": ["wmd"], "application/x-ms-wmz": ["wmz"], "application/x-ms-xbap": ["xbap"], "application/x-msaccess": ["mdb"], "application/x-msbinder": ["obd"], "application/x-mscardfile": ["crd"], "application/x-msclip": ["clp"], "application/x-msdos-program": ["*exe"], "application/x-msdownload": ["*exe", "*dll", "com", "bat", "*msi"], "application/x-msmediaview": ["mvb", "m13", "m14"], "application/x-msmetafile": ["*wmf", "*wmz", "*emf", "emz"], "application/x-msmoney": ["mny"], "application/x-mspublisher": ["pub"], "application/x-msschedule": ["scd"], "application/x-msterminal": ["trm"], "application/x-mswrite": ["wri"], "application/x-netcdf": ["nc", "cdf"], "application/x-ns-proxy-autoconfig": ["pac"], "application/x-nzb": ["nzb"], "application/x-perl": ["pl", "pm"], "application/x-pilot": ["*prc", "*pdb"], "application/x-pkcs12": ["p12", "pfx"], "application/x-pkcs7-certificates": ["p7b", "spc"], "application/x-pkcs7-certreqresp": ["p7r"], "application/x-rar-compressed": ["*rar"], "application/x-redhat-package-manager": ["rpm"], "application/x-research-info-systems": ["ris"], "application/x-sea": ["sea"], "application/x-sh": ["sh"], "application/x-shar": ["shar"], "application/x-shockwave-flash": ["swf"], "application/x-silverlight-app": ["xap"], "application/x-sql": ["sql"], "application/x-stuffit": ["sit"], "application/x-stuffitx": ["sitx"], "application/x-subrip": ["srt"], "application/x-sv4cpio": ["sv4cpio"], "application/x-sv4crc": ["sv4crc"], "application/x-t3vm-image": ["t3"], "application/x-tads": ["gam"], "application/x-tar": ["tar"], "application/x-tcl": ["tcl", "tk"], "application/x-tex": ["tex"], "application/x-tex-tfm": ["tfm"], "application/x-texinfo": ["texinfo", "texi"], "application/x-tgif": ["*obj"], "application/x-ustar": ["ustar"], "application/x-virtualbox-hdd": ["hdd"], "application/x-virtualbox-ova": ["ova"], "application/x-virtualbox-ovf": ["ovf"], "application/x-virtualbox-vbox": ["vbox"], "application/x-virtualbox-vbox-extpack": ["vbox-extpack"], "application/x-virtualbox-vdi": ["vdi"], "application/x-virtualbox-vhd": ["vhd"], "application/x-virtualbox-vmdk": ["vmdk"], "application/x-wais-source": ["src"], "application/x-web-app-manifest+json": ["webapp"], "application/x-x509-ca-cert": ["der", "crt", "pem"], "application/x-xfig": ["fig"], "application/x-xliff+xml": ["*xlf"], "application/x-xpinstall": ["xpi"], "application/x-xz": ["xz"], "application/x-zmachine": ["z1", "z2", "z3", "z4", "z5", "z6", "z7", "z8"], "audio/vnd.dece.audio": ["uva", "uvva"], "audio/vnd.digital-winds": ["eol"], "audio/vnd.dra": ["dra"], "audio/vnd.dts": ["dts"], "audio/vnd.dts.hd": ["dtshd"], "audio/vnd.lucent.voice": ["lvp"], "audio/vnd.ms-playready.media.pya": ["pya"], "audio/vnd.nuera.ecelp4800": ["ecelp4800"], "audio/vnd.nuera.ecelp7470": ["ecelp7470"], "audio/vnd.nuera.ecelp9600": ["ecelp9600"], "audio/vnd.rip": ["rip"], "audio/x-aac": ["aac"], "audio/x-aiff": ["aif", "aiff", "aifc"], "audio/x-caf": ["caf"], "audio/x-flac": ["flac"], "audio/x-m4a": ["*m4a"], "audio/x-matroska": ["mka"], "audio/x-mpegurl": ["m3u"], "audio/x-ms-wax": ["wax"], "audio/x-ms-wma": ["wma"], "audio/x-pn-realaudio": ["ram", "ra"], "audio/x-pn-realaudio-plugin": ["rmp"], "audio/x-realaudio": ["*ra"], "audio/x-wav": ["*wav"], "chemical/x-cdx": ["cdx"], "chemical/x-cif": ["cif"], "chemical/x-cmdf": ["cmdf"], "chemical/x-cml": ["cml"], "chemical/x-csml": ["csml"], "chemical/x-xyz": ["xyz"], "image/prs.btif": ["btif"], "image/prs.pti": ["pti"], "image/vnd.adobe.photoshop": ["psd"], "image/vnd.airzip.accelerator.azv": ["azv"], "image/vnd.dece.graphic": ["uvi", "uvvi", "uvg", "uvvg"], "image/vnd.djvu": ["djvu", "djv"], "image/vnd.dvb.subtitle": ["*sub"], "image/vnd.dwg": ["dwg"], "image/vnd.dxf": ["dxf"], "image/vnd.fastbidsheet": ["fbs"], "image/vnd.fpx": ["fpx"], "image/vnd.fst": ["fst"], "image/vnd.fujixerox.edmics-mmr": ["mmr"], "image/vnd.fujixerox.edmics-rlc": ["rlc"], "image/vnd.microsoft.icon": ["ico"], "image/vnd.ms-dds": ["dds"], "image/vnd.ms-modi": ["mdi"], "image/vnd.ms-photo": ["wdp"], "image/vnd.net-fpx": ["npx"], "image/vnd.pco.b16": ["b16"], "image/vnd.tencent.tap": ["tap"], "image/vnd.valve.source.texture": ["vtf"], "image/vnd.wap.wbmp": ["wbmp"], "image/vnd.xiff": ["xif"], "image/vnd.zbrush.pcx": ["pcx"], "image/x-3ds": ["3ds"], "image/x-cmu-raster": ["ras"], "image/x-cmx": ["cmx"], "image/x-freehand": ["fh", "fhc", "fh4", "fh5", "fh7"], "image/x-icon": ["*ico"], "image/x-jng": ["jng"], "image/x-mrsid-image": ["sid"], "image/x-ms-bmp": ["*bmp"], "image/x-pcx": ["*pcx"], "image/x-pict": ["pic", "pct"], "image/x-portable-anymap": ["pnm"], "image/x-portable-bitmap": ["pbm"], "image/x-portable-graymap": ["pgm"], "image/x-portable-pixmap": ["ppm"], "image/x-rgb": ["rgb"], "image/x-tga": ["tga"], "image/x-xbitmap": ["xbm"], "image/x-xpixmap": ["xpm"], "image/x-xwindowdump": ["xwd"], "message/vnd.wfa.wsc": ["wsc"], "model/vnd.collada+xml": ["dae"], "model/vnd.dwf": ["dwf"], "model/vnd.gdl": ["gdl"], "model/vnd.gtw": ["gtw"], "model/vnd.mts": ["mts"], "model/vnd.opengex": ["ogex"], "model/vnd.parasolid.transmit.binary": ["x_b"], "model/vnd.parasolid.transmit.text": ["x_t"], "model/vnd.sap.vds": ["vds"], "model/vnd.usdz+zip": ["usdz"], "model/vnd.valve.source.compiled-map": ["bsp"], "model/vnd.vtu": ["vtu"], "text/prs.lines.tag": ["dsc"], "text/vnd.curl": ["curl"], "text/vnd.curl.dcurl": ["dcurl"], "text/vnd.curl.mcurl": ["mcurl"], "text/vnd.curl.scurl": ["scurl"], "text/vnd.dvb.subtitle": ["sub"], "text/vnd.fly": ["fly"], "text/vnd.fmi.flexstor": ["flx"], "text/vnd.graphviz": ["gv"], "text/vnd.in3d.3dml": ["3dml"], "text/vnd.in3d.spot": ["spot"], "text/vnd.sun.j2me.app-descriptor": ["jad"], "text/vnd.wap.wml": ["wml"], "text/vnd.wap.wmlscript": ["wmls"], "text/x-asm": ["s", "asm"], "text/x-c": ["c", "cc", "cxx", "cpp", "h", "hh", "dic"], "text/x-component": ["htc"], "text/x-fortran": ["f", "for", "f77", "f90"], "text/x-handlebars-template": ["hbs"], "text/x-java-source": ["java"], "text/x-lua": ["lua"], "text/x-markdown": ["mkd"], "text/x-nfo": ["nfo"], "text/x-opml": ["opml"], "text/x-org": ["*org"], "text/x-pascal": ["p", "pas"], "text/x-processing": ["pde"], "text/x-sass": ["sass"], "text/x-scss": ["scss"], "text/x-setext": ["etx"], "text/x-sfv": ["sfv"], "text/x-suse-ymp": ["ymp"], "text/x-uuencode": ["uu"], "text/x-vcalendar": ["vcs"], "text/x-vcard": ["vcf"], "video/vnd.dece.hd": ["uvh", "uvvh"], "video/vnd.dece.mobile": ["uvm", "uvvm"], "video/vnd.dece.pd": ["uvp", "uvvp"], "video/vnd.dece.sd": ["uvs", "uvvs"], "video/vnd.dece.video": ["uvv", "uvvv"], "video/vnd.dvb.file": ["dvb"], "video/vnd.fvt": ["fvt"], "video/vnd.mpegurl": ["mxu", "m4u"], "video/vnd.ms-playready.media.pyv": ["pyv"], "video/vnd.uvvu.mp4": ["uvu", "uvvu"], "video/vnd.vivo": ["viv"], "video/x-f4v": ["f4v"], "video/x-fli": ["fli"], "video/x-flv": ["flv"], "video/x-m4v": ["m4v"], "video/x-matroska": ["mkv", "mk3d", "mks"], "video/x-mng": ["mng"], "video/x-ms-asf": ["asf", "asx"], "video/x-ms-vob": ["vob"], "video/x-ms-wm": ["wm"], "video/x-ms-wmv": ["wmv"], "video/x-ms-wmx": ["wmx"], "video/x-ms-wvx": ["wvx"], "video/x-msvideo": ["avi"], "video/x-sgi-movie": ["movie"], "video/x-smv": ["smv"], "x-conference/x-cooltalk": ["ice"] };
+  }
+});
+
+// node_modules/mime/index.js
+var require_mime = __commonJS({
+  "node_modules/mime/index.js"(exports2, module2) {
+    "use strict";
+    var Mime = require_Mime();
+    module2.exports = new Mime(require_standard(), require_other());
+  }
+});
+
+// node_modules/entities/lib/maps/decode.json
+var require_decode = __commonJS({
+  "node_modules/entities/lib/maps/decode.json"(exports2, module2) {
+    module2.exports = { "0": 65533, "128": 8364, "130": 8218, "131": 402, "132": 8222, "133": 8230, "134": 8224, "135": 8225, "136": 710, "137": 8240, "138": 352, "139": 8249, "140": 338, "142": 381, "145": 8216, "146": 8217, "147": 8220, "148": 8221, "149": 8226, "150": 8211, "151": 8212, "152": 732, "153": 8482, "154": 353, "155": 8250, "156": 339, "158": 382, "159": 376 };
+  }
+});
+
+// node_modules/entities/lib/decode_codepoint.js
+var require_decode_codepoint = __commonJS({
+  "node_modules/entities/lib/decode_codepoint.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    var decode_json_1 = __importDefault2(require_decode());
+    var fromCodePoint = (
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      String.fromCodePoint || function(codePoint) {
+        var output = "";
+        if (codePoint > 65535) {
+          codePoint -= 65536;
+          output += String.fromCharCode(codePoint >>> 10 & 1023 | 55296);
+          codePoint = 56320 | codePoint & 1023;
+        }
+        output += String.fromCharCode(codePoint);
+        return output;
+      }
+    );
+    function decodeCodePoint(codePoint) {
+      if (codePoint >= 55296 && codePoint <= 57343 || codePoint > 1114111) {
+        return "\uFFFD";
+      }
+      if (codePoint in decode_json_1.default) {
+        codePoint = decode_json_1.default[codePoint];
+      }
+      return fromCodePoint(codePoint);
+    }
+    exports2.default = decodeCodePoint;
+  }
+});
+
+// node_modules/entities/lib/maps/entities.json
+var require_entities = __commonJS({
+  "node_modules/entities/lib/maps/entities.json"(exports2, module2) {
+    module2.exports = { Aacute: "\xC1", aacute: "\xE1", Abreve: "\u0102", abreve: "\u0103", ac: "\u223E", acd: "\u223F", acE: "\u223E\u0333", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", Acy: "\u0410", acy: "\u0430", AElig: "\xC6", aelig: "\xE6", af: "\u2061", Afr: "\u{1D504}", afr: "\u{1D51E}", Agrave: "\xC0", agrave: "\xE0", alefsym: "\u2135", aleph: "\u2135", Alpha: "\u0391", alpha: "\u03B1", Amacr: "\u0100", amacr: "\u0101", amalg: "\u2A3F", amp: "&", AMP: "&", andand: "\u2A55", And: "\u2A53", and: "\u2227", andd: "\u2A5C", andslope: "\u2A58", andv: "\u2A5A", ang: "\u2220", ange: "\u29A4", angle: "\u2220", angmsdaa: "\u29A8", angmsdab: "\u29A9", angmsdac: "\u29AA", angmsdad: "\u29AB", angmsdae: "\u29AC", angmsdaf: "\u29AD", angmsdag: "\u29AE", angmsdah: "\u29AF", angmsd: "\u2221", angrt: "\u221F", angrtvb: "\u22BE", angrtvbd: "\u299D", angsph: "\u2222", angst: "\xC5", angzarr: "\u237C", Aogon: "\u0104", aogon: "\u0105", Aopf: "\u{1D538}", aopf: "\u{1D552}", apacir: "\u2A6F", ap: "\u2248", apE: "\u2A70", ape: "\u224A", apid: "\u224B", apos: "'", ApplyFunction: "\u2061", approx: "\u2248", approxeq: "\u224A", Aring: "\xC5", aring: "\xE5", Ascr: "\u{1D49C}", ascr: "\u{1D4B6}", Assign: "\u2254", ast: "*", asymp: "\u2248", asympeq: "\u224D", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", awconint: "\u2233", awint: "\u2A11", backcong: "\u224C", backepsilon: "\u03F6", backprime: "\u2035", backsim: "\u223D", backsimeq: "\u22CD", Backslash: "\u2216", Barv: "\u2AE7", barvee: "\u22BD", barwed: "\u2305", Barwed: "\u2306", barwedge: "\u2305", bbrk: "\u23B5", bbrktbrk: "\u23B6", bcong: "\u224C", Bcy: "\u0411", bcy: "\u0431", bdquo: "\u201E", becaus: "\u2235", because: "\u2235", Because: "\u2235", bemptyv: "\u29B0", bepsi: "\u03F6", bernou: "\u212C", Bernoullis: "\u212C", Beta: "\u0392", beta: "\u03B2", beth: "\u2136", between: "\u226C", Bfr: "\u{1D505}", bfr: "\u{1D51F}", bigcap: "\u22C2", bigcirc: "\u25EF", bigcup: "\u22C3", bigodot: "\u2A00", bigoplus: "\u2A01", bigotimes: "\u2A02", bigsqcup: "\u2A06", bigstar: "\u2605", bigtriangledown: "\u25BD", bigtriangleup: "\u25B3", biguplus: "\u2A04", bigvee: "\u22C1", bigwedge: "\u22C0", bkarow: "\u290D", blacklozenge: "\u29EB", blacksquare: "\u25AA", blacktriangle: "\u25B4", blacktriangledown: "\u25BE", blacktriangleleft: "\u25C2", blacktriangleright: "\u25B8", blank: "\u2423", blk12: "\u2592", blk14: "\u2591", blk34: "\u2593", block: "\u2588", bne: "=\u20E5", bnequiv: "\u2261\u20E5", bNot: "\u2AED", bnot: "\u2310", Bopf: "\u{1D539}", bopf: "\u{1D553}", bot: "\u22A5", bottom: "\u22A5", bowtie: "\u22C8", boxbox: "\u29C9", boxdl: "\u2510", boxdL: "\u2555", boxDl: "\u2556", boxDL: "\u2557", boxdr: "\u250C", boxdR: "\u2552", boxDr: "\u2553", boxDR: "\u2554", boxh: "\u2500", boxH: "\u2550", boxhd: "\u252C", boxHd: "\u2564", boxhD: "\u2565", boxHD: "\u2566", boxhu: "\u2534", boxHu: "\u2567", boxhU: "\u2568", boxHU: "\u2569", boxminus: "\u229F", boxplus: "\u229E", boxtimes: "\u22A0", boxul: "\u2518", boxuL: "\u255B", boxUl: "\u255C", boxUL: "\u255D", boxur: "\u2514", boxuR: "\u2558", boxUr: "\u2559", boxUR: "\u255A", boxv: "\u2502", boxV: "\u2551", boxvh: "\u253C", boxvH: "\u256A", boxVh: "\u256B", boxVH: "\u256C", boxvl: "\u2524", boxvL: "\u2561", boxVl: "\u2562", boxVL: "\u2563", boxvr: "\u251C", boxvR: "\u255E", boxVr: "\u255F", boxVR: "\u2560", bprime: "\u2035", breve: "\u02D8", Breve: "\u02D8", brvbar: "\xA6", bscr: "\u{1D4B7}", Bscr: "\u212C", bsemi: "\u204F", bsim: "\u223D", bsime: "\u22CD", bsolb: "\u29C5", bsol: "\\", bsolhsub: "\u27C8", bull: "\u2022", bullet: "\u2022", bump: "\u224E", bumpE: "\u2AAE", bumpe: "\u224F", Bumpeq: "\u224E", bumpeq: "\u224F", Cacute: "\u0106", cacute: "\u0107", capand: "\u2A44", capbrcup: "\u2A49", capcap: "\u2A4B", cap: "\u2229", Cap: "\u22D2", capcup: "\u2A47", capdot: "\u2A40", CapitalDifferentialD: "\u2145", caps: "\u2229\uFE00", caret: "\u2041", caron: "\u02C7", Cayleys: "\u212D", ccaps: "\u2A4D", Ccaron: "\u010C", ccaron: "\u010D", Ccedil: "\xC7", ccedil: "\xE7", Ccirc: "\u0108", ccirc: "\u0109", Cconint: "\u2230", ccups: "\u2A4C", ccupssm: "\u2A50", Cdot: "\u010A", cdot: "\u010B", cedil: "\xB8", Cedilla: "\xB8", cemptyv: "\u29B2", cent: "\xA2", centerdot: "\xB7", CenterDot: "\xB7", cfr: "\u{1D520}", Cfr: "\u212D", CHcy: "\u0427", chcy: "\u0447", check: "\u2713", checkmark: "\u2713", Chi: "\u03A7", chi: "\u03C7", circ: "\u02C6", circeq: "\u2257", circlearrowleft: "\u21BA", circlearrowright: "\u21BB", circledast: "\u229B", circledcirc: "\u229A", circleddash: "\u229D", CircleDot: "\u2299", circledR: "\xAE", circledS: "\u24C8", CircleMinus: "\u2296", CirclePlus: "\u2295", CircleTimes: "\u2297", cir: "\u25CB", cirE: "\u29C3", cire: "\u2257", cirfnint: "\u2A10", cirmid: "\u2AEF", cirscir: "\u29C2", ClockwiseContourIntegral: "\u2232", CloseCurlyDoubleQuote: "\u201D", CloseCurlyQuote: "\u2019", clubs: "\u2663", clubsuit: "\u2663", colon: ":", Colon: "\u2237", Colone: "\u2A74", colone: "\u2254", coloneq: "\u2254", comma: ",", commat: "@", comp: "\u2201", compfn: "\u2218", complement: "\u2201", complexes: "\u2102", cong: "\u2245", congdot: "\u2A6D", Congruent: "\u2261", conint: "\u222E", Conint: "\u222F", ContourIntegral: "\u222E", copf: "\u{1D554}", Copf: "\u2102", coprod: "\u2210", Coproduct: "\u2210", copy: "\xA9", COPY: "\xA9", copysr: "\u2117", CounterClockwiseContourIntegral: "\u2233", crarr: "\u21B5", cross: "\u2717", Cross: "\u2A2F", Cscr: "\u{1D49E}", cscr: "\u{1D4B8}", csub: "\u2ACF", csube: "\u2AD1", csup: "\u2AD0", csupe: "\u2AD2", ctdot: "\u22EF", cudarrl: "\u2938", cudarrr: "\u2935", cuepr: "\u22DE", cuesc: "\u22DF", cularr: "\u21B6", cularrp: "\u293D", cupbrcap: "\u2A48", cupcap: "\u2A46", CupCap: "\u224D", cup: "\u222A", Cup: "\u22D3", cupcup: "\u2A4A", cupdot: "\u228D", cupor: "\u2A45", cups: "\u222A\uFE00", curarr: "\u21B7", curarrm: "\u293C", curlyeqprec: "\u22DE", curlyeqsucc: "\u22DF", curlyvee: "\u22CE", curlywedge: "\u22CF", curren: "\xA4", curvearrowleft: "\u21B6", curvearrowright: "\u21B7", cuvee: "\u22CE", cuwed: "\u22CF", cwconint: "\u2232", cwint: "\u2231", cylcty: "\u232D", dagger: "\u2020", Dagger: "\u2021", daleth: "\u2138", darr: "\u2193", Darr: "\u21A1", dArr: "\u21D3", dash: "\u2010", Dashv: "\u2AE4", dashv: "\u22A3", dbkarow: "\u290F", dblac: "\u02DD", Dcaron: "\u010E", dcaron: "\u010F", Dcy: "\u0414", dcy: "\u0434", ddagger: "\u2021", ddarr: "\u21CA", DD: "\u2145", dd: "\u2146", DDotrahd: "\u2911", ddotseq: "\u2A77", deg: "\xB0", Del: "\u2207", Delta: "\u0394", delta: "\u03B4", demptyv: "\u29B1", dfisht: "\u297F", Dfr: "\u{1D507}", dfr: "\u{1D521}", dHar: "\u2965", dharl: "\u21C3", dharr: "\u21C2", DiacriticalAcute: "\xB4", DiacriticalDot: "\u02D9", DiacriticalDoubleAcute: "\u02DD", DiacriticalGrave: "`", DiacriticalTilde: "\u02DC", diam: "\u22C4", diamond: "\u22C4", Diamond: "\u22C4", diamondsuit: "\u2666", diams: "\u2666", die: "\xA8", DifferentialD: "\u2146", digamma: "\u03DD", disin: "\u22F2", div: "\xF7", divide: "\xF7", divideontimes: "\u22C7", divonx: "\u22C7", DJcy: "\u0402", djcy: "\u0452", dlcorn: "\u231E", dlcrop: "\u230D", dollar: "$", Dopf: "\u{1D53B}", dopf: "\u{1D555}", Dot: "\xA8", dot: "\u02D9", DotDot: "\u20DC", doteq: "\u2250", doteqdot: "\u2251", DotEqual: "\u2250", dotminus: "\u2238", dotplus: "\u2214", dotsquare: "\u22A1", doublebarwedge: "\u2306", DoubleContourIntegral: "\u222F", DoubleDot: "\xA8", DoubleDownArrow: "\u21D3", DoubleLeftArrow: "\u21D0", DoubleLeftRightArrow: "\u21D4", DoubleLeftTee: "\u2AE4", DoubleLongLeftArrow: "\u27F8", DoubleLongLeftRightArrow: "\u27FA", DoubleLongRightArrow: "\u27F9", DoubleRightArrow: "\u21D2", DoubleRightTee: "\u22A8", DoubleUpArrow: "\u21D1", DoubleUpDownArrow: "\u21D5", DoubleVerticalBar: "\u2225", DownArrowBar: "\u2913", downarrow: "\u2193", DownArrow: "\u2193", Downarrow: "\u21D3", DownArrowUpArrow: "\u21F5", DownBreve: "\u0311", downdownarrows: "\u21CA", downharpoonleft: "\u21C3", downharpoonright: "\u21C2", DownLeftRightVector: "\u2950", DownLeftTeeVector: "\u295E", DownLeftVectorBar: "\u2956", DownLeftVector: "\u21BD", DownRightTeeVector: "\u295F", DownRightVectorBar: "\u2957", DownRightVector: "\u21C1", DownTeeArrow: "\u21A7", DownTee: "\u22A4", drbkarow: "\u2910", drcorn: "\u231F", drcrop: "\u230C", Dscr: "\u{1D49F}", dscr: "\u{1D4B9}", DScy: "\u0405", dscy: "\u0455", dsol: "\u29F6", Dstrok: "\u0110", dstrok: "\u0111", dtdot: "\u22F1", dtri: "\u25BF", dtrif: "\u25BE", duarr: "\u21F5", duhar: "\u296F", dwangle: "\u29A6", DZcy: "\u040F", dzcy: "\u045F", dzigrarr: "\u27FF", Eacute: "\xC9", eacute: "\xE9", easter: "\u2A6E", Ecaron: "\u011A", ecaron: "\u011B", Ecirc: "\xCA", ecirc: "\xEA", ecir: "\u2256", ecolon: "\u2255", Ecy: "\u042D", ecy: "\u044D", eDDot: "\u2A77", Edot: "\u0116", edot: "\u0117", eDot: "\u2251", ee: "\u2147", efDot: "\u2252", Efr: "\u{1D508}", efr: "\u{1D522}", eg: "\u2A9A", Egrave: "\xC8", egrave: "\xE8", egs: "\u2A96", egsdot: "\u2A98", el: "\u2A99", Element: "\u2208", elinters: "\u23E7", ell: "\u2113", els: "\u2A95", elsdot: "\u2A97", Emacr: "\u0112", emacr: "\u0113", empty: "\u2205", emptyset: "\u2205", EmptySmallSquare: "\u25FB", emptyv: "\u2205", EmptyVerySmallSquare: "\u25AB", emsp13: "\u2004", emsp14: "\u2005", emsp: "\u2003", ENG: "\u014A", eng: "\u014B", ensp: "\u2002", Eogon: "\u0118", eogon: "\u0119", Eopf: "\u{1D53C}", eopf: "\u{1D556}", epar: "\u22D5", eparsl: "\u29E3", eplus: "\u2A71", epsi: "\u03B5", Epsilon: "\u0395", epsilon: "\u03B5", epsiv: "\u03F5", eqcirc: "\u2256", eqcolon: "\u2255", eqsim: "\u2242", eqslantgtr: "\u2A96", eqslantless: "\u2A95", Equal: "\u2A75", equals: "=", EqualTilde: "\u2242", equest: "\u225F", Equilibrium: "\u21CC", equiv: "\u2261", equivDD: "\u2A78", eqvparsl: "\u29E5", erarr: "\u2971", erDot: "\u2253", escr: "\u212F", Escr: "\u2130", esdot: "\u2250", Esim: "\u2A73", esim: "\u2242", Eta: "\u0397", eta: "\u03B7", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", euro: "\u20AC", excl: "!", exist: "\u2203", Exists: "\u2203", expectation: "\u2130", exponentiale: "\u2147", ExponentialE: "\u2147", fallingdotseq: "\u2252", Fcy: "\u0424", fcy: "\u0444", female: "\u2640", ffilig: "\uFB03", fflig: "\uFB00", ffllig: "\uFB04", Ffr: "\u{1D509}", ffr: "\u{1D523}", filig: "\uFB01", FilledSmallSquare: "\u25FC", FilledVerySmallSquare: "\u25AA", fjlig: "fj", flat: "\u266D", fllig: "\uFB02", fltns: "\u25B1", fnof: "\u0192", Fopf: "\u{1D53D}", fopf: "\u{1D557}", forall: "\u2200", ForAll: "\u2200", fork: "\u22D4", forkv: "\u2AD9", Fouriertrf: "\u2131", fpartint: "\u2A0D", frac12: "\xBD", frac13: "\u2153", frac14: "\xBC", frac15: "\u2155", frac16: "\u2159", frac18: "\u215B", frac23: "\u2154", frac25: "\u2156", frac34: "\xBE", frac35: "\u2157", frac38: "\u215C", frac45: "\u2158", frac56: "\u215A", frac58: "\u215D", frac78: "\u215E", frasl: "\u2044", frown: "\u2322", fscr: "\u{1D4BB}", Fscr: "\u2131", gacute: "\u01F5", Gamma: "\u0393", gamma: "\u03B3", Gammad: "\u03DC", gammad: "\u03DD", gap: "\u2A86", Gbreve: "\u011E", gbreve: "\u011F", Gcedil: "\u0122", Gcirc: "\u011C", gcirc: "\u011D", Gcy: "\u0413", gcy: "\u0433", Gdot: "\u0120", gdot: "\u0121", ge: "\u2265", gE: "\u2267", gEl: "\u2A8C", gel: "\u22DB", geq: "\u2265", geqq: "\u2267", geqslant: "\u2A7E", gescc: "\u2AA9", ges: "\u2A7E", gesdot: "\u2A80", gesdoto: "\u2A82", gesdotol: "\u2A84", gesl: "\u22DB\uFE00", gesles: "\u2A94", Gfr: "\u{1D50A}", gfr: "\u{1D524}", gg: "\u226B", Gg: "\u22D9", ggg: "\u22D9", gimel: "\u2137", GJcy: "\u0403", gjcy: "\u0453", gla: "\u2AA5", gl: "\u2277", glE: "\u2A92", glj: "\u2AA4", gnap: "\u2A8A", gnapprox: "\u2A8A", gne: "\u2A88", gnE: "\u2269", gneq: "\u2A88", gneqq: "\u2269", gnsim: "\u22E7", Gopf: "\u{1D53E}", gopf: "\u{1D558}", grave: "`", GreaterEqual: "\u2265", GreaterEqualLess: "\u22DB", GreaterFullEqual: "\u2267", GreaterGreater: "\u2AA2", GreaterLess: "\u2277", GreaterSlantEqual: "\u2A7E", GreaterTilde: "\u2273", Gscr: "\u{1D4A2}", gscr: "\u210A", gsim: "\u2273", gsime: "\u2A8E", gsiml: "\u2A90", gtcc: "\u2AA7", gtcir: "\u2A7A", gt: ">", GT: ">", Gt: "\u226B", gtdot: "\u22D7", gtlPar: "\u2995", gtquest: "\u2A7C", gtrapprox: "\u2A86", gtrarr: "\u2978", gtrdot: "\u22D7", gtreqless: "\u22DB", gtreqqless: "\u2A8C", gtrless: "\u2277", gtrsim: "\u2273", gvertneqq: "\u2269\uFE00", gvnE: "\u2269\uFE00", Hacek: "\u02C7", hairsp: "\u200A", half: "\xBD", hamilt: "\u210B", HARDcy: "\u042A", hardcy: "\u044A", harrcir: "\u2948", harr: "\u2194", hArr: "\u21D4", harrw: "\u21AD", Hat: "^", hbar: "\u210F", Hcirc: "\u0124", hcirc: "\u0125", hearts: "\u2665", heartsuit: "\u2665", hellip: "\u2026", hercon: "\u22B9", hfr: "\u{1D525}", Hfr: "\u210C", HilbertSpace: "\u210B", hksearow: "\u2925", hkswarow: "\u2926", hoarr: "\u21FF", homtht: "\u223B", hookleftarrow: "\u21A9", hookrightarrow: "\u21AA", hopf: "\u{1D559}", Hopf: "\u210D", horbar: "\u2015", HorizontalLine: "\u2500", hscr: "\u{1D4BD}", Hscr: "\u210B", hslash: "\u210F", Hstrok: "\u0126", hstrok: "\u0127", HumpDownHump: "\u224E", HumpEqual: "\u224F", hybull: "\u2043", hyphen: "\u2010", Iacute: "\xCD", iacute: "\xED", ic: "\u2063", Icirc: "\xCE", icirc: "\xEE", Icy: "\u0418", icy: "\u0438", Idot: "\u0130", IEcy: "\u0415", iecy: "\u0435", iexcl: "\xA1", iff: "\u21D4", ifr: "\u{1D526}", Ifr: "\u2111", Igrave: "\xCC", igrave: "\xEC", ii: "\u2148", iiiint: "\u2A0C", iiint: "\u222D", iinfin: "\u29DC", iiota: "\u2129", IJlig: "\u0132", ijlig: "\u0133", Imacr: "\u012A", imacr: "\u012B", image: "\u2111", ImaginaryI: "\u2148", imagline: "\u2110", imagpart: "\u2111", imath: "\u0131", Im: "\u2111", imof: "\u22B7", imped: "\u01B5", Implies: "\u21D2", incare: "\u2105", in: "\u2208", infin: "\u221E", infintie: "\u29DD", inodot: "\u0131", intcal: "\u22BA", int: "\u222B", Int: "\u222C", integers: "\u2124", Integral: "\u222B", intercal: "\u22BA", Intersection: "\u22C2", intlarhk: "\u2A17", intprod: "\u2A3C", InvisibleComma: "\u2063", InvisibleTimes: "\u2062", IOcy: "\u0401", iocy: "\u0451", Iogon: "\u012E", iogon: "\u012F", Iopf: "\u{1D540}", iopf: "\u{1D55A}", Iota: "\u0399", iota: "\u03B9", iprod: "\u2A3C", iquest: "\xBF", iscr: "\u{1D4BE}", Iscr: "\u2110", isin: "\u2208", isindot: "\u22F5", isinE: "\u22F9", isins: "\u22F4", isinsv: "\u22F3", isinv: "\u2208", it: "\u2062", Itilde: "\u0128", itilde: "\u0129", Iukcy: "\u0406", iukcy: "\u0456", Iuml: "\xCF", iuml: "\xEF", Jcirc: "\u0134", jcirc: "\u0135", Jcy: "\u0419", jcy: "\u0439", Jfr: "\u{1D50D}", jfr: "\u{1D527}", jmath: "\u0237", Jopf: "\u{1D541}", jopf: "\u{1D55B}", Jscr: "\u{1D4A5}", jscr: "\u{1D4BF}", Jsercy: "\u0408", jsercy: "\u0458", Jukcy: "\u0404", jukcy: "\u0454", Kappa: "\u039A", kappa: "\u03BA", kappav: "\u03F0", Kcedil: "\u0136", kcedil: "\u0137", Kcy: "\u041A", kcy: "\u043A", Kfr: "\u{1D50E}", kfr: "\u{1D528}", kgreen: "\u0138", KHcy: "\u0425", khcy: "\u0445", KJcy: "\u040C", kjcy: "\u045C", Kopf: "\u{1D542}", kopf: "\u{1D55C}", Kscr: "\u{1D4A6}", kscr: "\u{1D4C0}", lAarr: "\u21DA", Lacute: "\u0139", lacute: "\u013A", laemptyv: "\u29B4", lagran: "\u2112", Lambda: "\u039B", lambda: "\u03BB", lang: "\u27E8", Lang: "\u27EA", langd: "\u2991", langle: "\u27E8", lap: "\u2A85", Laplacetrf: "\u2112", laquo: "\xAB", larrb: "\u21E4", larrbfs: "\u291F", larr: "\u2190", Larr: "\u219E", lArr: "\u21D0", larrfs: "\u291D", larrhk: "\u21A9", larrlp: "\u21AB", larrpl: "\u2939", larrsim: "\u2973", larrtl: "\u21A2", latail: "\u2919", lAtail: "\u291B", lat: "\u2AAB", late: "\u2AAD", lates: "\u2AAD\uFE00", lbarr: "\u290C", lBarr: "\u290E", lbbrk: "\u2772", lbrace: "{", lbrack: "[", lbrke: "\u298B", lbrksld: "\u298F", lbrkslu: "\u298D", Lcaron: "\u013D", lcaron: "\u013E", Lcedil: "\u013B", lcedil: "\u013C", lceil: "\u2308", lcub: "{", Lcy: "\u041B", lcy: "\u043B", ldca: "\u2936", ldquo: "\u201C", ldquor: "\u201E", ldrdhar: "\u2967", ldrushar: "\u294B", ldsh: "\u21B2", le: "\u2264", lE: "\u2266", LeftAngleBracket: "\u27E8", LeftArrowBar: "\u21E4", leftarrow: "\u2190", LeftArrow: "\u2190", Leftarrow: "\u21D0", LeftArrowRightArrow: "\u21C6", leftarrowtail: "\u21A2", LeftCeiling: "\u2308", LeftDoubleBracket: "\u27E6", LeftDownTeeVector: "\u2961", LeftDownVectorBar: "\u2959", LeftDownVector: "\u21C3", LeftFloor: "\u230A", leftharpoondown: "\u21BD", leftharpoonup: "\u21BC", leftleftarrows: "\u21C7", leftrightarrow: "\u2194", LeftRightArrow: "\u2194", Leftrightarrow: "\u21D4", leftrightarrows: "\u21C6", leftrightharpoons: "\u21CB", leftrightsquigarrow: "\u21AD", LeftRightVector: "\u294E", LeftTeeArrow: "\u21A4", LeftTee: "\u22A3", LeftTeeVector: "\u295A", leftthreetimes: "\u22CB", LeftTriangleBar: "\u29CF", LeftTriangle: "\u22B2", LeftTriangleEqual: "\u22B4", LeftUpDownVector: "\u2951", LeftUpTeeVector: "\u2960", LeftUpVectorBar: "\u2958", LeftUpVector: "\u21BF", LeftVectorBar: "\u2952", LeftVector: "\u21BC", lEg: "\u2A8B", leg: "\u22DA", leq: "\u2264", leqq: "\u2266", leqslant: "\u2A7D", lescc: "\u2AA8", les: "\u2A7D", lesdot: "\u2A7F", lesdoto: "\u2A81", lesdotor: "\u2A83", lesg: "\u22DA\uFE00", lesges: "\u2A93", lessapprox: "\u2A85", lessdot: "\u22D6", lesseqgtr: "\u22DA", lesseqqgtr: "\u2A8B", LessEqualGreater: "\u22DA", LessFullEqual: "\u2266", LessGreater: "\u2276", lessgtr: "\u2276", LessLess: "\u2AA1", lesssim: "\u2272", LessSlantEqual: "\u2A7D", LessTilde: "\u2272", lfisht: "\u297C", lfloor: "\u230A", Lfr: "\u{1D50F}", lfr: "\u{1D529}", lg: "\u2276", lgE: "\u2A91", lHar: "\u2962", lhard: "\u21BD", lharu: "\u21BC", lharul: "\u296A", lhblk: "\u2584", LJcy: "\u0409", ljcy: "\u0459", llarr: "\u21C7", ll: "\u226A", Ll: "\u22D8", llcorner: "\u231E", Lleftarrow: "\u21DA", llhard: "\u296B", lltri: "\u25FA", Lmidot: "\u013F", lmidot: "\u0140", lmoustache: "\u23B0", lmoust: "\u23B0", lnap: "\u2A89", lnapprox: "\u2A89", lne: "\u2A87", lnE: "\u2268", lneq: "\u2A87", lneqq: "\u2268", lnsim: "\u22E6", loang: "\u27EC", loarr: "\u21FD", lobrk: "\u27E6", longleftarrow: "\u27F5", LongLeftArrow: "\u27F5", Longleftarrow: "\u27F8", longleftrightarrow: "\u27F7", LongLeftRightArrow: "\u27F7", Longleftrightarrow: "\u27FA", longmapsto: "\u27FC", longrightarrow: "\u27F6", LongRightArrow: "\u27F6", Longrightarrow: "\u27F9", looparrowleft: "\u21AB", looparrowright: "\u21AC", lopar: "\u2985", Lopf: "\u{1D543}", lopf: "\u{1D55D}", loplus: "\u2A2D", lotimes: "\u2A34", lowast: "\u2217", lowbar: "_", LowerLeftArrow: "\u2199", LowerRightArrow: "\u2198", loz: "\u25CA", lozenge: "\u25CA", lozf: "\u29EB", lpar: "(", lparlt: "\u2993", lrarr: "\u21C6", lrcorner: "\u231F", lrhar: "\u21CB", lrhard: "\u296D", lrm: "\u200E", lrtri: "\u22BF", lsaquo: "\u2039", lscr: "\u{1D4C1}", Lscr: "\u2112", lsh: "\u21B0", Lsh: "\u21B0", lsim: "\u2272", lsime: "\u2A8D", lsimg: "\u2A8F", lsqb: "[", lsquo: "\u2018", lsquor: "\u201A", Lstrok: "\u0141", lstrok: "\u0142", ltcc: "\u2AA6", ltcir: "\u2A79", lt: "<", LT: "<", Lt: "\u226A", ltdot: "\u22D6", lthree: "\u22CB", ltimes: "\u22C9", ltlarr: "\u2976", ltquest: "\u2A7B", ltri: "\u25C3", ltrie: "\u22B4", ltrif: "\u25C2", ltrPar: "\u2996", lurdshar: "\u294A", luruhar: "\u2966", lvertneqq: "\u2268\uFE00", lvnE: "\u2268\uFE00", macr: "\xAF", male: "\u2642", malt: "\u2720", maltese: "\u2720", Map: "\u2905", map: "\u21A6", mapsto: "\u21A6", mapstodown: "\u21A7", mapstoleft: "\u21A4", mapstoup: "\u21A5", marker: "\u25AE", mcomma: "\u2A29", Mcy: "\u041C", mcy: "\u043C", mdash: "\u2014", mDDot: "\u223A", measuredangle: "\u2221", MediumSpace: "\u205F", Mellintrf: "\u2133", Mfr: "\u{1D510}", mfr: "\u{1D52A}", mho: "\u2127", micro: "\xB5", midast: "*", midcir: "\u2AF0", mid: "\u2223", middot: "\xB7", minusb: "\u229F", minus: "\u2212", minusd: "\u2238", minusdu: "\u2A2A", MinusPlus: "\u2213", mlcp: "\u2ADB", mldr: "\u2026", mnplus: "\u2213", models: "\u22A7", Mopf: "\u{1D544}", mopf: "\u{1D55E}", mp: "\u2213", mscr: "\u{1D4C2}", Mscr: "\u2133", mstpos: "\u223E", Mu: "\u039C", mu: "\u03BC", multimap: "\u22B8", mumap: "\u22B8", nabla: "\u2207", Nacute: "\u0143", nacute: "\u0144", nang: "\u2220\u20D2", nap: "\u2249", napE: "\u2A70\u0338", napid: "\u224B\u0338", napos: "\u0149", napprox: "\u2249", natural: "\u266E", naturals: "\u2115", natur: "\u266E", nbsp: "\xA0", nbump: "\u224E\u0338", nbumpe: "\u224F\u0338", ncap: "\u2A43", Ncaron: "\u0147", ncaron: "\u0148", Ncedil: "\u0145", ncedil: "\u0146", ncong: "\u2247", ncongdot: "\u2A6D\u0338", ncup: "\u2A42", Ncy: "\u041D", ncy: "\u043D", ndash: "\u2013", nearhk: "\u2924", nearr: "\u2197", neArr: "\u21D7", nearrow: "\u2197", ne: "\u2260", nedot: "\u2250\u0338", NegativeMediumSpace: "\u200B", NegativeThickSpace: "\u200B", NegativeThinSpace: "\u200B", NegativeVeryThinSpace: "\u200B", nequiv: "\u2262", nesear: "\u2928", nesim: "\u2242\u0338", NestedGreaterGreater: "\u226B", NestedLessLess: "\u226A", NewLine: "\n", nexist: "\u2204", nexists: "\u2204", Nfr: "\u{1D511}", nfr: "\u{1D52B}", ngE: "\u2267\u0338", nge: "\u2271", ngeq: "\u2271", ngeqq: "\u2267\u0338", ngeqslant: "\u2A7E\u0338", nges: "\u2A7E\u0338", nGg: "\u22D9\u0338", ngsim: "\u2275", nGt: "\u226B\u20D2", ngt: "\u226F", ngtr: "\u226F", nGtv: "\u226B\u0338", nharr: "\u21AE", nhArr: "\u21CE", nhpar: "\u2AF2", ni: "\u220B", nis: "\u22FC", nisd: "\u22FA", niv: "\u220B", NJcy: "\u040A", njcy: "\u045A", nlarr: "\u219A", nlArr: "\u21CD", nldr: "\u2025", nlE: "\u2266\u0338", nle: "\u2270", nleftarrow: "\u219A", nLeftarrow: "\u21CD", nleftrightarrow: "\u21AE", nLeftrightarrow: "\u21CE", nleq: "\u2270", nleqq: "\u2266\u0338", nleqslant: "\u2A7D\u0338", nles: "\u2A7D\u0338", nless: "\u226E", nLl: "\u22D8\u0338", nlsim: "\u2274", nLt: "\u226A\u20D2", nlt: "\u226E", nltri: "\u22EA", nltrie: "\u22EC", nLtv: "\u226A\u0338", nmid: "\u2224", NoBreak: "\u2060", NonBreakingSpace: "\xA0", nopf: "\u{1D55F}", Nopf: "\u2115", Not: "\u2AEC", not: "\xAC", NotCongruent: "\u2262", NotCupCap: "\u226D", NotDoubleVerticalBar: "\u2226", NotElement: "\u2209", NotEqual: "\u2260", NotEqualTilde: "\u2242\u0338", NotExists: "\u2204", NotGreater: "\u226F", NotGreaterEqual: "\u2271", NotGreaterFullEqual: "\u2267\u0338", NotGreaterGreater: "\u226B\u0338", NotGreaterLess: "\u2279", NotGreaterSlantEqual: "\u2A7E\u0338", NotGreaterTilde: "\u2275", NotHumpDownHump: "\u224E\u0338", NotHumpEqual: "\u224F\u0338", notin: "\u2209", notindot: "\u22F5\u0338", notinE: "\u22F9\u0338", notinva: "\u2209", notinvb: "\u22F7", notinvc: "\u22F6", NotLeftTriangleBar: "\u29CF\u0338", NotLeftTriangle: "\u22EA", NotLeftTriangleEqual: "\u22EC", NotLess: "\u226E", NotLessEqual: "\u2270", NotLessGreater: "\u2278", NotLessLess: "\u226A\u0338", NotLessSlantEqual: "\u2A7D\u0338", NotLessTilde: "\u2274", NotNestedGreaterGreater: "\u2AA2\u0338", NotNestedLessLess: "\u2AA1\u0338", notni: "\u220C", notniva: "\u220C", notnivb: "\u22FE", notnivc: "\u22FD", NotPrecedes: "\u2280", NotPrecedesEqual: "\u2AAF\u0338", NotPrecedesSlantEqual: "\u22E0", NotReverseElement: "\u220C", NotRightTriangleBar: "\u29D0\u0338", NotRightTriangle: "\u22EB", NotRightTriangleEqual: "\u22ED", NotSquareSubset: "\u228F\u0338", NotSquareSubsetEqual: "\u22E2", NotSquareSuperset: "\u2290\u0338", NotSquareSupersetEqual: "\u22E3", NotSubset: "\u2282\u20D2", NotSubsetEqual: "\u2288", NotSucceeds: "\u2281", NotSucceedsEqual: "\u2AB0\u0338", NotSucceedsSlantEqual: "\u22E1", NotSucceedsTilde: "\u227F\u0338", NotSuperset: "\u2283\u20D2", NotSupersetEqual: "\u2289", NotTilde: "\u2241", NotTildeEqual: "\u2244", NotTildeFullEqual: "\u2247", NotTildeTilde: "\u2249", NotVerticalBar: "\u2224", nparallel: "\u2226", npar: "\u2226", nparsl: "\u2AFD\u20E5", npart: "\u2202\u0338", npolint: "\u2A14", npr: "\u2280", nprcue: "\u22E0", nprec: "\u2280", npreceq: "\u2AAF\u0338", npre: "\u2AAF\u0338", nrarrc: "\u2933\u0338", nrarr: "\u219B", nrArr: "\u21CF", nrarrw: "\u219D\u0338", nrightarrow: "\u219B", nRightarrow: "\u21CF", nrtri: "\u22EB", nrtrie: "\u22ED", nsc: "\u2281", nsccue: "\u22E1", nsce: "\u2AB0\u0338", Nscr: "\u{1D4A9}", nscr: "\u{1D4C3}", nshortmid: "\u2224", nshortparallel: "\u2226", nsim: "\u2241", nsime: "\u2244", nsimeq: "\u2244", nsmid: "\u2224", nspar: "\u2226", nsqsube: "\u22E2", nsqsupe: "\u22E3", nsub: "\u2284", nsubE: "\u2AC5\u0338", nsube: "\u2288", nsubset: "\u2282\u20D2", nsubseteq: "\u2288", nsubseteqq: "\u2AC5\u0338", nsucc: "\u2281", nsucceq: "\u2AB0\u0338", nsup: "\u2285", nsupE: "\u2AC6\u0338", nsupe: "\u2289", nsupset: "\u2283\u20D2", nsupseteq: "\u2289", nsupseteqq: "\u2AC6\u0338", ntgl: "\u2279", Ntilde: "\xD1", ntilde: "\xF1", ntlg: "\u2278", ntriangleleft: "\u22EA", ntrianglelefteq: "\u22EC", ntriangleright: "\u22EB", ntrianglerighteq: "\u22ED", Nu: "\u039D", nu: "\u03BD", num: "#", numero: "\u2116", numsp: "\u2007", nvap: "\u224D\u20D2", nvdash: "\u22AC", nvDash: "\u22AD", nVdash: "\u22AE", nVDash: "\u22AF", nvge: "\u2265\u20D2", nvgt: ">\u20D2", nvHarr: "\u2904", nvinfin: "\u29DE", nvlArr: "\u2902", nvle: "\u2264\u20D2", nvlt: "<\u20D2", nvltrie: "\u22B4\u20D2", nvrArr: "\u2903", nvrtrie: "\u22B5\u20D2", nvsim: "\u223C\u20D2", nwarhk: "\u2923", nwarr: "\u2196", nwArr: "\u21D6", nwarrow: "\u2196", nwnear: "\u2927", Oacute: "\xD3", oacute: "\xF3", oast: "\u229B", Ocirc: "\xD4", ocirc: "\xF4", ocir: "\u229A", Ocy: "\u041E", ocy: "\u043E", odash: "\u229D", Odblac: "\u0150", odblac: "\u0151", odiv: "\u2A38", odot: "\u2299", odsold: "\u29BC", OElig: "\u0152", oelig: "\u0153", ofcir: "\u29BF", Ofr: "\u{1D512}", ofr: "\u{1D52C}", ogon: "\u02DB", Ograve: "\xD2", ograve: "\xF2", ogt: "\u29C1", ohbar: "\u29B5", ohm: "\u03A9", oint: "\u222E", olarr: "\u21BA", olcir: "\u29BE", olcross: "\u29BB", oline: "\u203E", olt: "\u29C0", Omacr: "\u014C", omacr: "\u014D", Omega: "\u03A9", omega: "\u03C9", Omicron: "\u039F", omicron: "\u03BF", omid: "\u29B6", ominus: "\u2296", Oopf: "\u{1D546}", oopf: "\u{1D560}", opar: "\u29B7", OpenCurlyDoubleQuote: "\u201C", OpenCurlyQuote: "\u2018", operp: "\u29B9", oplus: "\u2295", orarr: "\u21BB", Or: "\u2A54", or: "\u2228", ord: "\u2A5D", order: "\u2134", orderof: "\u2134", ordf: "\xAA", ordm: "\xBA", origof: "\u22B6", oror: "\u2A56", orslope: "\u2A57", orv: "\u2A5B", oS: "\u24C8", Oscr: "\u{1D4AA}", oscr: "\u2134", Oslash: "\xD8", oslash: "\xF8", osol: "\u2298", Otilde: "\xD5", otilde: "\xF5", otimesas: "\u2A36", Otimes: "\u2A37", otimes: "\u2297", Ouml: "\xD6", ouml: "\xF6", ovbar: "\u233D", OverBar: "\u203E", OverBrace: "\u23DE", OverBracket: "\u23B4", OverParenthesis: "\u23DC", para: "\xB6", parallel: "\u2225", par: "\u2225", parsim: "\u2AF3", parsl: "\u2AFD", part: "\u2202", PartialD: "\u2202", Pcy: "\u041F", pcy: "\u043F", percnt: "%", period: ".", permil: "\u2030", perp: "\u22A5", pertenk: "\u2031", Pfr: "\u{1D513}", pfr: "\u{1D52D}", Phi: "\u03A6", phi: "\u03C6", phiv: "\u03D5", phmmat: "\u2133", phone: "\u260E", Pi: "\u03A0", pi: "\u03C0", pitchfork: "\u22D4", piv: "\u03D6", planck: "\u210F", planckh: "\u210E", plankv: "\u210F", plusacir: "\u2A23", plusb: "\u229E", pluscir: "\u2A22", plus: "+", plusdo: "\u2214", plusdu: "\u2A25", pluse: "\u2A72", PlusMinus: "\xB1", plusmn: "\xB1", plussim: "\u2A26", plustwo: "\u2A27", pm: "\xB1", Poincareplane: "\u210C", pointint: "\u2A15", popf: "\u{1D561}", Popf: "\u2119", pound: "\xA3", prap: "\u2AB7", Pr: "\u2ABB", pr: "\u227A", prcue: "\u227C", precapprox: "\u2AB7", prec: "\u227A", preccurlyeq: "\u227C", Precedes: "\u227A", PrecedesEqual: "\u2AAF", PrecedesSlantEqual: "\u227C", PrecedesTilde: "\u227E", preceq: "\u2AAF", precnapprox: "\u2AB9", precneqq: "\u2AB5", precnsim: "\u22E8", pre: "\u2AAF", prE: "\u2AB3", precsim: "\u227E", prime: "\u2032", Prime: "\u2033", primes: "\u2119", prnap: "\u2AB9", prnE: "\u2AB5", prnsim: "\u22E8", prod: "\u220F", Product: "\u220F", profalar: "\u232E", profline: "\u2312", profsurf: "\u2313", prop: "\u221D", Proportional: "\u221D", Proportion: "\u2237", propto: "\u221D", prsim: "\u227E", prurel: "\u22B0", Pscr: "\u{1D4AB}", pscr: "\u{1D4C5}", Psi: "\u03A8", psi: "\u03C8", puncsp: "\u2008", Qfr: "\u{1D514}", qfr: "\u{1D52E}", qint: "\u2A0C", qopf: "\u{1D562}", Qopf: "\u211A", qprime: "\u2057", Qscr: "\u{1D4AC}", qscr: "\u{1D4C6}", quaternions: "\u210D", quatint: "\u2A16", quest: "?", questeq: "\u225F", quot: '"', QUOT: '"', rAarr: "\u21DB", race: "\u223D\u0331", Racute: "\u0154", racute: "\u0155", radic: "\u221A", raemptyv: "\u29B3", rang: "\u27E9", Rang: "\u27EB", rangd: "\u2992", range: "\u29A5", rangle: "\u27E9", raquo: "\xBB", rarrap: "\u2975", rarrb: "\u21E5", rarrbfs: "\u2920", rarrc: "\u2933", rarr: "\u2192", Rarr: "\u21A0", rArr: "\u21D2", rarrfs: "\u291E", rarrhk: "\u21AA", rarrlp: "\u21AC", rarrpl: "\u2945", rarrsim: "\u2974", Rarrtl: "\u2916", rarrtl: "\u21A3", rarrw: "\u219D", ratail: "\u291A", rAtail: "\u291C", ratio: "\u2236", rationals: "\u211A", rbarr: "\u290D", rBarr: "\u290F", RBarr: "\u2910", rbbrk: "\u2773", rbrace: "}", rbrack: "]", rbrke: "\u298C", rbrksld: "\u298E", rbrkslu: "\u2990", Rcaron: "\u0158", rcaron: "\u0159", Rcedil: "\u0156", rcedil: "\u0157", rceil: "\u2309", rcub: "}", Rcy: "\u0420", rcy: "\u0440", rdca: "\u2937", rdldhar: "\u2969", rdquo: "\u201D", rdquor: "\u201D", rdsh: "\u21B3", real: "\u211C", realine: "\u211B", realpart: "\u211C", reals: "\u211D", Re: "\u211C", rect: "\u25AD", reg: "\xAE", REG: "\xAE", ReverseElement: "\u220B", ReverseEquilibrium: "\u21CB", ReverseUpEquilibrium: "\u296F", rfisht: "\u297D", rfloor: "\u230B", rfr: "\u{1D52F}", Rfr: "\u211C", rHar: "\u2964", rhard: "\u21C1", rharu: "\u21C0", rharul: "\u296C", Rho: "\u03A1", rho: "\u03C1", rhov: "\u03F1", RightAngleBracket: "\u27E9", RightArrowBar: "\u21E5", rightarrow: "\u2192", RightArrow: "\u2192", Rightarrow: "\u21D2", RightArrowLeftArrow: "\u21C4", rightarrowtail: "\u21A3", RightCeiling: "\u2309", RightDoubleBracket: "\u27E7", RightDownTeeVector: "\u295D", RightDownVectorBar: "\u2955", RightDownVector: "\u21C2", RightFloor: "\u230B", rightharpoondown: "\u21C1", rightharpoonup: "\u21C0", rightleftarrows: "\u21C4", rightleftharpoons: "\u21CC", rightrightarrows: "\u21C9", rightsquigarrow: "\u219D", RightTeeArrow: "\u21A6", RightTee: "\u22A2", RightTeeVector: "\u295B", rightthreetimes: "\u22CC", RightTriangleBar: "\u29D0", RightTriangle: "\u22B3", RightTriangleEqual: "\u22B5", RightUpDownVector: "\u294F", RightUpTeeVector: "\u295C", RightUpVectorBar: "\u2954", RightUpVector: "\u21BE", RightVectorBar: "\u2953", RightVector: "\u21C0", ring: "\u02DA", risingdotseq: "\u2253", rlarr: "\u21C4", rlhar: "\u21CC", rlm: "\u200F", rmoustache: "\u23B1", rmoust: "\u23B1", rnmid: "\u2AEE", roang: "\u27ED", roarr: "\u21FE", robrk: "\u27E7", ropar: "\u2986", ropf: "\u{1D563}", Ropf: "\u211D", roplus: "\u2A2E", rotimes: "\u2A35", RoundImplies: "\u2970", rpar: ")", rpargt: "\u2994", rppolint: "\u2A12", rrarr: "\u21C9", Rrightarrow: "\u21DB", rsaquo: "\u203A", rscr: "\u{1D4C7}", Rscr: "\u211B", rsh: "\u21B1", Rsh: "\u21B1", rsqb: "]", rsquo: "\u2019", rsquor: "\u2019", rthree: "\u22CC", rtimes: "\u22CA", rtri: "\u25B9", rtrie: "\u22B5", rtrif: "\u25B8", rtriltri: "\u29CE", RuleDelayed: "\u29F4", ruluhar: "\u2968", rx: "\u211E", Sacute: "\u015A", sacute: "\u015B", sbquo: "\u201A", scap: "\u2AB8", Scaron: "\u0160", scaron: "\u0161", Sc: "\u2ABC", sc: "\u227B", sccue: "\u227D", sce: "\u2AB0", scE: "\u2AB4", Scedil: "\u015E", scedil: "\u015F", Scirc: "\u015C", scirc: "\u015D", scnap: "\u2ABA", scnE: "\u2AB6", scnsim: "\u22E9", scpolint: "\u2A13", scsim: "\u227F", Scy: "\u0421", scy: "\u0441", sdotb: "\u22A1", sdot: "\u22C5", sdote: "\u2A66", searhk: "\u2925", searr: "\u2198", seArr: "\u21D8", searrow: "\u2198", sect: "\xA7", semi: ";", seswar: "\u2929", setminus: "\u2216", setmn: "\u2216", sext: "\u2736", Sfr: "\u{1D516}", sfr: "\u{1D530}", sfrown: "\u2322", sharp: "\u266F", SHCHcy: "\u0429", shchcy: "\u0449", SHcy: "\u0428", shcy: "\u0448", ShortDownArrow: "\u2193", ShortLeftArrow: "\u2190", shortmid: "\u2223", shortparallel: "\u2225", ShortRightArrow: "\u2192", ShortUpArrow: "\u2191", shy: "\xAD", Sigma: "\u03A3", sigma: "\u03C3", sigmaf: "\u03C2", sigmav: "\u03C2", sim: "\u223C", simdot: "\u2A6A", sime: "\u2243", simeq: "\u2243", simg: "\u2A9E", simgE: "\u2AA0", siml: "\u2A9D", simlE: "\u2A9F", simne: "\u2246", simplus: "\u2A24", simrarr: "\u2972", slarr: "\u2190", SmallCircle: "\u2218", smallsetminus: "\u2216", smashp: "\u2A33", smeparsl: "\u29E4", smid: "\u2223", smile: "\u2323", smt: "\u2AAA", smte: "\u2AAC", smtes: "\u2AAC\uFE00", SOFTcy: "\u042C", softcy: "\u044C", solbar: "\u233F", solb: "\u29C4", sol: "/", Sopf: "\u{1D54A}", sopf: "\u{1D564}", spades: "\u2660", spadesuit: "\u2660", spar: "\u2225", sqcap: "\u2293", sqcaps: "\u2293\uFE00", sqcup: "\u2294", sqcups: "\u2294\uFE00", Sqrt: "\u221A", sqsub: "\u228F", sqsube: "\u2291", sqsubset: "\u228F", sqsubseteq: "\u2291", sqsup: "\u2290", sqsupe: "\u2292", sqsupset: "\u2290", sqsupseteq: "\u2292", square: "\u25A1", Square: "\u25A1", SquareIntersection: "\u2293", SquareSubset: "\u228F", SquareSubsetEqual: "\u2291", SquareSuperset: "\u2290", SquareSupersetEqual: "\u2292", SquareUnion: "\u2294", squarf: "\u25AA", squ: "\u25A1", squf: "\u25AA", srarr: "\u2192", Sscr: "\u{1D4AE}", sscr: "\u{1D4C8}", ssetmn: "\u2216", ssmile: "\u2323", sstarf: "\u22C6", Star: "\u22C6", star: "\u2606", starf: "\u2605", straightepsilon: "\u03F5", straightphi: "\u03D5", strns: "\xAF", sub: "\u2282", Sub: "\u22D0", subdot: "\u2ABD", subE: "\u2AC5", sube: "\u2286", subedot: "\u2AC3", submult: "\u2AC1", subnE: "\u2ACB", subne: "\u228A", subplus: "\u2ABF", subrarr: "\u2979", subset: "\u2282", Subset: "\u22D0", subseteq: "\u2286", subseteqq: "\u2AC5", SubsetEqual: "\u2286", subsetneq: "\u228A", subsetneqq: "\u2ACB", subsim: "\u2AC7", subsub: "\u2AD5", subsup: "\u2AD3", succapprox: "\u2AB8", succ: "\u227B", succcurlyeq: "\u227D", Succeeds: "\u227B", SucceedsEqual: "\u2AB0", SucceedsSlantEqual: "\u227D", SucceedsTilde: "\u227F", succeq: "\u2AB0", succnapprox: "\u2ABA", succneqq: "\u2AB6", succnsim: "\u22E9", succsim: "\u227F", SuchThat: "\u220B", sum: "\u2211", Sum: "\u2211", sung: "\u266A", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", sup: "\u2283", Sup: "\u22D1", supdot: "\u2ABE", supdsub: "\u2AD8", supE: "\u2AC6", supe: "\u2287", supedot: "\u2AC4", Superset: "\u2283", SupersetEqual: "\u2287", suphsol: "\u27C9", suphsub: "\u2AD7", suplarr: "\u297B", supmult: "\u2AC2", supnE: "\u2ACC", supne: "\u228B", supplus: "\u2AC0", supset: "\u2283", Supset: "\u22D1", supseteq: "\u2287", supseteqq: "\u2AC6", supsetneq: "\u228B", supsetneqq: "\u2ACC", supsim: "\u2AC8", supsub: "\u2AD4", supsup: "\u2AD6", swarhk: "\u2926", swarr: "\u2199", swArr: "\u21D9", swarrow: "\u2199", swnwar: "\u292A", szlig: "\xDF", Tab: "	", target: "\u2316", Tau: "\u03A4", tau: "\u03C4", tbrk: "\u23B4", Tcaron: "\u0164", tcaron: "\u0165", Tcedil: "\u0162", tcedil: "\u0163", Tcy: "\u0422", tcy: "\u0442", tdot: "\u20DB", telrec: "\u2315", Tfr: "\u{1D517}", tfr: "\u{1D531}", there4: "\u2234", therefore: "\u2234", Therefore: "\u2234", Theta: "\u0398", theta: "\u03B8", thetasym: "\u03D1", thetav: "\u03D1", thickapprox: "\u2248", thicksim: "\u223C", ThickSpace: "\u205F\u200A", ThinSpace: "\u2009", thinsp: "\u2009", thkap: "\u2248", thksim: "\u223C", THORN: "\xDE", thorn: "\xFE", tilde: "\u02DC", Tilde: "\u223C", TildeEqual: "\u2243", TildeFullEqual: "\u2245", TildeTilde: "\u2248", timesbar: "\u2A31", timesb: "\u22A0", times: "\xD7", timesd: "\u2A30", tint: "\u222D", toea: "\u2928", topbot: "\u2336", topcir: "\u2AF1", top: "\u22A4", Topf: "\u{1D54B}", topf: "\u{1D565}", topfork: "\u2ADA", tosa: "\u2929", tprime: "\u2034", trade: "\u2122", TRADE: "\u2122", triangle: "\u25B5", triangledown: "\u25BF", triangleleft: "\u25C3", trianglelefteq: "\u22B4", triangleq: "\u225C", triangleright: "\u25B9", trianglerighteq: "\u22B5", tridot: "\u25EC", trie: "\u225C", triminus: "\u2A3A", TripleDot: "\u20DB", triplus: "\u2A39", trisb: "\u29CD", tritime: "\u2A3B", trpezium: "\u23E2", Tscr: "\u{1D4AF}", tscr: "\u{1D4C9}", TScy: "\u0426", tscy: "\u0446", TSHcy: "\u040B", tshcy: "\u045B", Tstrok: "\u0166", tstrok: "\u0167", twixt: "\u226C", twoheadleftarrow: "\u219E", twoheadrightarrow: "\u21A0", Uacute: "\xDA", uacute: "\xFA", uarr: "\u2191", Uarr: "\u219F", uArr: "\u21D1", Uarrocir: "\u2949", Ubrcy: "\u040E", ubrcy: "\u045E", Ubreve: "\u016C", ubreve: "\u016D", Ucirc: "\xDB", ucirc: "\xFB", Ucy: "\u0423", ucy: "\u0443", udarr: "\u21C5", Udblac: "\u0170", udblac: "\u0171", udhar: "\u296E", ufisht: "\u297E", Ufr: "\u{1D518}", ufr: "\u{1D532}", Ugrave: "\xD9", ugrave: "\xF9", uHar: "\u2963", uharl: "\u21BF", uharr: "\u21BE", uhblk: "\u2580", ulcorn: "\u231C", ulcorner: "\u231C", ulcrop: "\u230F", ultri: "\u25F8", Umacr: "\u016A", umacr: "\u016B", uml: "\xA8", UnderBar: "_", UnderBrace: "\u23DF", UnderBracket: "\u23B5", UnderParenthesis: "\u23DD", Union: "\u22C3", UnionPlus: "\u228E", Uogon: "\u0172", uogon: "\u0173", Uopf: "\u{1D54C}", uopf: "\u{1D566}", UpArrowBar: "\u2912", uparrow: "\u2191", UpArrow: "\u2191", Uparrow: "\u21D1", UpArrowDownArrow: "\u21C5", updownarrow: "\u2195", UpDownArrow: "\u2195", Updownarrow: "\u21D5", UpEquilibrium: "\u296E", upharpoonleft: "\u21BF", upharpoonright: "\u21BE", uplus: "\u228E", UpperLeftArrow: "\u2196", UpperRightArrow: "\u2197", upsi: "\u03C5", Upsi: "\u03D2", upsih: "\u03D2", Upsilon: "\u03A5", upsilon: "\u03C5", UpTeeArrow: "\u21A5", UpTee: "\u22A5", upuparrows: "\u21C8", urcorn: "\u231D", urcorner: "\u231D", urcrop: "\u230E", Uring: "\u016E", uring: "\u016F", urtri: "\u25F9", Uscr: "\u{1D4B0}", uscr: "\u{1D4CA}", utdot: "\u22F0", Utilde: "\u0168", utilde: "\u0169", utri: "\u25B5", utrif: "\u25B4", uuarr: "\u21C8", Uuml: "\xDC", uuml: "\xFC", uwangle: "\u29A7", vangrt: "\u299C", varepsilon: "\u03F5", varkappa: "\u03F0", varnothing: "\u2205", varphi: "\u03D5", varpi: "\u03D6", varpropto: "\u221D", varr: "\u2195", vArr: "\u21D5", varrho: "\u03F1", varsigma: "\u03C2", varsubsetneq: "\u228A\uFE00", varsubsetneqq: "\u2ACB\uFE00", varsupsetneq: "\u228B\uFE00", varsupsetneqq: "\u2ACC\uFE00", vartheta: "\u03D1", vartriangleleft: "\u22B2", vartriangleright: "\u22B3", vBar: "\u2AE8", Vbar: "\u2AEB", vBarv: "\u2AE9", Vcy: "\u0412", vcy: "\u0432", vdash: "\u22A2", vDash: "\u22A8", Vdash: "\u22A9", VDash: "\u22AB", Vdashl: "\u2AE6", veebar: "\u22BB", vee: "\u2228", Vee: "\u22C1", veeeq: "\u225A", vellip: "\u22EE", verbar: "|", Verbar: "\u2016", vert: "|", Vert: "\u2016", VerticalBar: "\u2223", VerticalLine: "|", VerticalSeparator: "\u2758", VerticalTilde: "\u2240", VeryThinSpace: "\u200A", Vfr: "\u{1D519}", vfr: "\u{1D533}", vltri: "\u22B2", vnsub: "\u2282\u20D2", vnsup: "\u2283\u20D2", Vopf: "\u{1D54D}", vopf: "\u{1D567}", vprop: "\u221D", vrtri: "\u22B3", Vscr: "\u{1D4B1}", vscr: "\u{1D4CB}", vsubnE: "\u2ACB\uFE00", vsubne: "\u228A\uFE00", vsupnE: "\u2ACC\uFE00", vsupne: "\u228B\uFE00", Vvdash: "\u22AA", vzigzag: "\u299A", Wcirc: "\u0174", wcirc: "\u0175", wedbar: "\u2A5F", wedge: "\u2227", Wedge: "\u22C0", wedgeq: "\u2259", weierp: "\u2118", Wfr: "\u{1D51A}", wfr: "\u{1D534}", Wopf: "\u{1D54E}", wopf: "\u{1D568}", wp: "\u2118", wr: "\u2240", wreath: "\u2240", Wscr: "\u{1D4B2}", wscr: "\u{1D4CC}", xcap: "\u22C2", xcirc: "\u25EF", xcup: "\u22C3", xdtri: "\u25BD", Xfr: "\u{1D51B}", xfr: "\u{1D535}", xharr: "\u27F7", xhArr: "\u27FA", Xi: "\u039E", xi: "\u03BE", xlarr: "\u27F5", xlArr: "\u27F8", xmap: "\u27FC", xnis: "\u22FB", xodot: "\u2A00", Xopf: "\u{1D54F}", xopf: "\u{1D569}", xoplus: "\u2A01", xotime: "\u2A02", xrarr: "\u27F6", xrArr: "\u27F9", Xscr: "\u{1D4B3}", xscr: "\u{1D4CD}", xsqcup: "\u2A06", xuplus: "\u2A04", xutri: "\u25B3", xvee: "\u22C1", xwedge: "\u22C0", Yacute: "\xDD", yacute: "\xFD", YAcy: "\u042F", yacy: "\u044F", Ycirc: "\u0176", ycirc: "\u0177", Ycy: "\u042B", ycy: "\u044B", yen: "\xA5", Yfr: "\u{1D51C}", yfr: "\u{1D536}", YIcy: "\u0407", yicy: "\u0457", Yopf: "\u{1D550}", yopf: "\u{1D56A}", Yscr: "\u{1D4B4}", yscr: "\u{1D4CE}", YUcy: "\u042E", yucy: "\u044E", yuml: "\xFF", Yuml: "\u0178", Zacute: "\u0179", zacute: "\u017A", Zcaron: "\u017D", zcaron: "\u017E", Zcy: "\u0417", zcy: "\u0437", Zdot: "\u017B", zdot: "\u017C", zeetrf: "\u2128", ZeroWidthSpace: "\u200B", Zeta: "\u0396", zeta: "\u03B6", zfr: "\u{1D537}", Zfr: "\u2128", ZHcy: "\u0416", zhcy: "\u0436", zigrarr: "\u21DD", zopf: "\u{1D56B}", Zopf: "\u2124", Zscr: "\u{1D4B5}", zscr: "\u{1D4CF}", zwj: "\u200D", zwnj: "\u200C" };
+  }
+});
+
+// node_modules/entities/lib/maps/legacy.json
+var require_legacy = __commonJS({
+  "node_modules/entities/lib/maps/legacy.json"(exports2, module2) {
+    module2.exports = { Aacute: "\xC1", aacute: "\xE1", Acirc: "\xC2", acirc: "\xE2", acute: "\xB4", AElig: "\xC6", aelig: "\xE6", Agrave: "\xC0", agrave: "\xE0", amp: "&", AMP: "&", Aring: "\xC5", aring: "\xE5", Atilde: "\xC3", atilde: "\xE3", Auml: "\xC4", auml: "\xE4", brvbar: "\xA6", Ccedil: "\xC7", ccedil: "\xE7", cedil: "\xB8", cent: "\xA2", copy: "\xA9", COPY: "\xA9", curren: "\xA4", deg: "\xB0", divide: "\xF7", Eacute: "\xC9", eacute: "\xE9", Ecirc: "\xCA", ecirc: "\xEA", Egrave: "\xC8", egrave: "\xE8", ETH: "\xD0", eth: "\xF0", Euml: "\xCB", euml: "\xEB", frac12: "\xBD", frac14: "\xBC", frac34: "\xBE", gt: ">", GT: ">", Iacute: "\xCD", iacute: "\xED", Icirc: "\xCE", icirc: "\xEE", iexcl: "\xA1", Igrave: "\xCC", igrave: "\xEC", iquest: "\xBF", Iuml: "\xCF", iuml: "\xEF", laquo: "\xAB", lt: "<", LT: "<", macr: "\xAF", micro: "\xB5", middot: "\xB7", nbsp: "\xA0", not: "\xAC", Ntilde: "\xD1", ntilde: "\xF1", Oacute: "\xD3", oacute: "\xF3", Ocirc: "\xD4", ocirc: "\xF4", Ograve: "\xD2", ograve: "\xF2", ordf: "\xAA", ordm: "\xBA", Oslash: "\xD8", oslash: "\xF8", Otilde: "\xD5", otilde: "\xF5", Ouml: "\xD6", ouml: "\xF6", para: "\xB6", plusmn: "\xB1", pound: "\xA3", quot: '"', QUOT: '"', raquo: "\xBB", reg: "\xAE", REG: "\xAE", sect: "\xA7", shy: "\xAD", sup1: "\xB9", sup2: "\xB2", sup3: "\xB3", szlig: "\xDF", THORN: "\xDE", thorn: "\xFE", times: "\xD7", Uacute: "\xDA", uacute: "\xFA", Ucirc: "\xDB", ucirc: "\xFB", Ugrave: "\xD9", ugrave: "\xF9", uml: "\xA8", Uuml: "\xDC", uuml: "\xFC", Yacute: "\xDD", yacute: "\xFD", yen: "\xA5", yuml: "\xFF" };
+  }
+});
+
+// node_modules/entities/lib/maps/xml.json
+var require_xml = __commonJS({
+  "node_modules/entities/lib/maps/xml.json"(exports2, module2) {
+    module2.exports = { amp: "&", apos: "'", gt: ">", lt: "<", quot: '"' };
+  }
+});
+
+// node_modules/htmlparser2/lib/Tokenizer.js
+var require_Tokenizer = __commonJS({
+  "node_modules/htmlparser2/lib/Tokenizer.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    var decode_codepoint_1 = __importDefault2(require_decode_codepoint());
+    var entities_json_1 = __importDefault2(require_entities());
+    var legacy_json_1 = __importDefault2(require_legacy());
+    var xml_json_1 = __importDefault2(require_xml());
+    function whitespace(c) {
+      return c === " " || c === "\n" || c === "	" || c === "\f" || c === "\r";
+    }
+    function isASCIIAlpha(c) {
+      return c >= "a" && c <= "z" || c >= "A" && c <= "Z";
+    }
+    function ifElseState(upper, SUCCESS, FAILURE) {
+      var lower = upper.toLowerCase();
+      if (upper === lower) {
+        return function(t, c) {
+          if (c === lower) {
+            t._state = SUCCESS;
+          } else {
+            t._state = FAILURE;
+            t._index--;
+          }
+        };
+      }
+      return function(t, c) {
+        if (c === lower || c === upper) {
+          t._state = SUCCESS;
+        } else {
+          t._state = FAILURE;
+          t._index--;
+        }
+      };
+    }
+    function consumeSpecialNameChar(upper, NEXT_STATE) {
+      var lower = upper.toLowerCase();
+      return function(t, c) {
+        if (c === lower || c === upper) {
+          t._state = NEXT_STATE;
+        } else {
+          t._state = 3;
+          t._index--;
+        }
+      };
+    }
+    var stateBeforeCdata1 = ifElseState(
+      "C",
+      24,
+      16
+      /* InDeclaration */
+    );
+    var stateBeforeCdata2 = ifElseState(
+      "D",
+      25,
+      16
+      /* InDeclaration */
+    );
+    var stateBeforeCdata3 = ifElseState(
+      "A",
+      26,
+      16
+      /* InDeclaration */
+    );
+    var stateBeforeCdata4 = ifElseState(
+      "T",
+      27,
+      16
+      /* InDeclaration */
+    );
+    var stateBeforeCdata5 = ifElseState(
+      "A",
+      28,
+      16
+      /* InDeclaration */
+    );
+    var stateBeforeScript1 = consumeSpecialNameChar(
+      "R",
+      35
+      /* BeforeScript2 */
+    );
+    var stateBeforeScript2 = consumeSpecialNameChar(
+      "I",
+      36
+      /* BeforeScript3 */
+    );
+    var stateBeforeScript3 = consumeSpecialNameChar(
+      "P",
+      37
+      /* BeforeScript4 */
+    );
+    var stateBeforeScript4 = consumeSpecialNameChar(
+      "T",
+      38
+      /* BeforeScript5 */
+    );
+    var stateAfterScript1 = ifElseState(
+      "R",
+      40,
+      1
+      /* Text */
+    );
+    var stateAfterScript2 = ifElseState(
+      "I",
+      41,
+      1
+      /* Text */
+    );
+    var stateAfterScript3 = ifElseState(
+      "P",
+      42,
+      1
+      /* Text */
+    );
+    var stateAfterScript4 = ifElseState(
+      "T",
+      43,
+      1
+      /* Text */
+    );
+    var stateBeforeStyle1 = consumeSpecialNameChar(
+      "Y",
+      45
+      /* BeforeStyle2 */
+    );
+    var stateBeforeStyle2 = consumeSpecialNameChar(
+      "L",
+      46
+      /* BeforeStyle3 */
+    );
+    var stateBeforeStyle3 = consumeSpecialNameChar(
+      "E",
+      47
+      /* BeforeStyle4 */
+    );
+    var stateAfterStyle1 = ifElseState(
+      "Y",
+      49,
+      1
+      /* Text */
+    );
+    var stateAfterStyle2 = ifElseState(
+      "L",
+      50,
+      1
+      /* Text */
+    );
+    var stateAfterStyle3 = ifElseState(
+      "E",
+      51,
+      1
+      /* Text */
+    );
+    var stateBeforeSpecialT = consumeSpecialNameChar(
+      "I",
+      54
+      /* BeforeTitle1 */
+    );
+    var stateBeforeTitle1 = consumeSpecialNameChar(
+      "T",
+      55
+      /* BeforeTitle2 */
+    );
+    var stateBeforeTitle2 = consumeSpecialNameChar(
+      "L",
+      56
+      /* BeforeTitle3 */
+    );
+    var stateBeforeTitle3 = consumeSpecialNameChar(
+      "E",
+      57
+      /* BeforeTitle4 */
+    );
+    var stateAfterSpecialTEnd = ifElseState(
+      "I",
+      58,
+      1
+      /* Text */
+    );
+    var stateAfterTitle1 = ifElseState(
+      "T",
+      59,
+      1
+      /* Text */
+    );
+    var stateAfterTitle2 = ifElseState(
+      "L",
+      60,
+      1
+      /* Text */
+    );
+    var stateAfterTitle3 = ifElseState(
+      "E",
+      61,
+      1
+      /* Text */
+    );
+    var stateBeforeEntity = ifElseState(
+      "#",
+      63,
+      64
+      /* InNamedEntity */
+    );
+    var stateBeforeNumericEntity = ifElseState(
+      "X",
+      66,
+      65
+      /* InNumericEntity */
+    );
+    var Tokenizer = (
+      /** @class */
+      (function() {
+        function Tokenizer2(options, cbs) {
+          var _a;
+          this._state = 1;
+          this.buffer = "";
+          this.sectionStart = 0;
+          this._index = 0;
+          this.bufferOffset = 0;
+          this.baseState = 1;
+          this.special = 1;
+          this.running = true;
+          this.ended = false;
+          this.cbs = cbs;
+          this.xmlMode = !!(options === null || options === void 0 ? void 0 : options.xmlMode);
+          this.decodeEntities = (_a = options === null || options === void 0 ? void 0 : options.decodeEntities) !== null && _a !== void 0 ? _a : true;
+        }
+        Tokenizer2.prototype.reset = function() {
+          this._state = 1;
+          this.buffer = "";
+          this.sectionStart = 0;
+          this._index = 0;
+          this.bufferOffset = 0;
+          this.baseState = 1;
+          this.special = 1;
+          this.running = true;
+          this.ended = false;
+        };
+        Tokenizer2.prototype.write = function(chunk) {
+          if (this.ended)
+            this.cbs.onerror(Error(".write() after done!"));
+          this.buffer += chunk;
+          this.parse();
+        };
+        Tokenizer2.prototype.end = function(chunk) {
+          if (this.ended)
+            this.cbs.onerror(Error(".end() after done!"));
+          if (chunk)
+            this.write(chunk);
+          this.ended = true;
+          if (this.running)
+            this.finish();
+        };
+        Tokenizer2.prototype.pause = function() {
+          this.running = false;
+        };
+        Tokenizer2.prototype.resume = function() {
+          this.running = true;
+          if (this._index < this.buffer.length) {
+            this.parse();
+          }
+          if (this.ended) {
+            this.finish();
+          }
+        };
+        Tokenizer2.prototype.getAbsoluteIndex = function() {
+          return this.bufferOffset + this._index;
+        };
+        Tokenizer2.prototype.stateText = function(c) {
+          if (c === "<") {
+            if (this._index > this.sectionStart) {
+              this.cbs.ontext(this.getSection());
+            }
+            this._state = 2;
+            this.sectionStart = this._index;
+          } else if (this.decodeEntities && c === "&" && (this.special === 1 || this.special === 4)) {
+            if (this._index > this.sectionStart) {
+              this.cbs.ontext(this.getSection());
+            }
+            this.baseState = 1;
+            this._state = 62;
+            this.sectionStart = this._index;
+          }
+        };
+        Tokenizer2.prototype.isTagStartChar = function(c) {
+          return isASCIIAlpha(c) || this.xmlMode && !whitespace(c) && c !== "/" && c !== ">";
+        };
+        Tokenizer2.prototype.stateBeforeTagName = function(c) {
+          if (c === "/") {
+            this._state = 5;
+          } else if (c === "<") {
+            this.cbs.ontext(this.getSection());
+            this.sectionStart = this._index;
+          } else if (c === ">" || this.special !== 1 || whitespace(c)) {
+            this._state = 1;
+          } else if (c === "!") {
+            this._state = 15;
+            this.sectionStart = this._index + 1;
+          } else if (c === "?") {
+            this._state = 17;
+            this.sectionStart = this._index + 1;
+          } else if (!this.isTagStartChar(c)) {
+            this._state = 1;
+          } else {
+            this._state = !this.xmlMode && (c === "s" || c === "S") ? 32 : !this.xmlMode && (c === "t" || c === "T") ? 52 : 3;
+            this.sectionStart = this._index;
+          }
+        };
+        Tokenizer2.prototype.stateInTagName = function(c) {
+          if (c === "/" || c === ">" || whitespace(c)) {
+            this.emitToken("onopentagname");
+            this._state = 8;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeClosingTagName = function(c) {
+          if (whitespace(c)) {
+          } else if (c === ">") {
+            this._state = 1;
+          } else if (this.special !== 1) {
+            if (this.special !== 4 && (c === "s" || c === "S")) {
+              this._state = 33;
+            } else if (this.special === 4 && (c === "t" || c === "T")) {
+              this._state = 53;
+            } else {
+              this._state = 1;
+              this._index--;
+            }
+          } else if (!this.isTagStartChar(c)) {
+            this._state = 20;
+            this.sectionStart = this._index;
+          } else {
+            this._state = 6;
+            this.sectionStart = this._index;
+          }
+        };
+        Tokenizer2.prototype.stateInClosingTagName = function(c) {
+          if (c === ">" || whitespace(c)) {
+            this.emitToken("onclosetag");
+            this._state = 7;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.stateAfterClosingTagName = function(c) {
+          if (c === ">") {
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeAttributeName = function(c) {
+          if (c === ">") {
+            this.cbs.onopentagend();
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+          } else if (c === "/") {
+            this._state = 4;
+          } else if (!whitespace(c)) {
+            this._state = 9;
+            this.sectionStart = this._index;
+          }
+        };
+        Tokenizer2.prototype.stateInSelfClosingTag = function(c) {
+          if (c === ">") {
+            this.cbs.onselfclosingtag();
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+            this.special = 1;
+          } else if (!whitespace(c)) {
+            this._state = 8;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.stateInAttributeName = function(c) {
+          if (c === "=" || c === "/" || c === ">" || whitespace(c)) {
+            this.cbs.onattribname(this.getSection());
+            this.sectionStart = -1;
+            this._state = 10;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.stateAfterAttributeName = function(c) {
+          if (c === "=") {
+            this._state = 11;
+          } else if (c === "/" || c === ">") {
+            this.cbs.onattribend(void 0);
+            this._state = 8;
+            this._index--;
+          } else if (!whitespace(c)) {
+            this.cbs.onattribend(void 0);
+            this._state = 9;
+            this.sectionStart = this._index;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeAttributeValue = function(c) {
+          if (c === '"') {
+            this._state = 12;
+            this.sectionStart = this._index + 1;
+          } else if (c === "'") {
+            this._state = 13;
+            this.sectionStart = this._index + 1;
+          } else if (!whitespace(c)) {
+            this._state = 14;
+            this.sectionStart = this._index;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.handleInAttributeValue = function(c, quote) {
+          if (c === quote) {
+            this.emitToken("onattribdata");
+            this.cbs.onattribend(quote);
+            this._state = 8;
+          } else if (this.decodeEntities && c === "&") {
+            this.emitToken("onattribdata");
+            this.baseState = this._state;
+            this._state = 62;
+            this.sectionStart = this._index;
+          }
+        };
+        Tokenizer2.prototype.stateInAttributeValueDoubleQuotes = function(c) {
+          this.handleInAttributeValue(c, '"');
+        };
+        Tokenizer2.prototype.stateInAttributeValueSingleQuotes = function(c) {
+          this.handleInAttributeValue(c, "'");
+        };
+        Tokenizer2.prototype.stateInAttributeValueNoQuotes = function(c) {
+          if (whitespace(c) || c === ">") {
+            this.emitToken("onattribdata");
+            this.cbs.onattribend(null);
+            this._state = 8;
+            this._index--;
+          } else if (this.decodeEntities && c === "&") {
+            this.emitToken("onattribdata");
+            this.baseState = this._state;
+            this._state = 62;
+            this.sectionStart = this._index;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeDeclaration = function(c) {
+          this._state = c === "[" ? 23 : c === "-" ? 18 : 16;
+        };
+        Tokenizer2.prototype.stateInDeclaration = function(c) {
+          if (c === ">") {
+            this.cbs.ondeclaration(this.getSection());
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+          }
+        };
+        Tokenizer2.prototype.stateInProcessingInstruction = function(c) {
+          if (c === ">") {
+            this.cbs.onprocessinginstruction(this.getSection());
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeComment = function(c) {
+          if (c === "-") {
+            this._state = 19;
+            this.sectionStart = this._index + 1;
+          } else {
+            this._state = 16;
+          }
+        };
+        Tokenizer2.prototype.stateInComment = function(c) {
+          if (c === "-")
+            this._state = 21;
+        };
+        Tokenizer2.prototype.stateInSpecialComment = function(c) {
+          if (c === ">") {
+            this.cbs.oncomment(this.buffer.substring(this.sectionStart, this._index));
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+          }
+        };
+        Tokenizer2.prototype.stateAfterComment1 = function(c) {
+          if (c === "-") {
+            this._state = 22;
+          } else {
+            this._state = 19;
+          }
+        };
+        Tokenizer2.prototype.stateAfterComment2 = function(c) {
+          if (c === ">") {
+            this.cbs.oncomment(this.buffer.substring(this.sectionStart, this._index - 2));
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+          } else if (c !== "-") {
+            this._state = 19;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeCdata6 = function(c) {
+          if (c === "[") {
+            this._state = 29;
+            this.sectionStart = this._index + 1;
+          } else {
+            this._state = 16;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.stateInCdata = function(c) {
+          if (c === "]")
+            this._state = 30;
+        };
+        Tokenizer2.prototype.stateAfterCdata1 = function(c) {
+          if (c === "]")
+            this._state = 31;
+          else
+            this._state = 29;
+        };
+        Tokenizer2.prototype.stateAfterCdata2 = function(c) {
+          if (c === ">") {
+            this.cbs.oncdata(this.buffer.substring(this.sectionStart, this._index - 2));
+            this._state = 1;
+            this.sectionStart = this._index + 1;
+          } else if (c !== "]") {
+            this._state = 29;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeSpecialS = function(c) {
+          if (c === "c" || c === "C") {
+            this._state = 34;
+          } else if (c === "t" || c === "T") {
+            this._state = 44;
+          } else {
+            this._state = 3;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.stateBeforeSpecialSEnd = function(c) {
+          if (this.special === 2 && (c === "c" || c === "C")) {
+            this._state = 39;
+          } else if (this.special === 3 && (c === "t" || c === "T")) {
+            this._state = 48;
+          } else
+            this._state = 1;
+        };
+        Tokenizer2.prototype.stateBeforeSpecialLast = function(c, special) {
+          if (c === "/" || c === ">" || whitespace(c)) {
+            this.special = special;
+          }
+          this._state = 3;
+          this._index--;
+        };
+        Tokenizer2.prototype.stateAfterSpecialLast = function(c, sectionStartOffset) {
+          if (c === ">" || whitespace(c)) {
+            this.special = 1;
+            this._state = 6;
+            this.sectionStart = this._index - sectionStartOffset;
+            this._index--;
+          } else
+            this._state = 1;
+        };
+        Tokenizer2.prototype.parseFixedEntity = function(map) {
+          if (map === void 0) {
+            map = this.xmlMode ? xml_json_1.default : entities_json_1.default;
+          }
+          if (this.sectionStart + 1 < this._index) {
+            var entity = this.buffer.substring(this.sectionStart + 1, this._index);
+            if (Object.prototype.hasOwnProperty.call(map, entity)) {
+              this.emitPartial(map[entity]);
+              this.sectionStart = this._index + 1;
+            }
+          }
+        };
+        Tokenizer2.prototype.parseLegacyEntity = function() {
+          var start = this.sectionStart + 1;
+          var limit = Math.min(this._index - start, 6);
+          while (limit >= 2) {
+            var entity = this.buffer.substr(start, limit);
+            if (Object.prototype.hasOwnProperty.call(legacy_json_1.default, entity)) {
+              this.emitPartial(legacy_json_1.default[entity]);
+              this.sectionStart += limit + 1;
+              return;
+            }
+            limit--;
+          }
+        };
+        Tokenizer2.prototype.stateInNamedEntity = function(c) {
+          if (c === ";") {
+            this.parseFixedEntity();
+            if (this.baseState === 1 && this.sectionStart + 1 < this._index && !this.xmlMode) {
+              this.parseLegacyEntity();
+            }
+            this._state = this.baseState;
+          } else if ((c < "0" || c > "9") && !isASCIIAlpha(c)) {
+            if (this.xmlMode || this.sectionStart + 1 === this._index) {
+            } else if (this.baseState !== 1) {
+              if (c !== "=") {
+                this.parseFixedEntity(legacy_json_1.default);
+              }
+            } else {
+              this.parseLegacyEntity();
+            }
+            this._state = this.baseState;
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.decodeNumericEntity = function(offset, base, strict) {
+          var sectionStart = this.sectionStart + offset;
+          if (sectionStart !== this._index) {
+            var entity = this.buffer.substring(sectionStart, this._index);
+            var parsed = parseInt(entity, base);
+            this.emitPartial(decode_codepoint_1.default(parsed));
+            this.sectionStart = strict ? this._index + 1 : this._index;
+          }
+          this._state = this.baseState;
+        };
+        Tokenizer2.prototype.stateInNumericEntity = function(c) {
+          if (c === ";") {
+            this.decodeNumericEntity(2, 10, true);
+          } else if (c < "0" || c > "9") {
+            if (!this.xmlMode) {
+              this.decodeNumericEntity(2, 10, false);
+            } else {
+              this._state = this.baseState;
+            }
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.stateInHexEntity = function(c) {
+          if (c === ";") {
+            this.decodeNumericEntity(3, 16, true);
+          } else if ((c < "a" || c > "f") && (c < "A" || c > "F") && (c < "0" || c > "9")) {
+            if (!this.xmlMode) {
+              this.decodeNumericEntity(3, 16, false);
+            } else {
+              this._state = this.baseState;
+            }
+            this._index--;
+          }
+        };
+        Tokenizer2.prototype.cleanup = function() {
+          if (this.sectionStart < 0) {
+            this.buffer = "";
+            this.bufferOffset += this._index;
+            this._index = 0;
+          } else if (this.running) {
+            if (this._state === 1) {
+              if (this.sectionStart !== this._index) {
+                this.cbs.ontext(this.buffer.substr(this.sectionStart));
+              }
+              this.buffer = "";
+              this.bufferOffset += this._index;
+              this._index = 0;
+            } else if (this.sectionStart === this._index) {
+              this.buffer = "";
+              this.bufferOffset += this._index;
+              this._index = 0;
+            } else {
+              this.buffer = this.buffer.substr(this.sectionStart);
+              this._index -= this.sectionStart;
+              this.bufferOffset += this.sectionStart;
+            }
+            this.sectionStart = 0;
+          }
+        };
+        Tokenizer2.prototype.parse = function() {
+          while (this._index < this.buffer.length && this.running) {
+            var c = this.buffer.charAt(this._index);
+            if (this._state === 1) {
+              this.stateText(c);
+            } else if (this._state === 12) {
+              this.stateInAttributeValueDoubleQuotes(c);
+            } else if (this._state === 9) {
+              this.stateInAttributeName(c);
+            } else if (this._state === 19) {
+              this.stateInComment(c);
+            } else if (this._state === 20) {
+              this.stateInSpecialComment(c);
+            } else if (this._state === 8) {
+              this.stateBeforeAttributeName(c);
+            } else if (this._state === 3) {
+              this.stateInTagName(c);
+            } else if (this._state === 6) {
+              this.stateInClosingTagName(c);
+            } else if (this._state === 2) {
+              this.stateBeforeTagName(c);
+            } else if (this._state === 10) {
+              this.stateAfterAttributeName(c);
+            } else if (this._state === 13) {
+              this.stateInAttributeValueSingleQuotes(c);
+            } else if (this._state === 11) {
+              this.stateBeforeAttributeValue(c);
+            } else if (this._state === 5) {
+              this.stateBeforeClosingTagName(c);
+            } else if (this._state === 7) {
+              this.stateAfterClosingTagName(c);
+            } else if (this._state === 32) {
+              this.stateBeforeSpecialS(c);
+            } else if (this._state === 21) {
+              this.stateAfterComment1(c);
+            } else if (this._state === 14) {
+              this.stateInAttributeValueNoQuotes(c);
+            } else if (this._state === 4) {
+              this.stateInSelfClosingTag(c);
+            } else if (this._state === 16) {
+              this.stateInDeclaration(c);
+            } else if (this._state === 15) {
+              this.stateBeforeDeclaration(c);
+            } else if (this._state === 22) {
+              this.stateAfterComment2(c);
+            } else if (this._state === 18) {
+              this.stateBeforeComment(c);
+            } else if (this._state === 33) {
+              this.stateBeforeSpecialSEnd(c);
+            } else if (this._state === 53) {
+              stateAfterSpecialTEnd(this, c);
+            } else if (this._state === 39) {
+              stateAfterScript1(this, c);
+            } else if (this._state === 40) {
+              stateAfterScript2(this, c);
+            } else if (this._state === 41) {
+              stateAfterScript3(this, c);
+            } else if (this._state === 34) {
+              stateBeforeScript1(this, c);
+            } else if (this._state === 35) {
+              stateBeforeScript2(this, c);
+            } else if (this._state === 36) {
+              stateBeforeScript3(this, c);
+            } else if (this._state === 37) {
+              stateBeforeScript4(this, c);
+            } else if (this._state === 38) {
+              this.stateBeforeSpecialLast(
+                c,
+                2
+                /* Script */
+              );
+            } else if (this._state === 42) {
+              stateAfterScript4(this, c);
+            } else if (this._state === 43) {
+              this.stateAfterSpecialLast(c, 6);
+            } else if (this._state === 44) {
+              stateBeforeStyle1(this, c);
+            } else if (this._state === 29) {
+              this.stateInCdata(c);
+            } else if (this._state === 45) {
+              stateBeforeStyle2(this, c);
+            } else if (this._state === 46) {
+              stateBeforeStyle3(this, c);
+            } else if (this._state === 47) {
+              this.stateBeforeSpecialLast(
+                c,
+                3
+                /* Style */
+              );
+            } else if (this._state === 48) {
+              stateAfterStyle1(this, c);
+            } else if (this._state === 49) {
+              stateAfterStyle2(this, c);
+            } else if (this._state === 50) {
+              stateAfterStyle3(this, c);
+            } else if (this._state === 51) {
+              this.stateAfterSpecialLast(c, 5);
+            } else if (this._state === 52) {
+              stateBeforeSpecialT(this, c);
+            } else if (this._state === 54) {
+              stateBeforeTitle1(this, c);
+            } else if (this._state === 55) {
+              stateBeforeTitle2(this, c);
+            } else if (this._state === 56) {
+              stateBeforeTitle3(this, c);
+            } else if (this._state === 57) {
+              this.stateBeforeSpecialLast(
+                c,
+                4
+                /* Title */
+              );
+            } else if (this._state === 58) {
+              stateAfterTitle1(this, c);
+            } else if (this._state === 59) {
+              stateAfterTitle2(this, c);
+            } else if (this._state === 60) {
+              stateAfterTitle3(this, c);
+            } else if (this._state === 61) {
+              this.stateAfterSpecialLast(c, 5);
+            } else if (this._state === 17) {
+              this.stateInProcessingInstruction(c);
+            } else if (this._state === 64) {
+              this.stateInNamedEntity(c);
+            } else if (this._state === 23) {
+              stateBeforeCdata1(this, c);
+            } else if (this._state === 62) {
+              stateBeforeEntity(this, c);
+            } else if (this._state === 24) {
+              stateBeforeCdata2(this, c);
+            } else if (this._state === 25) {
+              stateBeforeCdata3(this, c);
+            } else if (this._state === 30) {
+              this.stateAfterCdata1(c);
+            } else if (this._state === 31) {
+              this.stateAfterCdata2(c);
+            } else if (this._state === 26) {
+              stateBeforeCdata4(this, c);
+            } else if (this._state === 27) {
+              stateBeforeCdata5(this, c);
+            } else if (this._state === 28) {
+              this.stateBeforeCdata6(c);
+            } else if (this._state === 66) {
+              this.stateInHexEntity(c);
+            } else if (this._state === 65) {
+              this.stateInNumericEntity(c);
+            } else if (this._state === 63) {
+              stateBeforeNumericEntity(this, c);
+            } else {
+              this.cbs.onerror(Error("unknown _state"), this._state);
+            }
+            this._index++;
+          }
+          this.cleanup();
+        };
+        Tokenizer2.prototype.finish = function() {
+          if (this.sectionStart < this._index) {
+            this.handleTrailingData();
+          }
+          this.cbs.onend();
+        };
+        Tokenizer2.prototype.handleTrailingData = function() {
+          var data = this.buffer.substr(this.sectionStart);
+          if (this._state === 29 || this._state === 30 || this._state === 31) {
+            this.cbs.oncdata(data);
+          } else if (this._state === 19 || this._state === 21 || this._state === 22) {
+            this.cbs.oncomment(data);
+          } else if (this._state === 64 && !this.xmlMode) {
+            this.parseLegacyEntity();
+            if (this.sectionStart < this._index) {
+              this._state = this.baseState;
+              this.handleTrailingData();
+            }
+          } else if (this._state === 65 && !this.xmlMode) {
+            this.decodeNumericEntity(2, 10, false);
+            if (this.sectionStart < this._index) {
+              this._state = this.baseState;
+              this.handleTrailingData();
+            }
+          } else if (this._state === 66 && !this.xmlMode) {
+            this.decodeNumericEntity(3, 16, false);
+            if (this.sectionStart < this._index) {
+              this._state = this.baseState;
+              this.handleTrailingData();
+            }
+          } else if (this._state !== 3 && this._state !== 8 && this._state !== 11 && this._state !== 10 && this._state !== 9 && this._state !== 13 && this._state !== 12 && this._state !== 14 && this._state !== 6) {
+            this.cbs.ontext(data);
+          }
+        };
+        Tokenizer2.prototype.getSection = function() {
+          return this.buffer.substring(this.sectionStart, this._index);
+        };
+        Tokenizer2.prototype.emitToken = function(name) {
+          this.cbs[name](this.getSection());
+          this.sectionStart = -1;
+        };
+        Tokenizer2.prototype.emitPartial = function(value) {
+          if (this.baseState !== 1) {
+            this.cbs.onattribdata(value);
+          } else {
+            this.cbs.ontext(value);
+          }
+        };
+        return Tokenizer2;
+      })()
+    );
+    exports2.default = Tokenizer;
+  }
+});
+
+// node_modules/htmlparser2/lib/Parser.js
+var require_Parser = __commonJS({
+  "node_modules/htmlparser2/lib/Parser.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.Parser = void 0;
+    var Tokenizer_1 = __importDefault2(require_Tokenizer());
+    var formTags = /* @__PURE__ */ new Set([
+      "input",
+      "option",
+      "optgroup",
+      "select",
+      "button",
+      "datalist",
+      "textarea"
+    ]);
+    var pTag = /* @__PURE__ */ new Set(["p"]);
+    var openImpliesClose = {
+      tr: /* @__PURE__ */ new Set(["tr", "th", "td"]),
+      th: /* @__PURE__ */ new Set(["th"]),
+      td: /* @__PURE__ */ new Set(["thead", "th", "td"]),
+      body: /* @__PURE__ */ new Set(["head", "link", "script"]),
+      li: /* @__PURE__ */ new Set(["li"]),
+      p: pTag,
+      h1: pTag,
+      h2: pTag,
+      h3: pTag,
+      h4: pTag,
+      h5: pTag,
+      h6: pTag,
+      select: formTags,
+      input: formTags,
+      output: formTags,
+      button: formTags,
+      datalist: formTags,
+      textarea: formTags,
+      option: /* @__PURE__ */ new Set(["option"]),
+      optgroup: /* @__PURE__ */ new Set(["optgroup", "option"]),
+      dd: /* @__PURE__ */ new Set(["dt", "dd"]),
+      dt: /* @__PURE__ */ new Set(["dt", "dd"]),
+      address: pTag,
+      article: pTag,
+      aside: pTag,
+      blockquote: pTag,
+      details: pTag,
+      div: pTag,
+      dl: pTag,
+      fieldset: pTag,
+      figcaption: pTag,
+      figure: pTag,
+      footer: pTag,
+      form: pTag,
+      header: pTag,
+      hr: pTag,
+      main: pTag,
+      nav: pTag,
+      ol: pTag,
+      pre: pTag,
+      section: pTag,
+      table: pTag,
+      ul: pTag,
+      rt: /* @__PURE__ */ new Set(["rt", "rp"]),
+      rp: /* @__PURE__ */ new Set(["rt", "rp"]),
+      tbody: /* @__PURE__ */ new Set(["thead", "tbody"]),
+      tfoot: /* @__PURE__ */ new Set(["thead", "tbody"])
+    };
+    var voidElements = /* @__PURE__ */ new Set([
+      "area",
+      "base",
+      "basefont",
+      "br",
+      "col",
+      "command",
+      "embed",
+      "frame",
+      "hr",
+      "img",
+      "input",
+      "isindex",
+      "keygen",
+      "link",
+      "meta",
+      "param",
+      "source",
+      "track",
+      "wbr"
+    ]);
+    var foreignContextElements = /* @__PURE__ */ new Set(["math", "svg"]);
+    var htmlIntegrationElements = /* @__PURE__ */ new Set([
+      "mi",
+      "mo",
+      "mn",
+      "ms",
+      "mtext",
+      "annotation-xml",
+      "foreignObject",
+      "desc",
+      "title"
+    ]);
+    var reNameEnd = /\s|\//;
+    var Parser = (
+      /** @class */
+      (function() {
+        function Parser2(cbs, options) {
+          if (options === void 0) {
+            options = {};
+          }
+          var _a, _b, _c, _d, _e;
+          this.startIndex = 0;
+          this.endIndex = null;
+          this.tagname = "";
+          this.attribname = "";
+          this.attribvalue = "";
+          this.attribs = null;
+          this.stack = [];
+          this.foreignContext = [];
+          this.options = options;
+          this.cbs = cbs !== null && cbs !== void 0 ? cbs : {};
+          this.lowerCaseTagNames = (_a = options.lowerCaseTags) !== null && _a !== void 0 ? _a : !options.xmlMode;
+          this.lowerCaseAttributeNames = (_b = options.lowerCaseAttributeNames) !== null && _b !== void 0 ? _b : !options.xmlMode;
+          this.tokenizer = new ((_c = options.Tokenizer) !== null && _c !== void 0 ? _c : Tokenizer_1.default)(this.options, this);
+          (_e = (_d = this.cbs).onparserinit) === null || _e === void 0 ? void 0 : _e.call(_d, this);
+        }
+        Parser2.prototype.updatePosition = function(initialOffset) {
+          if (this.endIndex === null) {
+            if (this.tokenizer.sectionStart <= initialOffset) {
+              this.startIndex = 0;
+            } else {
+              this.startIndex = this.tokenizer.sectionStart - initialOffset;
+            }
+          } else {
+            this.startIndex = this.endIndex + 1;
+          }
+          this.endIndex = this.tokenizer.getAbsoluteIndex();
+        };
+        Parser2.prototype.ontext = function(data) {
+          var _a, _b;
+          this.updatePosition(1);
+          this.endIndex--;
+          (_b = (_a = this.cbs).ontext) === null || _b === void 0 ? void 0 : _b.call(_a, data);
+        };
+        Parser2.prototype.onopentagname = function(name) {
+          var _a, _b;
+          if (this.lowerCaseTagNames) {
+            name = name.toLowerCase();
+          }
+          this.tagname = name;
+          if (!this.options.xmlMode && Object.prototype.hasOwnProperty.call(openImpliesClose, name)) {
+            var el = void 0;
+            while (this.stack.length > 0 && openImpliesClose[name].has(el = this.stack[this.stack.length - 1])) {
+              this.onclosetag(el);
+            }
+          }
+          if (this.options.xmlMode || !voidElements.has(name)) {
+            this.stack.push(name);
+            if (foreignContextElements.has(name)) {
+              this.foreignContext.push(true);
+            } else if (htmlIntegrationElements.has(name)) {
+              this.foreignContext.push(false);
+            }
+          }
+          (_b = (_a = this.cbs).onopentagname) === null || _b === void 0 ? void 0 : _b.call(_a, name);
+          if (this.cbs.onopentag)
+            this.attribs = {};
+        };
+        Parser2.prototype.onopentagend = function() {
+          var _a, _b;
+          this.updatePosition(1);
+          if (this.attribs) {
+            (_b = (_a = this.cbs).onopentag) === null || _b === void 0 ? void 0 : _b.call(_a, this.tagname, this.attribs);
+            this.attribs = null;
+          }
+          if (!this.options.xmlMode && this.cbs.onclosetag && voidElements.has(this.tagname)) {
+            this.cbs.onclosetag(this.tagname);
+          }
+          this.tagname = "";
+        };
+        Parser2.prototype.onclosetag = function(name) {
+          this.updatePosition(1);
+          if (this.lowerCaseTagNames) {
+            name = name.toLowerCase();
+          }
+          if (foreignContextElements.has(name) || htmlIntegrationElements.has(name)) {
+            this.foreignContext.pop();
+          }
+          if (this.stack.length && (this.options.xmlMode || !voidElements.has(name))) {
+            var pos = this.stack.lastIndexOf(name);
+            if (pos !== -1) {
+              if (this.cbs.onclosetag) {
+                pos = this.stack.length - pos;
+                while (pos--) {
+                  this.cbs.onclosetag(this.stack.pop());
+                }
+              } else
+                this.stack.length = pos;
+            } else if (name === "p" && !this.options.xmlMode) {
+              this.onopentagname(name);
+              this.closeCurrentTag();
+            }
+          } else if (!this.options.xmlMode && (name === "br" || name === "p")) {
+            this.onopentagname(name);
+            this.closeCurrentTag();
+          }
+        };
+        Parser2.prototype.onselfclosingtag = function() {
+          if (this.options.xmlMode || this.options.recognizeSelfClosing || this.foreignContext[this.foreignContext.length - 1]) {
+            this.closeCurrentTag();
+          } else {
+            this.onopentagend();
+          }
+        };
+        Parser2.prototype.closeCurrentTag = function() {
+          var _a, _b;
+          var name = this.tagname;
+          this.onopentagend();
+          if (this.stack[this.stack.length - 1] === name) {
+            (_b = (_a = this.cbs).onclosetag) === null || _b === void 0 ? void 0 : _b.call(_a, name);
+            this.stack.pop();
+          }
+        };
+        Parser2.prototype.onattribname = function(name) {
+          if (this.lowerCaseAttributeNames) {
+            name = name.toLowerCase();
+          }
+          this.attribname = name;
+        };
+        Parser2.prototype.onattribdata = function(value) {
+          this.attribvalue += value;
+        };
+        Parser2.prototype.onattribend = function(quote) {
+          var _a, _b;
+          (_b = (_a = this.cbs).onattribute) === null || _b === void 0 ? void 0 : _b.call(_a, this.attribname, this.attribvalue, quote);
+          if (this.attribs && !Object.prototype.hasOwnProperty.call(this.attribs, this.attribname)) {
+            this.attribs[this.attribname] = this.attribvalue;
+          }
+          this.attribname = "";
+          this.attribvalue = "";
+        };
+        Parser2.prototype.getInstructionName = function(value) {
+          var idx = value.search(reNameEnd);
+          var name = idx < 0 ? value : value.substr(0, idx);
+          if (this.lowerCaseTagNames) {
+            name = name.toLowerCase();
+          }
+          return name;
+        };
+        Parser2.prototype.ondeclaration = function(value) {
+          if (this.cbs.onprocessinginstruction) {
+            var name_1 = this.getInstructionName(value);
+            this.cbs.onprocessinginstruction("!" + name_1, "!" + value);
+          }
+        };
+        Parser2.prototype.onprocessinginstruction = function(value) {
+          if (this.cbs.onprocessinginstruction) {
+            var name_2 = this.getInstructionName(value);
+            this.cbs.onprocessinginstruction("?" + name_2, "?" + value);
+          }
+        };
+        Parser2.prototype.oncomment = function(value) {
+          var _a, _b, _c, _d;
+          this.updatePosition(4);
+          (_b = (_a = this.cbs).oncomment) === null || _b === void 0 ? void 0 : _b.call(_a, value);
+          (_d = (_c = this.cbs).oncommentend) === null || _d === void 0 ? void 0 : _d.call(_c);
+        };
+        Parser2.prototype.oncdata = function(value) {
+          var _a, _b, _c, _d, _e, _f;
+          this.updatePosition(1);
+          if (this.options.xmlMode || this.options.recognizeCDATA) {
+            (_b = (_a = this.cbs).oncdatastart) === null || _b === void 0 ? void 0 : _b.call(_a);
+            (_d = (_c = this.cbs).ontext) === null || _d === void 0 ? void 0 : _d.call(_c, value);
+            (_f = (_e = this.cbs).oncdataend) === null || _f === void 0 ? void 0 : _f.call(_e);
+          } else {
+            this.oncomment("[CDATA[" + value + "]]");
+          }
+        };
+        Parser2.prototype.onerror = function(err) {
+          var _a, _b;
+          (_b = (_a = this.cbs).onerror) === null || _b === void 0 ? void 0 : _b.call(_a, err);
+        };
+        Parser2.prototype.onend = function() {
+          var _a, _b;
+          if (this.cbs.onclosetag) {
+            for (var i = this.stack.length; i > 0; this.cbs.onclosetag(this.stack[--i]))
+              ;
+          }
+          (_b = (_a = this.cbs).onend) === null || _b === void 0 ? void 0 : _b.call(_a);
+        };
+        Parser2.prototype.reset = function() {
+          var _a, _b, _c, _d;
+          (_b = (_a = this.cbs).onreset) === null || _b === void 0 ? void 0 : _b.call(_a);
+          this.tokenizer.reset();
+          this.tagname = "";
+          this.attribname = "";
+          this.attribs = null;
+          this.stack = [];
+          (_d = (_c = this.cbs).onparserinit) === null || _d === void 0 ? void 0 : _d.call(_c, this);
+        };
+        Parser2.prototype.parseComplete = function(data) {
+          this.reset();
+          this.end(data);
+        };
+        Parser2.prototype.write = function(chunk) {
+          this.tokenizer.write(chunk);
+        };
+        Parser2.prototype.end = function(chunk) {
+          this.tokenizer.end(chunk);
+        };
+        Parser2.prototype.pause = function() {
+          this.tokenizer.pause();
+        };
+        Parser2.prototype.resume = function() {
+          this.tokenizer.resume();
+        };
+        Parser2.prototype.parseChunk = function(chunk) {
+          this.write(chunk);
+        };
+        Parser2.prototype.done = function(chunk) {
+          this.end(chunk);
+        };
+        return Parser2;
+      })()
+    );
+    exports2.Parser = Parser;
+  }
+});
+
+// node_modules/domelementtype/lib/index.js
+var require_lib2 = __commonJS({
+  "node_modules/domelementtype/lib/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.Doctype = exports2.CDATA = exports2.Tag = exports2.Style = exports2.Script = exports2.Comment = exports2.Directive = exports2.Text = exports2.Root = exports2.isTag = exports2.ElementType = void 0;
+    var ElementType;
+    (function(ElementType2) {
+      ElementType2["Root"] = "root";
+      ElementType2["Text"] = "text";
+      ElementType2["Directive"] = "directive";
+      ElementType2["Comment"] = "comment";
+      ElementType2["Script"] = "script";
+      ElementType2["Style"] = "style";
+      ElementType2["Tag"] = "tag";
+      ElementType2["CDATA"] = "cdata";
+      ElementType2["Doctype"] = "doctype";
+    })(ElementType = exports2.ElementType || (exports2.ElementType = {}));
+    function isTag(elem) {
+      return elem.type === ElementType.Tag || elem.type === ElementType.Script || elem.type === ElementType.Style;
+    }
+    exports2.isTag = isTag;
+    exports2.Root = ElementType.Root;
+    exports2.Text = ElementType.Text;
+    exports2.Directive = ElementType.Directive;
+    exports2.Comment = ElementType.Comment;
+    exports2.Script = ElementType.Script;
+    exports2.Style = ElementType.Style;
+    exports2.Tag = ElementType.Tag;
+    exports2.CDATA = ElementType.CDATA;
+    exports2.Doctype = ElementType.Doctype;
+  }
+});
+
+// node_modules/domhandler/lib/node.js
+var require_node2 = __commonJS({
+  "node_modules/domhandler/lib/node.js"(exports2) {
+    "use strict";
+    var __extends2 = exports2 && exports2.__extends || /* @__PURE__ */ (function() {
+      var extendStatics2 = function(d, b) {
+        extendStatics2 = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d2, b2) {
+          d2.__proto__ = b2;
+        } || function(d2, b2) {
+          for (var p in b2) if (Object.prototype.hasOwnProperty.call(b2, p)) d2[p] = b2[p];
+        };
+        return extendStatics2(d, b);
+      };
+      return function(d, b) {
+        if (typeof b !== "function" && b !== null)
+          throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
+        extendStatics2(d, b);
+        function __() {
+          this.constructor = d;
+        }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+      };
+    })();
+    var __assign2 = exports2 && exports2.__assign || function() {
+      __assign2 = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+          s = arguments[i];
+          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+            t[p] = s[p];
+        }
+        return t;
+      };
+      return __assign2.apply(this, arguments);
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.cloneNode = exports2.hasChildren = exports2.isDocument = exports2.isDirective = exports2.isComment = exports2.isText = exports2.isCDATA = exports2.isTag = exports2.Element = exports2.Document = exports2.NodeWithChildren = exports2.ProcessingInstruction = exports2.Comment = exports2.Text = exports2.DataNode = exports2.Node = void 0;
+    var domelementtype_1 = require_lib2();
+    var nodeTypes = /* @__PURE__ */ new Map([
+      [domelementtype_1.ElementType.Tag, 1],
+      [domelementtype_1.ElementType.Script, 1],
+      [domelementtype_1.ElementType.Style, 1],
+      [domelementtype_1.ElementType.Directive, 1],
+      [domelementtype_1.ElementType.Text, 3],
+      [domelementtype_1.ElementType.CDATA, 4],
+      [domelementtype_1.ElementType.Comment, 8],
+      [domelementtype_1.ElementType.Root, 9]
+    ]);
+    var Node = (
+      /** @class */
+      (function() {
+        function Node2(type2) {
+          this.type = type2;
+          this.parent = null;
+          this.prev = null;
+          this.next = null;
+          this.startIndex = null;
+          this.endIndex = null;
+        }
+        Object.defineProperty(Node2.prototype, "nodeType", {
+          // Read-only aliases
+          /**
+           * [DOM spec](https://dom.spec.whatwg.org/#dom-node-nodetype)-compatible
+           * node {@link type}.
+           */
+          get: function() {
+            var _a;
+            return (_a = nodeTypes.get(this.type)) !== null && _a !== void 0 ? _a : 1;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        Object.defineProperty(Node2.prototype, "parentNode", {
+          // Read-write aliases for properties
+          /**
+           * Same as {@link parent}.
+           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
+           */
+          get: function() {
+            return this.parent;
+          },
+          set: function(parent) {
+            this.parent = parent;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        Object.defineProperty(Node2.prototype, "previousSibling", {
+          /**
+           * Same as {@link prev}.
+           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
+           */
+          get: function() {
+            return this.prev;
+          },
+          set: function(prev) {
+            this.prev = prev;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        Object.defineProperty(Node2.prototype, "nextSibling", {
+          /**
+           * Same as {@link next}.
+           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
+           */
+          get: function() {
+            return this.next;
+          },
+          set: function(next) {
+            this.next = next;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        Node2.prototype.cloneNode = function(recursive) {
+          if (recursive === void 0) {
+            recursive = false;
+          }
+          return cloneNode(this, recursive);
+        };
+        return Node2;
+      })()
+    );
+    exports2.Node = Node;
+    var DataNode = (
+      /** @class */
+      (function(_super) {
+        __extends2(DataNode2, _super);
+        function DataNode2(type2, data) {
+          var _this = _super.call(this, type2) || this;
+          _this.data = data;
+          return _this;
+        }
+        Object.defineProperty(DataNode2.prototype, "nodeValue", {
+          /**
+           * Same as {@link data}.
+           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
+           */
+          get: function() {
+            return this.data;
+          },
+          set: function(data) {
+            this.data = data;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        return DataNode2;
+      })(Node)
+    );
+    exports2.DataNode = DataNode;
+    var Text = (
+      /** @class */
+      (function(_super) {
+        __extends2(Text2, _super);
+        function Text2(data) {
+          return _super.call(this, domelementtype_1.ElementType.Text, data) || this;
+        }
+        return Text2;
+      })(DataNode)
+    );
+    exports2.Text = Text;
+    var Comment = (
+      /** @class */
+      (function(_super) {
+        __extends2(Comment2, _super);
+        function Comment2(data) {
+          return _super.call(this, domelementtype_1.ElementType.Comment, data) || this;
+        }
+        return Comment2;
+      })(DataNode)
+    );
+    exports2.Comment = Comment;
+    var ProcessingInstruction = (
+      /** @class */
+      (function(_super) {
+        __extends2(ProcessingInstruction2, _super);
+        function ProcessingInstruction2(name, data) {
+          var _this = _super.call(this, domelementtype_1.ElementType.Directive, data) || this;
+          _this.name = name;
+          return _this;
+        }
+        return ProcessingInstruction2;
+      })(DataNode)
+    );
+    exports2.ProcessingInstruction = ProcessingInstruction;
+    var NodeWithChildren = (
+      /** @class */
+      (function(_super) {
+        __extends2(NodeWithChildren2, _super);
+        function NodeWithChildren2(type2, children) {
+          var _this = _super.call(this, type2) || this;
+          _this.children = children;
+          return _this;
+        }
+        Object.defineProperty(NodeWithChildren2.prototype, "firstChild", {
+          // Aliases
+          /** First child of the node. */
+          get: function() {
+            var _a;
+            return (_a = this.children[0]) !== null && _a !== void 0 ? _a : null;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        Object.defineProperty(NodeWithChildren2.prototype, "lastChild", {
+          /** Last child of the node. */
+          get: function() {
+            return this.children.length > 0 ? this.children[this.children.length - 1] : null;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        Object.defineProperty(NodeWithChildren2.prototype, "childNodes", {
+          /**
+           * Same as {@link children}.
+           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
+           */
+          get: function() {
+            return this.children;
+          },
+          set: function(children) {
+            this.children = children;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        return NodeWithChildren2;
+      })(Node)
+    );
+    exports2.NodeWithChildren = NodeWithChildren;
+    var Document = (
+      /** @class */
+      (function(_super) {
+        __extends2(Document2, _super);
+        function Document2(children) {
+          return _super.call(this, domelementtype_1.ElementType.Root, children) || this;
+        }
+        return Document2;
+      })(NodeWithChildren)
+    );
+    exports2.Document = Document;
+    var Element = (
+      /** @class */
+      (function(_super) {
+        __extends2(Element2, _super);
+        function Element2(name, attribs, children, type2) {
+          if (children === void 0) {
+            children = [];
+          }
+          if (type2 === void 0) {
+            type2 = name === "script" ? domelementtype_1.ElementType.Script : name === "style" ? domelementtype_1.ElementType.Style : domelementtype_1.ElementType.Tag;
+          }
+          var _this = _super.call(this, type2, children) || this;
+          _this.name = name;
+          _this.attribs = attribs;
+          return _this;
+        }
+        Object.defineProperty(Element2.prototype, "tagName", {
+          // DOM Level 1 aliases
+          /**
+           * Same as {@link name}.
+           * [DOM spec](https://dom.spec.whatwg.org)-compatible alias.
+           */
+          get: function() {
+            return this.name;
+          },
+          set: function(name) {
+            this.name = name;
+          },
+          enumerable: false,
+          configurable: true
+        });
+        Object.defineProperty(Element2.prototype, "attributes", {
+          get: function() {
+            var _this = this;
+            return Object.keys(this.attribs).map(function(name) {
+              var _a, _b;
+              return {
+                name,
+                value: _this.attribs[name],
+                namespace: (_a = _this["x-attribsNamespace"]) === null || _a === void 0 ? void 0 : _a[name],
+                prefix: (_b = _this["x-attribsPrefix"]) === null || _b === void 0 ? void 0 : _b[name]
+              };
+            });
+          },
+          enumerable: false,
+          configurable: true
+        });
+        return Element2;
+      })(NodeWithChildren)
+    );
+    exports2.Element = Element;
+    function isTag(node) {
+      return (0, domelementtype_1.isTag)(node);
+    }
+    exports2.isTag = isTag;
+    function isCDATA(node) {
+      return node.type === domelementtype_1.ElementType.CDATA;
+    }
+    exports2.isCDATA = isCDATA;
+    function isText(node) {
+      return node.type === domelementtype_1.ElementType.Text;
+    }
+    exports2.isText = isText;
+    function isComment(node) {
+      return node.type === domelementtype_1.ElementType.Comment;
+    }
+    exports2.isComment = isComment;
+    function isDirective(node) {
+      return node.type === domelementtype_1.ElementType.Directive;
+    }
+    exports2.isDirective = isDirective;
+    function isDocument(node) {
+      return node.type === domelementtype_1.ElementType.Root;
+    }
+    exports2.isDocument = isDocument;
+    function hasChildren(node) {
+      return Object.prototype.hasOwnProperty.call(node, "children");
+    }
+    exports2.hasChildren = hasChildren;
+    function cloneNode(node, recursive) {
+      if (recursive === void 0) {
+        recursive = false;
+      }
+      var result;
+      if (isText(node)) {
+        result = new Text(node.data);
+      } else if (isComment(node)) {
+        result = new Comment(node.data);
+      } else if (isTag(node)) {
+        var children = recursive ? cloneChildren(node.children) : [];
+        var clone_1 = new Element(node.name, __assign2({}, node.attribs), children);
+        children.forEach(function(child) {
+          return child.parent = clone_1;
+        });
+        if (node.namespace != null) {
+          clone_1.namespace = node.namespace;
+        }
+        if (node["x-attribsNamespace"]) {
+          clone_1["x-attribsNamespace"] = __assign2({}, node["x-attribsNamespace"]);
+        }
+        if (node["x-attribsPrefix"]) {
+          clone_1["x-attribsPrefix"] = __assign2({}, node["x-attribsPrefix"]);
+        }
+        result = clone_1;
+      } else if (isCDATA(node)) {
+        var children = recursive ? cloneChildren(node.children) : [];
+        var clone_2 = new NodeWithChildren(domelementtype_1.ElementType.CDATA, children);
+        children.forEach(function(child) {
+          return child.parent = clone_2;
+        });
+        result = clone_2;
+      } else if (isDocument(node)) {
+        var children = recursive ? cloneChildren(node.children) : [];
+        var clone_3 = new Document(children);
+        children.forEach(function(child) {
+          return child.parent = clone_3;
+        });
+        if (node["x-mode"]) {
+          clone_3["x-mode"] = node["x-mode"];
+        }
+        result = clone_3;
+      } else if (isDirective(node)) {
+        var instruction = new ProcessingInstruction(node.name, node.data);
+        if (node["x-name"] != null) {
+          instruction["x-name"] = node["x-name"];
+          instruction["x-publicId"] = node["x-publicId"];
+          instruction["x-systemId"] = node["x-systemId"];
+        }
+        result = instruction;
+      } else {
+        throw new Error("Not implemented yet: ".concat(node.type));
+      }
+      result.startIndex = node.startIndex;
+      result.endIndex = node.endIndex;
+      if (node.sourceCodeLocation != null) {
+        result.sourceCodeLocation = node.sourceCodeLocation;
+      }
+      return result;
+    }
+    exports2.cloneNode = cloneNode;
+    function cloneChildren(childs) {
+      var children = childs.map(function(child) {
+        return cloneNode(child, true);
+      });
+      for (var i = 1; i < children.length; i++) {
+        children[i].prev = children[i - 1];
+        children[i - 1].next = children[i];
+      }
+      return children;
+    }
+  }
+});
+
+// node_modules/domhandler/lib/index.js
+var require_lib3 = __commonJS({
+  "node_modules/domhandler/lib/index.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __exportStar2 = exports2 && exports2.__exportStar || function(m, exports3) {
+      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding2(exports3, m, p);
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.DomHandler = void 0;
+    var domelementtype_1 = require_lib2();
+    var node_1 = require_node2();
+    __exportStar2(require_node2(), exports2);
+    var reWhitespace = /\s+/g;
+    var defaultOpts = {
+      normalizeWhitespace: false,
+      withStartIndices: false,
+      withEndIndices: false,
+      xmlMode: false
+    };
+    var DomHandler = (
+      /** @class */
+      (function() {
+        function DomHandler2(callback, options, elementCB) {
+          this.dom = [];
+          this.root = new node_1.Document(this.dom);
+          this.done = false;
+          this.tagStack = [this.root];
+          this.lastNode = null;
+          this.parser = null;
+          if (typeof options === "function") {
+            elementCB = options;
+            options = defaultOpts;
+          }
+          if (typeof callback === "object") {
+            options = callback;
+            callback = void 0;
+          }
+          this.callback = callback !== null && callback !== void 0 ? callback : null;
+          this.options = options !== null && options !== void 0 ? options : defaultOpts;
+          this.elementCB = elementCB !== null && elementCB !== void 0 ? elementCB : null;
+        }
+        DomHandler2.prototype.onparserinit = function(parser) {
+          this.parser = parser;
+        };
+        DomHandler2.prototype.onreset = function() {
+          this.dom = [];
+          this.root = new node_1.Document(this.dom);
+          this.done = false;
+          this.tagStack = [this.root];
+          this.lastNode = null;
+          this.parser = null;
+        };
+        DomHandler2.prototype.onend = function() {
+          if (this.done)
+            return;
+          this.done = true;
+          this.parser = null;
+          this.handleCallback(null);
+        };
+        DomHandler2.prototype.onerror = function(error) {
+          this.handleCallback(error);
+        };
+        DomHandler2.prototype.onclosetag = function() {
+          this.lastNode = null;
+          var elem = this.tagStack.pop();
+          if (this.options.withEndIndices) {
+            elem.endIndex = this.parser.endIndex;
+          }
+          if (this.elementCB)
+            this.elementCB(elem);
+        };
+        DomHandler2.prototype.onopentag = function(name, attribs) {
+          var type2 = this.options.xmlMode ? domelementtype_1.ElementType.Tag : void 0;
+          var element = new node_1.Element(name, attribs, void 0, type2);
+          this.addNode(element);
+          this.tagStack.push(element);
+        };
+        DomHandler2.prototype.ontext = function(data) {
+          var normalizeWhitespace = this.options.normalizeWhitespace;
+          var lastNode = this.lastNode;
+          if (lastNode && lastNode.type === domelementtype_1.ElementType.Text) {
+            if (normalizeWhitespace) {
+              lastNode.data = (lastNode.data + data).replace(reWhitespace, " ");
+            } else {
+              lastNode.data += data;
+            }
+            if (this.options.withEndIndices) {
+              lastNode.endIndex = this.parser.endIndex;
+            }
+          } else {
+            if (normalizeWhitespace) {
+              data = data.replace(reWhitespace, " ");
+            }
+            var node = new node_1.Text(data);
+            this.addNode(node);
+            this.lastNode = node;
+          }
+        };
+        DomHandler2.prototype.oncomment = function(data) {
+          if (this.lastNode && this.lastNode.type === domelementtype_1.ElementType.Comment) {
+            this.lastNode.data += data;
+            return;
+          }
+          var node = new node_1.Comment(data);
+          this.addNode(node);
+          this.lastNode = node;
+        };
+        DomHandler2.prototype.oncommentend = function() {
+          this.lastNode = null;
+        };
+        DomHandler2.prototype.oncdatastart = function() {
+          var text = new node_1.Text("");
+          var node = new node_1.NodeWithChildren(domelementtype_1.ElementType.CDATA, [text]);
+          this.addNode(node);
+          text.parent = node;
+          this.lastNode = text;
+        };
+        DomHandler2.prototype.oncdataend = function() {
+          this.lastNode = null;
+        };
+        DomHandler2.prototype.onprocessinginstruction = function(name, data) {
+          var node = new node_1.ProcessingInstruction(name, data);
+          this.addNode(node);
+        };
+        DomHandler2.prototype.handleCallback = function(error) {
+          if (typeof this.callback === "function") {
+            this.callback(error, this.dom);
+          } else if (error) {
+            throw error;
+          }
+        };
+        DomHandler2.prototype.addNode = function(node) {
+          var parent = this.tagStack[this.tagStack.length - 1];
+          var previousSibling = parent.children[parent.children.length - 1];
+          if (this.options.withStartIndices) {
+            node.startIndex = this.parser.startIndex;
+          }
+          if (this.options.withEndIndices) {
+            node.endIndex = this.parser.endIndex;
+          }
+          parent.children.push(node);
+          if (previousSibling) {
+            node.prev = previousSibling;
+            previousSibling.next = node;
+          }
+          node.parent = parent;
+          this.lastNode = null;
+        };
+        return DomHandler2;
+      })()
+    );
+    exports2.DomHandler = DomHandler;
+    exports2.default = DomHandler;
+  }
+});
+
+// node_modules/entities/lib/decode.js
+var require_decode2 = __commonJS({
+  "node_modules/entities/lib/decode.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.decodeHTML = exports2.decodeHTMLStrict = exports2.decodeXML = void 0;
+    var entities_json_1 = __importDefault2(require_entities());
+    var legacy_json_1 = __importDefault2(require_legacy());
+    var xml_json_1 = __importDefault2(require_xml());
+    var decode_codepoint_1 = __importDefault2(require_decode_codepoint());
+    var strictEntityRe = /&(?:[a-zA-Z0-9]+|#[xX][\da-fA-F]+|#\d+);/g;
+    exports2.decodeXML = getStrictDecoder(xml_json_1.default);
+    exports2.decodeHTMLStrict = getStrictDecoder(entities_json_1.default);
+    function getStrictDecoder(map) {
+      var replace = getReplacer(map);
+      return function(str) {
+        return String(str).replace(strictEntityRe, replace);
+      };
+    }
+    var sorter = function(a, b) {
+      return a < b ? 1 : -1;
+    };
+    exports2.decodeHTML = (function() {
+      var legacy = Object.keys(legacy_json_1.default).sort(sorter);
+      var keys = Object.keys(entities_json_1.default).sort(sorter);
+      for (var i = 0, j = 0; i < keys.length; i++) {
+        if (legacy[j] === keys[i]) {
+          keys[i] += ";?";
+          j++;
+        } else {
+          keys[i] += ";";
+        }
+      }
+      var re = new RegExp("&(?:" + keys.join("|") + "|#[xX][\\da-fA-F]+;?|#\\d+;?)", "g");
+      var replace = getReplacer(entities_json_1.default);
+      function replacer(str) {
+        if (str.substr(-1) !== ";")
+          str += ";";
+        return replace(str);
+      }
+      return function(str) {
+        return String(str).replace(re, replacer);
+      };
+    })();
+    function getReplacer(map) {
+      return function replace(str) {
+        if (str.charAt(1) === "#") {
+          var secondChar = str.charAt(2);
+          if (secondChar === "X" || secondChar === "x") {
+            return decode_codepoint_1.default(parseInt(str.substr(3), 16));
+          }
+          return decode_codepoint_1.default(parseInt(str.substr(2), 10));
+        }
+        return map[str.slice(1, -1)] || str;
+      };
+    }
+  }
+});
+
+// node_modules/entities/lib/encode.js
+var require_encode = __commonJS({
+  "node_modules/entities/lib/encode.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.escapeUTF8 = exports2.escape = exports2.encodeNonAsciiHTML = exports2.encodeHTML = exports2.encodeXML = void 0;
+    var xml_json_1 = __importDefault2(require_xml());
+    var inverseXML = getInverseObj(xml_json_1.default);
+    var xmlReplacer = getInverseReplacer(inverseXML);
+    exports2.encodeXML = getASCIIEncoder(inverseXML);
+    var entities_json_1 = __importDefault2(require_entities());
+    var inverseHTML = getInverseObj(entities_json_1.default);
+    var htmlReplacer = getInverseReplacer(inverseHTML);
+    exports2.encodeHTML = getInverse(inverseHTML, htmlReplacer);
+    exports2.encodeNonAsciiHTML = getASCIIEncoder(inverseHTML);
+    function getInverseObj(obj) {
+      return Object.keys(obj).sort().reduce(function(inverse, name) {
+        inverse[obj[name]] = "&" + name + ";";
+        return inverse;
+      }, {});
+    }
+    function getInverseReplacer(inverse) {
+      var single = [];
+      var multiple = [];
+      for (var _i = 0, _a = Object.keys(inverse); _i < _a.length; _i++) {
+        var k = _a[_i];
+        if (k.length === 1) {
+          single.push("\\" + k);
+        } else {
+          multiple.push(k);
+        }
+      }
+      single.sort();
+      for (var start = 0; start < single.length - 1; start++) {
+        var end = start;
+        while (end < single.length - 1 && single[end].charCodeAt(1) + 1 === single[end + 1].charCodeAt(1)) {
+          end += 1;
+        }
+        var count = 1 + end - start;
+        if (count < 3)
+          continue;
+        single.splice(start, count, single[start] + "-" + single[end]);
+      }
+      multiple.unshift("[" + single.join("") + "]");
+      return new RegExp(multiple.join("|"), "g");
+    }
+    var reNonASCII = /(?:[\x80-\uD7FF\uE000-\uFFFF]|[\uD800-\uDBFF][\uDC00-\uDFFF]|[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/g;
+    var getCodePoint = (
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      String.prototype.codePointAt != null ? (
+        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+        function(str) {
+          return str.codePointAt(0);
+        }
+      ) : (
+        // http://mathiasbynens.be/notes/javascript-encoding#surrogate-formulae
+        function(c) {
+          return (c.charCodeAt(0) - 55296) * 1024 + c.charCodeAt(1) - 56320 + 65536;
+        }
+      )
+    );
+    function singleCharReplacer(c) {
+      return "&#x" + (c.length > 1 ? getCodePoint(c) : c.charCodeAt(0)).toString(16).toUpperCase() + ";";
+    }
+    function getInverse(inverse, re) {
+      return function(data) {
+        return data.replace(re, function(name) {
+          return inverse[name];
+        }).replace(reNonASCII, singleCharReplacer);
+      };
+    }
+    var reEscapeChars = new RegExp(xmlReplacer.source + "|" + reNonASCII.source, "g");
+    function escape2(data) {
+      return data.replace(reEscapeChars, singleCharReplacer);
+    }
+    exports2.escape = escape2;
+    function escapeUTF8(data) {
+      return data.replace(xmlReplacer, singleCharReplacer);
+    }
+    exports2.escapeUTF8 = escapeUTF8;
+    function getASCIIEncoder(obj) {
+      return function(data) {
+        return data.replace(reEscapeChars, function(c) {
+          return obj[c] || singleCharReplacer(c);
+        });
+      };
+    }
+  }
+});
+
+// node_modules/entities/lib/index.js
+var require_lib4 = __commonJS({
+  "node_modules/entities/lib/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.decodeXMLStrict = exports2.decodeHTML5Strict = exports2.decodeHTML4Strict = exports2.decodeHTML5 = exports2.decodeHTML4 = exports2.decodeHTMLStrict = exports2.decodeHTML = exports2.decodeXML = exports2.encodeHTML5 = exports2.encodeHTML4 = exports2.escapeUTF8 = exports2.escape = exports2.encodeNonAsciiHTML = exports2.encodeHTML = exports2.encodeXML = exports2.encode = exports2.decodeStrict = exports2.decode = void 0;
+    var decode_1 = require_decode2();
+    var encode_1 = require_encode();
+    function decode(data, level) {
+      return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTML)(data);
+    }
+    exports2.decode = decode;
+    function decodeStrict(data, level) {
+      return (!level || level <= 0 ? decode_1.decodeXML : decode_1.decodeHTMLStrict)(data);
+    }
+    exports2.decodeStrict = decodeStrict;
+    function encode(data, level) {
+      return (!level || level <= 0 ? encode_1.encodeXML : encode_1.encodeHTML)(data);
+    }
+    exports2.encode = encode;
+    var encode_2 = require_encode();
+    Object.defineProperty(exports2, "encodeXML", { enumerable: true, get: function() {
+      return encode_2.encodeXML;
+    } });
+    Object.defineProperty(exports2, "encodeHTML", { enumerable: true, get: function() {
+      return encode_2.encodeHTML;
+    } });
+    Object.defineProperty(exports2, "encodeNonAsciiHTML", { enumerable: true, get: function() {
+      return encode_2.encodeNonAsciiHTML;
+    } });
+    Object.defineProperty(exports2, "escape", { enumerable: true, get: function() {
+      return encode_2.escape;
+    } });
+    Object.defineProperty(exports2, "escapeUTF8", { enumerable: true, get: function() {
+      return encode_2.escapeUTF8;
+    } });
+    Object.defineProperty(exports2, "encodeHTML4", { enumerable: true, get: function() {
+      return encode_2.encodeHTML;
+    } });
+    Object.defineProperty(exports2, "encodeHTML5", { enumerable: true, get: function() {
+      return encode_2.encodeHTML;
+    } });
+    var decode_2 = require_decode2();
+    Object.defineProperty(exports2, "decodeXML", { enumerable: true, get: function() {
+      return decode_2.decodeXML;
+    } });
+    Object.defineProperty(exports2, "decodeHTML", { enumerable: true, get: function() {
+      return decode_2.decodeHTML;
+    } });
+    Object.defineProperty(exports2, "decodeHTMLStrict", { enumerable: true, get: function() {
+      return decode_2.decodeHTMLStrict;
+    } });
+    Object.defineProperty(exports2, "decodeHTML4", { enumerable: true, get: function() {
+      return decode_2.decodeHTML;
+    } });
+    Object.defineProperty(exports2, "decodeHTML5", { enumerable: true, get: function() {
+      return decode_2.decodeHTML;
+    } });
+    Object.defineProperty(exports2, "decodeHTML4Strict", { enumerable: true, get: function() {
+      return decode_2.decodeHTMLStrict;
+    } });
+    Object.defineProperty(exports2, "decodeHTML5Strict", { enumerable: true, get: function() {
+      return decode_2.decodeHTMLStrict;
+    } });
+    Object.defineProperty(exports2, "decodeXMLStrict", { enumerable: true, get: function() {
+      return decode_2.decodeXML;
+    } });
+  }
+});
+
+// node_modules/dom-serializer/lib/foreignNames.js
+var require_foreignNames = __commonJS({
+  "node_modules/dom-serializer/lib/foreignNames.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.attributeNames = exports2.elementNames = void 0;
+    exports2.elementNames = /* @__PURE__ */ new Map([
+      ["altglyph", "altGlyph"],
+      ["altglyphdef", "altGlyphDef"],
+      ["altglyphitem", "altGlyphItem"],
+      ["animatecolor", "animateColor"],
+      ["animatemotion", "animateMotion"],
+      ["animatetransform", "animateTransform"],
+      ["clippath", "clipPath"],
+      ["feblend", "feBlend"],
+      ["fecolormatrix", "feColorMatrix"],
+      ["fecomponenttransfer", "feComponentTransfer"],
+      ["fecomposite", "feComposite"],
+      ["feconvolvematrix", "feConvolveMatrix"],
+      ["fediffuselighting", "feDiffuseLighting"],
+      ["fedisplacementmap", "feDisplacementMap"],
+      ["fedistantlight", "feDistantLight"],
+      ["fedropshadow", "feDropShadow"],
+      ["feflood", "feFlood"],
+      ["fefunca", "feFuncA"],
+      ["fefuncb", "feFuncB"],
+      ["fefuncg", "feFuncG"],
+      ["fefuncr", "feFuncR"],
+      ["fegaussianblur", "feGaussianBlur"],
+      ["feimage", "feImage"],
+      ["femerge", "feMerge"],
+      ["femergenode", "feMergeNode"],
+      ["femorphology", "feMorphology"],
+      ["feoffset", "feOffset"],
+      ["fepointlight", "fePointLight"],
+      ["fespecularlighting", "feSpecularLighting"],
+      ["fespotlight", "feSpotLight"],
+      ["fetile", "feTile"],
+      ["feturbulence", "feTurbulence"],
+      ["foreignobject", "foreignObject"],
+      ["glyphref", "glyphRef"],
+      ["lineargradient", "linearGradient"],
+      ["radialgradient", "radialGradient"],
+      ["textpath", "textPath"]
+    ]);
+    exports2.attributeNames = /* @__PURE__ */ new Map([
+      ["definitionurl", "definitionURL"],
+      ["attributename", "attributeName"],
+      ["attributetype", "attributeType"],
+      ["basefrequency", "baseFrequency"],
+      ["baseprofile", "baseProfile"],
+      ["calcmode", "calcMode"],
+      ["clippathunits", "clipPathUnits"],
+      ["diffuseconstant", "diffuseConstant"],
+      ["edgemode", "edgeMode"],
+      ["filterunits", "filterUnits"],
+      ["glyphref", "glyphRef"],
+      ["gradienttransform", "gradientTransform"],
+      ["gradientunits", "gradientUnits"],
+      ["kernelmatrix", "kernelMatrix"],
+      ["kernelunitlength", "kernelUnitLength"],
+      ["keypoints", "keyPoints"],
+      ["keysplines", "keySplines"],
+      ["keytimes", "keyTimes"],
+      ["lengthadjust", "lengthAdjust"],
+      ["limitingconeangle", "limitingConeAngle"],
+      ["markerheight", "markerHeight"],
+      ["markerunits", "markerUnits"],
+      ["markerwidth", "markerWidth"],
+      ["maskcontentunits", "maskContentUnits"],
+      ["maskunits", "maskUnits"],
+      ["numoctaves", "numOctaves"],
+      ["pathlength", "pathLength"],
+      ["patterncontentunits", "patternContentUnits"],
+      ["patterntransform", "patternTransform"],
+      ["patternunits", "patternUnits"],
+      ["pointsatx", "pointsAtX"],
+      ["pointsaty", "pointsAtY"],
+      ["pointsatz", "pointsAtZ"],
+      ["preservealpha", "preserveAlpha"],
+      ["preserveaspectratio", "preserveAspectRatio"],
+      ["primitiveunits", "primitiveUnits"],
+      ["refx", "refX"],
+      ["refy", "refY"],
+      ["repeatcount", "repeatCount"],
+      ["repeatdur", "repeatDur"],
+      ["requiredextensions", "requiredExtensions"],
+      ["requiredfeatures", "requiredFeatures"],
+      ["specularconstant", "specularConstant"],
+      ["specularexponent", "specularExponent"],
+      ["spreadmethod", "spreadMethod"],
+      ["startoffset", "startOffset"],
+      ["stddeviation", "stdDeviation"],
+      ["stitchtiles", "stitchTiles"],
+      ["surfacescale", "surfaceScale"],
+      ["systemlanguage", "systemLanguage"],
+      ["tablevalues", "tableValues"],
+      ["targetx", "targetX"],
+      ["targety", "targetY"],
+      ["textlength", "textLength"],
+      ["viewbox", "viewBox"],
+      ["viewtarget", "viewTarget"],
+      ["xchannelselector", "xChannelSelector"],
+      ["ychannelselector", "yChannelSelector"],
+      ["zoomandpan", "zoomAndPan"]
+    ]);
+  }
+});
+
+// node_modules/dom-serializer/lib/index.js
+var require_lib5 = __commonJS({
+  "node_modules/dom-serializer/lib/index.js"(exports2) {
+    "use strict";
+    var __assign2 = exports2 && exports2.__assign || function() {
+      __assign2 = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+          s = arguments[i];
+          for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+            t[p] = s[p];
+        }
+        return t;
+      };
+      return __assign2.apply(this, arguments);
+    };
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      Object.defineProperty(o, k2, { enumerable: true, get: function() {
+        return m[k];
+      } });
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
+      if (mod && mod.__esModule) return mod;
+      var result = {};
+      if (mod != null) {
+        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
+      }
+      __setModuleDefault2(result, mod);
+      return result;
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    var ElementType = __importStar2(require_lib2());
+    var entities_1 = require_lib4();
+    var foreignNames_1 = require_foreignNames();
+    var unencodedElements = /* @__PURE__ */ new Set([
+      "style",
+      "script",
+      "xmp",
+      "iframe",
+      "noembed",
+      "noframes",
+      "plaintext",
+      "noscript"
+    ]);
+    function formatAttributes(attributes, opts) {
+      if (!attributes)
+        return;
+      return Object.keys(attributes).map(function(key) {
+        var _a, _b;
+        var value = (_a = attributes[key]) !== null && _a !== void 0 ? _a : "";
+        if (opts.xmlMode === "foreign") {
+          key = (_b = foreignNames_1.attributeNames.get(key)) !== null && _b !== void 0 ? _b : key;
+        }
+        if (!opts.emptyAttrs && !opts.xmlMode && value === "") {
+          return key;
+        }
+        return key + '="' + (opts.decodeEntities !== false ? entities_1.encodeXML(value) : value.replace(/"/g, "&quot;")) + '"';
+      }).join(" ");
+    }
+    var singleTag = /* @__PURE__ */ new Set([
+      "area",
+      "base",
+      "basefont",
+      "br",
+      "col",
+      "command",
+      "embed",
+      "frame",
+      "hr",
+      "img",
+      "input",
+      "isindex",
+      "keygen",
+      "link",
+      "meta",
+      "param",
+      "source",
+      "track",
+      "wbr"
+    ]);
+    function render(node, options) {
+      if (options === void 0) {
+        options = {};
+      }
+      var nodes = "length" in node ? node : [node];
+      var output = "";
+      for (var i = 0; i < nodes.length; i++) {
+        output += renderNode(nodes[i], options);
+      }
+      return output;
+    }
+    exports2.default = render;
+    function renderNode(node, options) {
+      switch (node.type) {
+        case ElementType.Root:
+          return render(node.children, options);
+        case ElementType.Directive:
+        case ElementType.Doctype:
+          return renderDirective(node);
+        case ElementType.Comment:
+          return renderComment(node);
+        case ElementType.CDATA:
+          return renderCdata(node);
+        case ElementType.Script:
+        case ElementType.Style:
+        case ElementType.Tag:
+          return renderTag(node, options);
+        case ElementType.Text:
+          return renderText(node, options);
+      }
+    }
+    var foreignModeIntegrationPoints = /* @__PURE__ */ new Set([
+      "mi",
+      "mo",
+      "mn",
+      "ms",
+      "mtext",
+      "annotation-xml",
+      "foreignObject",
+      "desc",
+      "title"
+    ]);
+    var foreignElements = /* @__PURE__ */ new Set(["svg", "math"]);
+    function renderTag(elem, opts) {
+      var _a;
+      if (opts.xmlMode === "foreign") {
+        elem.name = (_a = foreignNames_1.elementNames.get(elem.name)) !== null && _a !== void 0 ? _a : elem.name;
+        if (elem.parent && foreignModeIntegrationPoints.has(elem.parent.name)) {
+          opts = __assign2(__assign2({}, opts), { xmlMode: false });
+        }
+      }
+      if (!opts.xmlMode && foreignElements.has(elem.name)) {
+        opts = __assign2(__assign2({}, opts), { xmlMode: "foreign" });
+      }
+      var tag = "<" + elem.name;
+      var attribs = formatAttributes(elem.attribs, opts);
+      if (attribs) {
+        tag += " " + attribs;
+      }
+      if (elem.children.length === 0 && (opts.xmlMode ? (
+        // In XML mode or foreign mode, and user hasn't explicitly turned off self-closing tags
+        opts.selfClosingTags !== false
+      ) : (
+        // User explicitly asked for self-closing tags, even in HTML mode
+        opts.selfClosingTags && singleTag.has(elem.name)
+      ))) {
+        if (!opts.xmlMode)
+          tag += " ";
+        tag += "/>";
+      } else {
+        tag += ">";
+        if (elem.children.length > 0) {
+          tag += render(elem.children, opts);
+        }
+        if (opts.xmlMode || !singleTag.has(elem.name)) {
+          tag += "</" + elem.name + ">";
+        }
+      }
+      return tag;
+    }
+    function renderDirective(elem) {
+      return "<" + elem.data + ">";
+    }
+    function renderText(elem, opts) {
+      var data = elem.data || "";
+      if (opts.decodeEntities !== false && !(!opts.xmlMode && elem.parent && unencodedElements.has(elem.parent.name))) {
+        data = entities_1.encodeXML(data);
+      }
+      return data;
+    }
+    function renderCdata(elem) {
+      return "<![CDATA[" + elem.children[0].data + "]]>";
+    }
+    function renderComment(elem) {
+      return "<!--" + elem.data + "-->";
+    }
+  }
+});
+
+// node_modules/domutils/lib/stringify.js
+var require_stringify = __commonJS({
+  "node_modules/domutils/lib/stringify.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.innerText = exports2.textContent = exports2.getText = exports2.getInnerHTML = exports2.getOuterHTML = void 0;
+    var domhandler_1 = require_lib3();
+    var dom_serializer_1 = __importDefault2(require_lib5());
+    var domelementtype_1 = require_lib2();
+    function getOuterHTML(node, options) {
+      return (0, dom_serializer_1.default)(node, options);
+    }
+    exports2.getOuterHTML = getOuterHTML;
+    function getInnerHTML(node, options) {
+      return (0, domhandler_1.hasChildren)(node) ? node.children.map(function(node2) {
+        return getOuterHTML(node2, options);
+      }).join("") : "";
+    }
+    exports2.getInnerHTML = getInnerHTML;
+    function getText(node) {
+      if (Array.isArray(node))
+        return node.map(getText).join("");
+      if ((0, domhandler_1.isTag)(node))
+        return node.name === "br" ? "\n" : getText(node.children);
+      if ((0, domhandler_1.isCDATA)(node))
+        return getText(node.children);
+      if ((0, domhandler_1.isText)(node))
+        return node.data;
+      return "";
+    }
+    exports2.getText = getText;
+    function textContent(node) {
+      if (Array.isArray(node))
+        return node.map(textContent).join("");
+      if ((0, domhandler_1.hasChildren)(node) && !(0, domhandler_1.isComment)(node)) {
+        return textContent(node.children);
+      }
+      if ((0, domhandler_1.isText)(node))
+        return node.data;
+      return "";
+    }
+    exports2.textContent = textContent;
+    function innerText(node) {
+      if (Array.isArray(node))
+        return node.map(innerText).join("");
+      if ((0, domhandler_1.hasChildren)(node) && (node.type === domelementtype_1.ElementType.Tag || (0, domhandler_1.isCDATA)(node))) {
+        return innerText(node.children);
+      }
+      if ((0, domhandler_1.isText)(node))
+        return node.data;
+      return "";
+    }
+    exports2.innerText = innerText;
+  }
+});
+
+// node_modules/domutils/lib/traversal.js
+var require_traversal = __commonJS({
+  "node_modules/domutils/lib/traversal.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.prevElementSibling = exports2.nextElementSibling = exports2.getName = exports2.hasAttrib = exports2.getAttributeValue = exports2.getSiblings = exports2.getParent = exports2.getChildren = void 0;
+    var domhandler_1 = require_lib3();
+    var emptyArray = [];
+    function getChildren(elem) {
+      var _a;
+      return (_a = elem.children) !== null && _a !== void 0 ? _a : emptyArray;
+    }
+    exports2.getChildren = getChildren;
+    function getParent(elem) {
+      return elem.parent || null;
+    }
+    exports2.getParent = getParent;
+    function getSiblings(elem) {
+      var _a, _b;
+      var parent = getParent(elem);
+      if (parent != null)
+        return getChildren(parent);
+      var siblings = [elem];
+      var prev = elem.prev, next = elem.next;
+      while (prev != null) {
+        siblings.unshift(prev);
+        _a = prev, prev = _a.prev;
+      }
+      while (next != null) {
+        siblings.push(next);
+        _b = next, next = _b.next;
+      }
+      return siblings;
+    }
+    exports2.getSiblings = getSiblings;
+    function getAttributeValue(elem, name) {
+      var _a;
+      return (_a = elem.attribs) === null || _a === void 0 ? void 0 : _a[name];
+    }
+    exports2.getAttributeValue = getAttributeValue;
+    function hasAttrib(elem, name) {
+      return elem.attribs != null && Object.prototype.hasOwnProperty.call(elem.attribs, name) && elem.attribs[name] != null;
+    }
+    exports2.hasAttrib = hasAttrib;
+    function getName(elem) {
+      return elem.name;
+    }
+    exports2.getName = getName;
+    function nextElementSibling(elem) {
+      var _a;
+      var next = elem.next;
+      while (next !== null && !(0, domhandler_1.isTag)(next))
+        _a = next, next = _a.next;
+      return next;
+    }
+    exports2.nextElementSibling = nextElementSibling;
+    function prevElementSibling(elem) {
+      var _a;
+      var prev = elem.prev;
+      while (prev !== null && !(0, domhandler_1.isTag)(prev))
+        _a = prev, prev = _a.prev;
+      return prev;
+    }
+    exports2.prevElementSibling = prevElementSibling;
+  }
+});
+
+// node_modules/domutils/lib/manipulation.js
+var require_manipulation = __commonJS({
+  "node_modules/domutils/lib/manipulation.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.prepend = exports2.prependChild = exports2.append = exports2.appendChild = exports2.replaceElement = exports2.removeElement = void 0;
+    function removeElement(elem) {
+      if (elem.prev)
+        elem.prev.next = elem.next;
+      if (elem.next)
+        elem.next.prev = elem.prev;
+      if (elem.parent) {
+        var childs = elem.parent.children;
+        childs.splice(childs.lastIndexOf(elem), 1);
+      }
+    }
+    exports2.removeElement = removeElement;
+    function replaceElement(elem, replacement) {
+      var prev = replacement.prev = elem.prev;
+      if (prev) {
+        prev.next = replacement;
+      }
+      var next = replacement.next = elem.next;
+      if (next) {
+        next.prev = replacement;
+      }
+      var parent = replacement.parent = elem.parent;
+      if (parent) {
+        var childs = parent.children;
+        childs[childs.lastIndexOf(elem)] = replacement;
+      }
+    }
+    exports2.replaceElement = replaceElement;
+    function appendChild(elem, child) {
+      removeElement(child);
+      child.next = null;
+      child.parent = elem;
+      if (elem.children.push(child) > 1) {
+        var sibling = elem.children[elem.children.length - 2];
+        sibling.next = child;
+        child.prev = sibling;
+      } else {
+        child.prev = null;
+      }
+    }
+    exports2.appendChild = appendChild;
+    function append(elem, next) {
+      removeElement(next);
+      var parent = elem.parent;
+      var currNext = elem.next;
+      next.next = currNext;
+      next.prev = elem;
+      elem.next = next;
+      next.parent = parent;
+      if (currNext) {
+        currNext.prev = next;
+        if (parent) {
+          var childs = parent.children;
+          childs.splice(childs.lastIndexOf(currNext), 0, next);
+        }
+      } else if (parent) {
+        parent.children.push(next);
+      }
+    }
+    exports2.append = append;
+    function prependChild(elem, child) {
+      removeElement(child);
+      child.parent = elem;
+      child.prev = null;
+      if (elem.children.unshift(child) !== 1) {
+        var sibling = elem.children[1];
+        sibling.prev = child;
+        child.next = sibling;
+      } else {
+        child.next = null;
+      }
+    }
+    exports2.prependChild = prependChild;
+    function prepend(elem, prev) {
+      removeElement(prev);
+      var parent = elem.parent;
+      if (parent) {
+        var childs = parent.children;
+        childs.splice(childs.indexOf(elem), 0, prev);
+      }
+      if (elem.prev) {
+        elem.prev.next = prev;
+      }
+      prev.parent = parent;
+      prev.prev = elem.prev;
+      prev.next = elem;
+      elem.prev = prev;
+    }
+    exports2.prepend = prepend;
+  }
+});
+
+// node_modules/domutils/lib/querying.js
+var require_querying = __commonJS({
+  "node_modules/domutils/lib/querying.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.findAll = exports2.existsOne = exports2.findOne = exports2.findOneChild = exports2.find = exports2.filter = void 0;
+    var domhandler_1 = require_lib3();
+    function filter(test, node, recurse, limit) {
+      if (recurse === void 0) {
+        recurse = true;
+      }
+      if (limit === void 0) {
+        limit = Infinity;
+      }
+      if (!Array.isArray(node))
+        node = [node];
+      return find(test, node, recurse, limit);
+    }
+    exports2.filter = filter;
+    function find(test, nodes, recurse, limit) {
+      var result = [];
+      for (var _i = 0, nodes_1 = nodes; _i < nodes_1.length; _i++) {
+        var elem = nodes_1[_i];
+        if (test(elem)) {
+          result.push(elem);
+          if (--limit <= 0)
+            break;
+        }
+        if (recurse && (0, domhandler_1.hasChildren)(elem) && elem.children.length > 0) {
+          var children = find(test, elem.children, recurse, limit);
+          result.push.apply(result, children);
+          limit -= children.length;
+          if (limit <= 0)
+            break;
+        }
+      }
+      return result;
+    }
+    exports2.find = find;
+    function findOneChild(test, nodes) {
+      return nodes.find(test);
+    }
+    exports2.findOneChild = findOneChild;
+    function findOne(test, nodes, recurse) {
+      if (recurse === void 0) {
+        recurse = true;
+      }
+      var elem = null;
+      for (var i = 0; i < nodes.length && !elem; i++) {
+        var checked = nodes[i];
+        if (!(0, domhandler_1.isTag)(checked)) {
+          continue;
+        } else if (test(checked)) {
+          elem = checked;
+        } else if (recurse && checked.children.length > 0) {
+          elem = findOne(test, checked.children);
+        }
+      }
+      return elem;
+    }
+    exports2.findOne = findOne;
+    function existsOne(test, nodes) {
+      return nodes.some(function(checked) {
+        return (0, domhandler_1.isTag)(checked) && (test(checked) || checked.children.length > 0 && existsOne(test, checked.children));
+      });
+    }
+    exports2.existsOne = existsOne;
+    function findAll(test, nodes) {
+      var _a;
+      var result = [];
+      var stack = nodes.filter(domhandler_1.isTag);
+      var elem;
+      while (elem = stack.shift()) {
+        var children = (_a = elem.children) === null || _a === void 0 ? void 0 : _a.filter(domhandler_1.isTag);
+        if (children && children.length > 0) {
+          stack.unshift.apply(stack, children);
+        }
+        if (test(elem))
+          result.push(elem);
+      }
+      return result;
+    }
+    exports2.findAll = findAll;
+  }
+});
+
+// node_modules/domutils/lib/legacy.js
+var require_legacy2 = __commonJS({
+  "node_modules/domutils/lib/legacy.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.getElementsByTagType = exports2.getElementsByTagName = exports2.getElementById = exports2.getElements = exports2.testElement = void 0;
+    var domhandler_1 = require_lib3();
+    var querying_1 = require_querying();
+    var Checks = {
+      tag_name: function(name) {
+        if (typeof name === "function") {
+          return function(elem) {
+            return (0, domhandler_1.isTag)(elem) && name(elem.name);
+          };
+        } else if (name === "*") {
+          return domhandler_1.isTag;
+        }
+        return function(elem) {
+          return (0, domhandler_1.isTag)(elem) && elem.name === name;
+        };
+      },
+      tag_type: function(type2) {
+        if (typeof type2 === "function") {
+          return function(elem) {
+            return type2(elem.type);
+          };
+        }
+        return function(elem) {
+          return elem.type === type2;
+        };
+      },
+      tag_contains: function(data) {
+        if (typeof data === "function") {
+          return function(elem) {
+            return (0, domhandler_1.isText)(elem) && data(elem.data);
+          };
+        }
+        return function(elem) {
+          return (0, domhandler_1.isText)(elem) && elem.data === data;
+        };
+      }
+    };
+    function getAttribCheck(attrib, value) {
+      if (typeof value === "function") {
+        return function(elem) {
+          return (0, domhandler_1.isTag)(elem) && value(elem.attribs[attrib]);
+        };
+      }
+      return function(elem) {
+        return (0, domhandler_1.isTag)(elem) && elem.attribs[attrib] === value;
+      };
+    }
+    function combineFuncs(a, b) {
+      return function(elem) {
+        return a(elem) || b(elem);
+      };
+    }
+    function compileTest(options) {
+      var funcs = Object.keys(options).map(function(key) {
+        var value = options[key];
+        return Object.prototype.hasOwnProperty.call(Checks, key) ? Checks[key](value) : getAttribCheck(key, value);
+      });
+      return funcs.length === 0 ? null : funcs.reduce(combineFuncs);
+    }
+    function testElement(options, node) {
+      var test = compileTest(options);
+      return test ? test(node) : true;
+    }
+    exports2.testElement = testElement;
+    function getElements(options, nodes, recurse, limit) {
+      if (limit === void 0) {
+        limit = Infinity;
+      }
+      var test = compileTest(options);
+      return test ? (0, querying_1.filter)(test, nodes, recurse, limit) : [];
+    }
+    exports2.getElements = getElements;
+    function getElementById(id, nodes, recurse) {
+      if (recurse === void 0) {
+        recurse = true;
+      }
+      if (!Array.isArray(nodes))
+        nodes = [nodes];
+      return (0, querying_1.findOne)(getAttribCheck("id", id), nodes, recurse);
+    }
+    exports2.getElementById = getElementById;
+    function getElementsByTagName(tagName, nodes, recurse, limit) {
+      if (recurse === void 0) {
+        recurse = true;
+      }
+      if (limit === void 0) {
+        limit = Infinity;
+      }
+      return (0, querying_1.filter)(Checks.tag_name(tagName), nodes, recurse, limit);
+    }
+    exports2.getElementsByTagName = getElementsByTagName;
+    function getElementsByTagType(type2, nodes, recurse, limit) {
+      if (recurse === void 0) {
+        recurse = true;
+      }
+      if (limit === void 0) {
+        limit = Infinity;
+      }
+      return (0, querying_1.filter)(Checks.tag_type(type2), nodes, recurse, limit);
+    }
+    exports2.getElementsByTagType = getElementsByTagType;
+  }
+});
+
+// node_modules/domutils/lib/helpers.js
+var require_helpers3 = __commonJS({
+  "node_modules/domutils/lib/helpers.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.uniqueSort = exports2.compareDocumentPosition = exports2.removeSubsets = void 0;
+    var domhandler_1 = require_lib3();
+    function removeSubsets(nodes) {
+      var idx = nodes.length;
+      while (--idx >= 0) {
+        var node = nodes[idx];
+        if (idx > 0 && nodes.lastIndexOf(node, idx - 1) >= 0) {
+          nodes.splice(idx, 1);
+          continue;
+        }
+        for (var ancestor = node.parent; ancestor; ancestor = ancestor.parent) {
+          if (nodes.includes(ancestor)) {
+            nodes.splice(idx, 1);
+            break;
+          }
+        }
+      }
+      return nodes;
+    }
+    exports2.removeSubsets = removeSubsets;
+    function compareDocumentPosition(nodeA, nodeB) {
+      var aParents = [];
+      var bParents = [];
+      if (nodeA === nodeB) {
+        return 0;
+      }
+      var current = (0, domhandler_1.hasChildren)(nodeA) ? nodeA : nodeA.parent;
+      while (current) {
+        aParents.unshift(current);
+        current = current.parent;
+      }
+      current = (0, domhandler_1.hasChildren)(nodeB) ? nodeB : nodeB.parent;
+      while (current) {
+        bParents.unshift(current);
+        current = current.parent;
+      }
+      var maxIdx = Math.min(aParents.length, bParents.length);
+      var idx = 0;
+      while (idx < maxIdx && aParents[idx] === bParents[idx]) {
+        idx++;
+      }
+      if (idx === 0) {
+        return 1;
+      }
+      var sharedParent = aParents[idx - 1];
+      var siblings = sharedParent.children;
+      var aSibling = aParents[idx];
+      var bSibling = bParents[idx];
+      if (siblings.indexOf(aSibling) > siblings.indexOf(bSibling)) {
+        if (sharedParent === nodeB) {
+          return 4 | 16;
+        }
+        return 4;
+      }
+      if (sharedParent === nodeA) {
+        return 2 | 8;
+      }
+      return 2;
+    }
+    exports2.compareDocumentPosition = compareDocumentPosition;
+    function uniqueSort(nodes) {
+      nodes = nodes.filter(function(node, i, arr) {
+        return !arr.includes(node, i + 1);
+      });
+      nodes.sort(function(a, b) {
+        var relative = compareDocumentPosition(a, b);
+        if (relative & 2) {
+          return -1;
+        } else if (relative & 4) {
+          return 1;
+        }
+        return 0;
+      });
+      return nodes;
+    }
+    exports2.uniqueSort = uniqueSort;
+  }
+});
+
+// node_modules/domutils/lib/feeds.js
+var require_feeds = __commonJS({
+  "node_modules/domutils/lib/feeds.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.getFeed = void 0;
+    var stringify_1 = require_stringify();
+    var legacy_1 = require_legacy2();
+    function getFeed(doc) {
+      var feedRoot = getOneElement(isValidFeed, doc);
+      return !feedRoot ? null : feedRoot.name === "feed" ? getAtomFeed(feedRoot) : getRssFeed(feedRoot);
+    }
+    exports2.getFeed = getFeed;
+    function getAtomFeed(feedRoot) {
+      var _a;
+      var childs = feedRoot.children;
+      var feed = {
+        type: "atom",
+        items: (0, legacy_1.getElementsByTagName)("entry", childs).map(function(item) {
+          var _a2;
+          var children = item.children;
+          var entry = { media: getMediaElements(children) };
+          addConditionally(entry, "id", "id", children);
+          addConditionally(entry, "title", "title", children);
+          var href2 = (_a2 = getOneElement("link", children)) === null || _a2 === void 0 ? void 0 : _a2.attribs.href;
+          if (href2) {
+            entry.link = href2;
+          }
+          var description = fetch("summary", children) || fetch("content", children);
+          if (description) {
+            entry.description = description;
+          }
+          var pubDate = fetch("updated", children);
+          if (pubDate) {
+            entry.pubDate = new Date(pubDate);
+          }
+          return entry;
+        })
+      };
+      addConditionally(feed, "id", "id", childs);
+      addConditionally(feed, "title", "title", childs);
+      var href = (_a = getOneElement("link", childs)) === null || _a === void 0 ? void 0 : _a.attribs.href;
+      if (href) {
+        feed.link = href;
+      }
+      addConditionally(feed, "description", "subtitle", childs);
+      var updated = fetch("updated", childs);
+      if (updated) {
+        feed.updated = new Date(updated);
+      }
+      addConditionally(feed, "author", "email", childs, true);
+      return feed;
+    }
+    function getRssFeed(feedRoot) {
+      var _a, _b;
+      var childs = (_b = (_a = getOneElement("channel", feedRoot.children)) === null || _a === void 0 ? void 0 : _a.children) !== null && _b !== void 0 ? _b : [];
+      var feed = {
+        type: feedRoot.name.substr(0, 3),
+        id: "",
+        items: (0, legacy_1.getElementsByTagName)("item", feedRoot.children).map(function(item) {
+          var children = item.children;
+          var entry = { media: getMediaElements(children) };
+          addConditionally(entry, "id", "guid", children);
+          addConditionally(entry, "title", "title", children);
+          addConditionally(entry, "link", "link", children);
+          addConditionally(entry, "description", "description", children);
+          var pubDate = fetch("pubDate", children);
+          if (pubDate)
+            entry.pubDate = new Date(pubDate);
+          return entry;
+        })
+      };
+      addConditionally(feed, "title", "title", childs);
+      addConditionally(feed, "link", "link", childs);
+      addConditionally(feed, "description", "description", childs);
+      var updated = fetch("lastBuildDate", childs);
+      if (updated) {
+        feed.updated = new Date(updated);
+      }
+      addConditionally(feed, "author", "managingEditor", childs, true);
+      return feed;
+    }
+    var MEDIA_KEYS_STRING = ["url", "type", "lang"];
+    var MEDIA_KEYS_INT = [
+      "fileSize",
+      "bitrate",
+      "framerate",
+      "samplingrate",
+      "channels",
+      "duration",
+      "height",
+      "width"
+    ];
+    function getMediaElements(where) {
+      return (0, legacy_1.getElementsByTagName)("media:content", where).map(function(elem) {
+        var attribs = elem.attribs;
+        var media = {
+          medium: attribs.medium,
+          isDefault: !!attribs.isDefault
+        };
+        for (var _i = 0, MEDIA_KEYS_STRING_1 = MEDIA_KEYS_STRING; _i < MEDIA_KEYS_STRING_1.length; _i++) {
+          var attrib = MEDIA_KEYS_STRING_1[_i];
+          if (attribs[attrib]) {
+            media[attrib] = attribs[attrib];
+          }
+        }
+        for (var _a = 0, MEDIA_KEYS_INT_1 = MEDIA_KEYS_INT; _a < MEDIA_KEYS_INT_1.length; _a++) {
+          var attrib = MEDIA_KEYS_INT_1[_a];
+          if (attribs[attrib]) {
+            media[attrib] = parseInt(attribs[attrib], 10);
+          }
+        }
+        if (attribs.expression) {
+          media.expression = attribs.expression;
+        }
+        return media;
+      });
+    }
+    function getOneElement(tagName, node) {
+      return (0, legacy_1.getElementsByTagName)(tagName, node, true, 1)[0];
+    }
+    function fetch(tagName, where, recurse) {
+      if (recurse === void 0) {
+        recurse = false;
+      }
+      return (0, stringify_1.textContent)((0, legacy_1.getElementsByTagName)(tagName, where, recurse, 1)).trim();
+    }
+    function addConditionally(obj, prop, tagName, where, recurse) {
+      if (recurse === void 0) {
+        recurse = false;
+      }
+      var val = fetch(tagName, where, recurse);
+      if (val)
+        obj[prop] = val;
+    }
+    function isValidFeed(value) {
+      return value === "rss" || value === "feed" || value === "rdf:RDF";
+    }
+  }
+});
+
+// node_modules/domutils/lib/index.js
+var require_lib6 = __commonJS({
+  "node_modules/domutils/lib/index.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      Object.defineProperty(o, k2, { enumerable: true, get: function() {
+        return m[k];
+      } });
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __exportStar2 = exports2 && exports2.__exportStar || function(m, exports3) {
+      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding2(exports3, m, p);
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.hasChildren = exports2.isDocument = exports2.isComment = exports2.isText = exports2.isCDATA = exports2.isTag = void 0;
+    __exportStar2(require_stringify(), exports2);
+    __exportStar2(require_traversal(), exports2);
+    __exportStar2(require_manipulation(), exports2);
+    __exportStar2(require_querying(), exports2);
+    __exportStar2(require_legacy2(), exports2);
+    __exportStar2(require_helpers3(), exports2);
+    __exportStar2(require_feeds(), exports2);
+    var domhandler_1 = require_lib3();
+    Object.defineProperty(exports2, "isTag", { enumerable: true, get: function() {
+      return domhandler_1.isTag;
+    } });
+    Object.defineProperty(exports2, "isCDATA", { enumerable: true, get: function() {
+      return domhandler_1.isCDATA;
+    } });
+    Object.defineProperty(exports2, "isText", { enumerable: true, get: function() {
+      return domhandler_1.isText;
+    } });
+    Object.defineProperty(exports2, "isComment", { enumerable: true, get: function() {
+      return domhandler_1.isComment;
+    } });
+    Object.defineProperty(exports2, "isDocument", { enumerable: true, get: function() {
+      return domhandler_1.isDocument;
+    } });
+    Object.defineProperty(exports2, "hasChildren", { enumerable: true, get: function() {
+      return domhandler_1.hasChildren;
+    } });
+  }
+});
+
+// node_modules/htmlparser2/lib/FeedHandler.js
+var require_FeedHandler = __commonJS({
+  "node_modules/htmlparser2/lib/FeedHandler.js"(exports2) {
+    "use strict";
+    var __extends2 = exports2 && exports2.__extends || /* @__PURE__ */ (function() {
+      var extendStatics2 = function(d, b) {
+        extendStatics2 = Object.setPrototypeOf || { __proto__: [] } instanceof Array && function(d2, b2) {
+          d2.__proto__ = b2;
+        } || function(d2, b2) {
+          for (var p in b2) if (Object.prototype.hasOwnProperty.call(b2, p)) d2[p] = b2[p];
+        };
+        return extendStatics2(d, b);
+      };
+      return function(d, b) {
+        if (typeof b !== "function" && b !== null)
+          throw new TypeError("Class extends value " + String(b) + " is not a constructor or null");
+        extendStatics2(d, b);
+        function __() {
+          this.constructor = d;
+        }
+        d.prototype = b === null ? Object.create(b) : (__.prototype = b.prototype, new __());
+      };
+    })();
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      Object.defineProperty(o, k2, { enumerable: true, get: function() {
+        return m[k];
+      } });
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
+      if (mod && mod.__esModule) return mod;
+      var result = {};
+      if (mod != null) {
+        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
+      }
+      __setModuleDefault2(result, mod);
+      return result;
+    };
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.parseFeed = exports2.FeedHandler = void 0;
+    var domhandler_1 = __importDefault2(require_lib3());
+    var DomUtils = __importStar2(require_lib6());
+    var Parser_1 = require_Parser();
+    var FeedItemMediaMedium;
+    (function(FeedItemMediaMedium2) {
+      FeedItemMediaMedium2[FeedItemMediaMedium2["image"] = 0] = "image";
+      FeedItemMediaMedium2[FeedItemMediaMedium2["audio"] = 1] = "audio";
+      FeedItemMediaMedium2[FeedItemMediaMedium2["video"] = 2] = "video";
+      FeedItemMediaMedium2[FeedItemMediaMedium2["document"] = 3] = "document";
+      FeedItemMediaMedium2[FeedItemMediaMedium2["executable"] = 4] = "executable";
+    })(FeedItemMediaMedium || (FeedItemMediaMedium = {}));
+    var FeedItemMediaExpression;
+    (function(FeedItemMediaExpression2) {
+      FeedItemMediaExpression2[FeedItemMediaExpression2["sample"] = 0] = "sample";
+      FeedItemMediaExpression2[FeedItemMediaExpression2["full"] = 1] = "full";
+      FeedItemMediaExpression2[FeedItemMediaExpression2["nonstop"] = 2] = "nonstop";
+    })(FeedItemMediaExpression || (FeedItemMediaExpression = {}));
+    var FeedHandler = (
+      /** @class */
+      (function(_super) {
+        __extends2(FeedHandler2, _super);
+        function FeedHandler2(callback, options) {
+          var _this = this;
+          if (typeof callback === "object") {
+            callback = void 0;
+            options = callback;
+          }
+          _this = _super.call(this, callback, options) || this;
+          return _this;
+        }
+        FeedHandler2.prototype.onend = function() {
+          var _a, _b;
+          var feedRoot = getOneElement(isValidFeed, this.dom);
+          if (!feedRoot) {
+            this.handleCallback(new Error("couldn't find root of feed"));
+            return;
+          }
+          var feed = {};
+          if (feedRoot.name === "feed") {
+            var childs = feedRoot.children;
+            feed.type = "atom";
+            addConditionally(feed, "id", "id", childs);
+            addConditionally(feed, "title", "title", childs);
+            var href = getAttribute("href", getOneElement("link", childs));
+            if (href) {
+              feed.link = href;
+            }
+            addConditionally(feed, "description", "subtitle", childs);
+            var updated = fetch("updated", childs);
+            if (updated) {
+              feed.updated = new Date(updated);
+            }
+            addConditionally(feed, "author", "email", childs, true);
+            feed.items = getElements("entry", childs).map(function(item) {
+              var entry = {};
+              var children = item.children;
+              addConditionally(entry, "id", "id", children);
+              addConditionally(entry, "title", "title", children);
+              var href2 = getAttribute("href", getOneElement("link", children));
+              if (href2) {
+                entry.link = href2;
+              }
+              var description = fetch("summary", children) || fetch("content", children);
+              if (description) {
+                entry.description = description;
+              }
+              var pubDate = fetch("updated", children);
+              if (pubDate) {
+                entry.pubDate = new Date(pubDate);
+              }
+              entry.media = getMediaElements(children);
+              return entry;
+            });
+          } else {
+            var childs = (_b = (_a = getOneElement("channel", feedRoot.children)) === null || _a === void 0 ? void 0 : _a.children) !== null && _b !== void 0 ? _b : [];
+            feed.type = feedRoot.name.substr(0, 3);
+            feed.id = "";
+            addConditionally(feed, "title", "title", childs);
+            addConditionally(feed, "link", "link", childs);
+            addConditionally(feed, "description", "description", childs);
+            var updated = fetch("lastBuildDate", childs);
+            if (updated) {
+              feed.updated = new Date(updated);
+            }
+            addConditionally(feed, "author", "managingEditor", childs, true);
+            feed.items = getElements("item", feedRoot.children).map(function(item) {
+              var entry = {};
+              var children = item.children;
+              addConditionally(entry, "id", "guid", children);
+              addConditionally(entry, "title", "title", children);
+              addConditionally(entry, "link", "link", children);
+              addConditionally(entry, "description", "description", children);
+              var pubDate = fetch("pubDate", children);
+              if (pubDate)
+                entry.pubDate = new Date(pubDate);
+              entry.media = getMediaElements(children);
+              return entry;
+            });
+          }
+          this.feed = feed;
+          this.handleCallback(null);
+        };
+        return FeedHandler2;
+      })(domhandler_1.default)
+    );
+    exports2.FeedHandler = FeedHandler;
+    function getMediaElements(where) {
+      return getElements("media:content", where).map(function(elem) {
+        var media = {
+          medium: elem.attribs.medium,
+          isDefault: !!elem.attribs.isDefault
+        };
+        if (elem.attribs.url) {
+          media.url = elem.attribs.url;
+        }
+        if (elem.attribs.fileSize) {
+          media.fileSize = parseInt(elem.attribs.fileSize, 10);
+        }
+        if (elem.attribs.type) {
+          media.type = elem.attribs.type;
+        }
+        if (elem.attribs.expression) {
+          media.expression = elem.attribs.expression;
+        }
+        if (elem.attribs.bitrate) {
+          media.bitrate = parseInt(elem.attribs.bitrate, 10);
+        }
+        if (elem.attribs.framerate) {
+          media.framerate = parseInt(elem.attribs.framerate, 10);
+        }
+        if (elem.attribs.samplingrate) {
+          media.samplingrate = parseInt(elem.attribs.samplingrate, 10);
+        }
+        if (elem.attribs.channels) {
+          media.channels = parseInt(elem.attribs.channels, 10);
+        }
+        if (elem.attribs.duration) {
+          media.duration = parseInt(elem.attribs.duration, 10);
+        }
+        if (elem.attribs.height) {
+          media.height = parseInt(elem.attribs.height, 10);
+        }
+        if (elem.attribs.width) {
+          media.width = parseInt(elem.attribs.width, 10);
+        }
+        if (elem.attribs.lang) {
+          media.lang = elem.attribs.lang;
+        }
+        return media;
+      });
+    }
+    function getElements(tagName, where) {
+      return DomUtils.getElementsByTagName(tagName, where, true);
+    }
+    function getOneElement(tagName, node) {
+      return DomUtils.getElementsByTagName(tagName, node, true, 1)[0];
+    }
+    function fetch(tagName, where, recurse) {
+      if (recurse === void 0) {
+        recurse = false;
+      }
+      return DomUtils.getText(DomUtils.getElementsByTagName(tagName, where, recurse, 1)).trim();
+    }
+    function getAttribute(name, elem) {
+      if (!elem) {
+        return null;
+      }
+      var attribs = elem.attribs;
+      return attribs[name];
+    }
+    function addConditionally(obj, prop, what, where, recurse) {
+      if (recurse === void 0) {
+        recurse = false;
+      }
+      var tmp = fetch(what, where, recurse);
+      if (tmp)
+        obj[prop] = tmp;
+    }
+    function isValidFeed(value) {
+      return value === "rss" || value === "feed" || value === "rdf:RDF";
+    }
+    function parseFeed(feed, options) {
+      if (options === void 0) {
+        options = { xmlMode: true };
+      }
+      var handler = new FeedHandler(options);
+      new Parser_1.Parser(handler, options).end(feed);
+      return handler.feed;
+    }
+    exports2.parseFeed = parseFeed;
+  }
+});
+
+// node_modules/htmlparser2/lib/index.js
+var require_lib7 = __commonJS({
+  "node_modules/htmlparser2/lib/index.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      Object.defineProperty(o, k2, { enumerable: true, get: function() {
+        return m[k];
+      } });
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
+      if (mod && mod.__esModule) return mod;
+      var result = {};
+      if (mod != null) {
+        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
+      }
+      __setModuleDefault2(result, mod);
+      return result;
+    };
+    var __exportStar2 = exports2 && exports2.__exportStar || function(m, exports3) {
+      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding2(exports3, m, p);
+    };
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.RssHandler = exports2.DefaultHandler = exports2.DomUtils = exports2.ElementType = exports2.Tokenizer = exports2.createDomStream = exports2.parseDOM = exports2.parseDocument = exports2.DomHandler = exports2.Parser = void 0;
+    var Parser_1 = require_Parser();
+    Object.defineProperty(exports2, "Parser", { enumerable: true, get: function() {
+      return Parser_1.Parser;
+    } });
+    var domhandler_1 = require_lib3();
+    Object.defineProperty(exports2, "DomHandler", { enumerable: true, get: function() {
+      return domhandler_1.DomHandler;
+    } });
+    Object.defineProperty(exports2, "DefaultHandler", { enumerable: true, get: function() {
+      return domhandler_1.DomHandler;
+    } });
+    function parseDocument(data, options) {
+      var handler = new domhandler_1.DomHandler(void 0, options);
+      new Parser_1.Parser(handler, options).end(data);
+      return handler.root;
+    }
+    exports2.parseDocument = parseDocument;
+    function parseDOM(data, options) {
+      return parseDocument(data, options).children;
+    }
+    exports2.parseDOM = parseDOM;
+    function createDomStream(cb, options, elementCb) {
+      var handler = new domhandler_1.DomHandler(cb, options, elementCb);
+      return new Parser_1.Parser(handler, options);
+    }
+    exports2.createDomStream = createDomStream;
+    var Tokenizer_1 = require_Tokenizer();
+    Object.defineProperty(exports2, "Tokenizer", { enumerable: true, get: function() {
+      return __importDefault2(Tokenizer_1).default;
+    } });
+    var ElementType = __importStar2(require_lib2());
+    exports2.ElementType = ElementType;
+    __exportStar2(require_FeedHandler(), exports2);
+    exports2.DomUtils = __importStar2(require_lib6());
+    var FeedHandler_1 = require_FeedHandler();
+    Object.defineProperty(exports2, "RssHandler", { enumerable: true, get: function() {
+      return FeedHandler_1.FeedHandler;
+    } });
+  }
+});
+
+// node_modules/telegram/extensions/html.js
+var require_html = __commonJS({
+  "node_modules/telegram/extensions/html.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.HTMLParser = void 0;
+    var htmlparser2_1 = require_lib7();
+    var tl_1 = require_tl();
+    var index_1 = require_telegram();
+    var HTMLToTelegramParser = class {
+      constructor() {
+        this.text = "";
+        this.entities = [];
+        this._buildingEntities = /* @__PURE__ */ new Map();
+        this._openTags = [];
+        this._openTagsMeta = [];
+      }
+      onopentag(name, attributes) {
+        this._openTags.unshift(name);
+        this._openTagsMeta.unshift(void 0);
+        let EntityType;
+        const args = {};
+        if (name == "strong" || name == "b") {
+          EntityType = tl_1.Api.MessageEntityBold;
+        } else if (name == "spoiler") {
+          EntityType = tl_1.Api.MessageEntitySpoiler;
+        } else if (name == "em" || name == "i") {
+          EntityType = tl_1.Api.MessageEntityItalic;
+        } else if (name == "u") {
+          EntityType = tl_1.Api.MessageEntityUnderline;
+        } else if (name == "del" || name == "s") {
+          EntityType = tl_1.Api.MessageEntityStrike;
+        } else if (name == "blockquote") {
+          EntityType = tl_1.Api.MessageEntityBlockquote;
+          if (attributes.expandable !== void 0) {
+            args.collapsed = true;
+          }
+        } else if (name == "code") {
+          const pre = this._buildingEntities.get("pre");
+          if (pre && pre instanceof tl_1.Api.MessageEntityPre) {
+            try {
+              pre.language = attributes.class.slice("language-".length, attributes.class.length);
+            } catch (e) {
+            }
+          } else {
+            EntityType = tl_1.Api.MessageEntityCode;
+          }
+        } else if (name == "pre") {
+          EntityType = tl_1.Api.MessageEntityPre;
+          args["language"] = "";
+        } else if (name == "a") {
+          let url = attributes.href;
+          if (!url) {
+            return;
+          }
+          if (url.startsWith("mailto:")) {
+            url = url.slice("mailto:".length, url.length);
+            EntityType = tl_1.Api.MessageEntityEmail;
+          } else {
+            EntityType = tl_1.Api.MessageEntityTextUrl;
+            args["url"] = url;
+            url = void 0;
+          }
+          this._openTagsMeta.shift();
+          this._openTagsMeta.unshift(url);
+        } else if (name == "tg-emoji") {
+          EntityType = tl_1.Api.MessageEntityCustomEmoji;
+          args["documentId"] = attributes["emoji-id"];
+        }
+        if (EntityType && !this._buildingEntities.has(name)) {
+          this._buildingEntities.set(name, new EntityType(Object.assign({ offset: this.text.length, length: 0 }, args)));
+        }
+      }
+      ontext(text) {
+        const previousTag = this._openTags.length > 0 ? this._openTags[0] : "";
+        if (previousTag == "a") {
+          const url = this._openTagsMeta[0];
+          if (url) {
+            text = url;
+          }
+        }
+        for (let [tag, entity] of this._buildingEntities) {
+          entity.length += text.length;
+        }
+        this.text += text;
+      }
+      onclosetag(tagname) {
+        this._openTagsMeta.shift();
+        this._openTags.shift();
+        const entity = this._buildingEntities.get(tagname);
+        if (entity) {
+          this._buildingEntities.delete(tagname);
+          this.entities.push(entity);
+        }
+      }
+      onattribute(name, value, quote) {
+      }
+      oncdataend() {
+      }
+      oncdatastart() {
+      }
+      oncomment(data) {
+      }
+      oncommentend() {
+      }
+      onend() {
+      }
+      onerror(error) {
+      }
+      onopentagname(name) {
+      }
+      onparserinit(parser) {
+      }
+      onprocessinginstruction(name, data) {
+      }
+      onreset() {
+      }
+    };
+    var HTMLParser = class {
+      static parse(html) {
+        if (!html) {
+          return [html, []];
+        }
+        const handler = new HTMLToTelegramParser();
+        const parser = new htmlparser2_1.Parser(handler);
+        parser.write(html);
+        parser.end();
+        const text = index_1.helpers.stripText(handler.text, handler.entities);
+        return [text, handler.entities];
+      }
+      static unparse(text, entities, _offset = 0, _length) {
+        if (!text || !entities || !entities.length) {
+          return text;
+        }
+        if (_length == void 0) {
+          _length = text.length;
+        }
+        const html = [];
+        let lastOffset = 0;
+        for (let i = 0; i < entities.length; i++) {
+          const entity = entities[i];
+          if (entity.offset >= _offset + _length) {
+            break;
+          }
+          let relativeOffset = entity.offset - _offset;
+          if (relativeOffset > lastOffset) {
+            html.push(text.slice(lastOffset, relativeOffset));
+          } else if (relativeOffset < lastOffset) {
+            continue;
+          }
+          let skipEntity = false;
+          let length = entity.length;
+          let entityText = this.unparse(text.slice(relativeOffset, relativeOffset + length), entities.slice(i + 1, entities.length), entity.offset, length);
+          if (entity instanceof tl_1.Api.MessageEntityBold) {
+            html.push(`<strong>${entityText}</strong>`);
+          } else if (entity instanceof tl_1.Api.MessageEntitySpoiler) {
+            html.push(`<spoiler>${entityText}</spoiler>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityItalic) {
+            html.push(`<em>${entityText}</em>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityCode) {
+            html.push(`<code>${entityText}</code>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityUnderline) {
+            html.push(`<u>${entityText}</u>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityStrike) {
+            html.push(`<del>${entityText}</del>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityBlockquote) {
+            html.push(`<blockquote>${entityText}</blockquote>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityPre) {
+            if (entity.language) {
+              html.push(`<pre><code class="language-${entity.language}">${entityText}</code></pre>`);
+            } else {
+              html.push(`<pre>${entityText}</pre>`);
+            }
+          } else if (entity instanceof tl_1.Api.MessageEntityEmail) {
+            html.push(`<a href="mailto:${entityText}">${entityText}</a>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityUrl) {
+            html.push(`<a href="${entityText}">${entityText}</a>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityTextUrl) {
+            html.push(`<a href="${entity.url}">${entityText}</a>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityMentionName) {
+            html.push(`<a href="tg://user?id=${entity.userId}">${entityText}</a>`);
+          } else if (entity instanceof tl_1.Api.MessageEntityCustomEmoji) {
+            html.push(`<tg-emoji emoji-id="${entity.documentId}">${entityText}</tg-emoji>`);
+          } else {
+            skipEntity = true;
+          }
+          lastOffset = relativeOffset + (skipEntity ? 0 : length);
+        }
+        html.push(text.slice(lastOffset, text.length));
+        return html.join("");
+      }
+    };
+    exports2.HTMLParser = HTMLParser;
+  }
+});
+
+// node_modules/telegram/client/messageParse.js
+var require_messageParse = __commonJS({
+  "node_modules/telegram/client/messageParse.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.DEFAULT_DELIMITERS = void 0;
+    exports2._replaceWithMention = _replaceWithMention;
+    exports2._parseMessageText = _parseMessageText;
+    exports2._getResponseMessage = _getResponseMessage;
+    var Utils_1 = require_Utils();
+    var api_1 = require_api();
+    var index_1 = require_telegram();
+    var Helpers_1 = require_Helpers();
+    var big_integer_1 = __importDefault2(require_BigInteger());
+    exports2.DEFAULT_DELIMITERS = {
+      "**": api_1.Api.MessageEntityBold,
+      __: api_1.Api.MessageEntityItalic,
+      "~~": api_1.Api.MessageEntityStrike,
+      "`": api_1.Api.MessageEntityCode,
+      "```": api_1.Api.MessageEntityPre
+    };
+    async function _replaceWithMention(client, entities, i, user) {
+      try {
+        entities[i] = new api_1.Api.InputMessageEntityMentionName({
+          offset: entities[i].offset,
+          length: entities[i].length,
+          userId: await client.getInputEntity(user)
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    async function _parseMessageText(client, message, parseMode) {
+      if (parseMode == false) {
+        return [message, []];
+      }
+      if (parseMode == void 0) {
+        if (client.parseMode == void 0) {
+          return [message, []];
+        }
+        parseMode = client.parseMode;
+      } else if (typeof parseMode === "string") {
+        parseMode = (0, Utils_1.sanitizeParseMode)(parseMode);
+      }
+      const [rawMessage, msgEntities] = parseMode.parse(message);
+      for (let i = msgEntities.length - 1; i >= 0; i--) {
+        const e = msgEntities[i];
+        if (e instanceof api_1.Api.MessageEntityTextUrl) {
+          const m = /^@|\+|tg:\/\/user\?id=(\d+)/.exec(e.url);
+          if (m) {
+            const userIdOrUsername = m[1] ? Number(m[1]) : e.url;
+            const isMention = await _replaceWithMention(client, msgEntities, i, userIdOrUsername);
+            if (!isMention) {
+              msgEntities.splice(i, 1);
+            }
+          }
+        }
+      }
+      return [rawMessage, msgEntities];
+    }
+    function _getResponseMessage(client, request, result, inputChat) {
+      let updates = [];
+      let entities = /* @__PURE__ */ new Map();
+      if (result instanceof api_1.Api.UpdateShort) {
+        updates = [result.update];
+      } else if (result instanceof api_1.Api.Updates || result instanceof api_1.Api.UpdatesCombined) {
+        updates = result.updates;
+        for (const x of [...result.users, ...result.chats]) {
+          entities.set(index_1.utils.getPeerId(x), x);
+        }
+      } else {
+        return;
+      }
+      const randomToId = /* @__PURE__ */ new Map();
+      const idToMessage = /* @__PURE__ */ new Map();
+      let schedMessage;
+      for (const update of updates) {
+        if (update instanceof api_1.Api.UpdateMessageID) {
+          randomToId.set(update.randomId.toString(), update.id);
+        } else if (update instanceof api_1.Api.UpdateNewChannelMessage || update instanceof api_1.Api.UpdateNewMessage) {
+          update.message._finishInit(client, entities, inputChat);
+          if ("randomId" in request || (0, Helpers_1.isArrayLike)(request)) {
+            idToMessage.set(update.message.id, update.message);
+          } else {
+            return update.message;
+          }
+        } else if (update instanceof api_1.Api.UpdateEditMessage && "peer" in request && (0, Helpers_1._entityType)(request.peer) != Helpers_1._EntityType.CHANNEL) {
+          update.message._finishInit(client, entities, inputChat);
+          if ("randomId" in request) {
+            idToMessage.set(update.message.id, update.message);
+          } else if ("id" in request && request.id === update.message.id) {
+            return update.message;
+          }
+        } else if (update instanceof api_1.Api.UpdateEditChannelMessage && "peer" in request && (0, Utils_1.getPeerId)(request.peer) == (0, Utils_1.getPeerId)(update.message.peerId)) {
+          if (request.id == update.message.id) {
+            update.message._finishInit(client, entities, inputChat);
+            return update.message;
+          }
+        } else if (update instanceof api_1.Api.UpdateNewScheduledMessage) {
+          update.message._finishInit(client, entities, inputChat);
+          schedMessage = update.message;
+          idToMessage.set(update.message.id, update.message);
+        } else if (update instanceof api_1.Api.UpdateMessagePoll) {
+          if (request.media.poll.id == update.pollId) {
+            const m = new api_1.Api.Message({
+              id: request.id,
+              peerId: index_1.utils.getPeerId(request.peer),
+              media: new api_1.Api.MessageMediaPoll({
+                poll: update.poll,
+                results: update.results
+              }),
+              message: "",
+              date: 0
+            });
+            m._finishInit(client, entities, inputChat);
+            return m;
+          }
+        }
+      }
+      if (request == void 0) {
+        return idToMessage;
+      }
+      let randomId;
+      if ((0, Helpers_1.isArrayLike)(request) || typeof request == "number" || big_integer_1.default.isInstance(request)) {
+        randomId = request;
+      } else {
+        randomId = request.randomId;
+      }
+      if (!randomId) {
+        if (schedMessage) {
+          return schedMessage;
+        }
+        client._log.warn(`No randomId in ${request} to map to. returning undefined for ${result} (Message was empty)`);
+        return void 0;
+      }
+      if (!(0, Helpers_1.isArrayLike)(randomId)) {
+        let msg = idToMessage.get(randomToId.get(randomId.toString()));
+        if (!msg) {
+          client._log.warn(`Request ${request.className} had missing message mapping ${result.className} (Message was empty)`);
+        }
+        return msg;
+      }
+      const final = [];
+      let warned = false;
+      for (const rnd of randomId) {
+        const tmp = randomToId.get(rnd.toString());
+        if (!tmp) {
+          warned = true;
+          break;
+        }
+        const tmp2 = idToMessage.get(tmp);
+        if (!tmp2) {
+          warned = true;
+          break;
+        }
+        final.push(tmp2);
+      }
+      if (warned) {
+        client._log.warn(`Request ${request.className} had missing message mapping ${result.className} (Message was empty)`);
+      }
+      const finalToReturn = [];
+      for (const rnd of randomId) {
+        finalToReturn.push(idToMessage.get(randomToId.get(rnd.toString())));
+      }
+      return finalToReturn;
+    }
+  }
+});
+
+// node_modules/telegram/extensions/markdown.js
+var require_markdown = __commonJS({
+  "node_modules/telegram/extensions/markdown.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.MarkdownParser = void 0;
+    var messageParse_1 = require_messageParse();
+    var MarkdownParser = class {
+      // TODO maybe there is a better way :shrug:
+      static parse(message) {
+        let i = 0;
+        const keys = {};
+        for (const k in messageParse_1.DEFAULT_DELIMITERS) {
+          keys[k] = false;
+        }
+        const entities = [];
+        const tempEntities = {};
+        while (i < message.length) {
+          let foundIndex = -1;
+          let foundDelim = void 0;
+          for (const key of Object.keys(messageParse_1.DEFAULT_DELIMITERS)) {
+            const index = message.indexOf(key, i);
+            if (index > -1 && (foundIndex === -1 || index < foundIndex)) {
+              foundIndex = index;
+              foundDelim = key;
+            }
+          }
+          if (foundIndex === -1 || foundDelim == void 0) {
+            break;
+          }
+          if (!keys[foundDelim]) {
+            tempEntities[foundDelim] = new messageParse_1.DEFAULT_DELIMITERS[foundDelim]({
+              offset: foundIndex,
+              length: -1,
+              language: ""
+            });
+            keys[foundDelim] = true;
+          } else {
+            keys[foundDelim] = false;
+            tempEntities[foundDelim].length = foundIndex - tempEntities[foundDelim].offset;
+            entities.push(tempEntities[foundDelim]);
+          }
+          message = message.toString().replace(foundDelim, "");
+          i = foundIndex;
+        }
+        return [message, entities];
+      }
+      static unparse(text, entities) {
+        const delimiters = messageParse_1.DEFAULT_DELIMITERS;
+        if (!text || !entities) {
+          return text;
+        }
+        let insertAt = [];
+        const tempDelimiters = /* @__PURE__ */ new Map();
+        Object.keys(delimiters).forEach((key) => {
+          tempDelimiters.set(delimiters[key].className, key);
+        });
+        for (const entity of entities) {
+          const s = entity.offset;
+          const e = entity.offset + entity.length;
+          const delimiter = tempDelimiters.get(entity.className);
+          if (delimiter) {
+            insertAt.push([s, delimiter]);
+            insertAt.push([e, delimiter]);
+          }
+        }
+        insertAt = insertAt.sort((a, b) => {
+          return a[0] - b[0];
+        });
+        while (insertAt.length) {
+          const [at, what] = insertAt.pop();
+          text = text.slice(0, at) + what + text.slice(at);
+        }
+        return text;
+      }
+    };
+    exports2.MarkdownParser = MarkdownParser;
+  }
+});
+
+// node_modules/telegram/extensions/markdownv2.js
+var require_markdownv2 = __commonJS({
+  "node_modules/telegram/extensions/markdownv2.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.MarkdownV2Parser = void 0;
+    var html_1 = require_html();
+    var MarkdownV2Parser = class {
+      static parse(message) {
+        message = message.replace(/\*(.*?)\*/g, "<b>$1</b>");
+        message = message.replace(/__(.*?)__/g, "<u>$1</u>");
+        message = message.replace(/~(.*?)~/g, "<s>$1</s>");
+        message = message.replace(/-(.*?)-/g, "<i>$1</i>");
+        message = message.replace(/```([\s\S]*?)```/g, "<pre>$1</pre>");
+        message = message.replace(/`(.*?)`/g, "<code>$1</code>");
+        message = message.replace(/\|\|(.*?)\|\|/g, "<spoiler>$1</spoiler>");
+        message = message.replace(/(?<!\!)\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
+        message = message.replace(/!\[([^\]]+)\]\(tg:\/\/emoji\?id=(\d+)\)/g, '<tg-emoji emoji-id="$2">$1</tg-emoji>');
+        return html_1.HTMLParser.parse(message);
+      }
+      static unparse(text, entities) {
+        text = html_1.HTMLParser.unparse(text, entities);
+        text = text.replace(/<b>(.*?)<\/b>/g, "*$1*");
+        text = text.replace(/<u>(.*?)<\/u>/g, "__$1__");
+        text = text.replace(/<code>(.*?)<\/code>/g, "`$1`");
+        text = text.replace(/<pre>(.*?)<\/pre>/g, "```$1```");
+        text = text.replace(/<s>(.*?)<\/s>/g, "~$1~");
+        text = text.replace(/<i>(.*?)<\/i>/g, "-$1-");
+        text = text.replace(/<spoiler>(.*?)<\/spoiler>/g, "||$1||");
+        text = text.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, "[$2]($1)");
+        text = text.replace(/<tg-emoji emoji-id="(\d+)">([^<]+)<\/tg-emoji>/g, "![$2](tg://emoji?id=$1)");
+        return text;
+      }
+    };
+    exports2.MarkdownV2Parser = MarkdownV2Parser;
+  }
+});
+
+// node_modules/telegram/Utils.js
+var require_Utils = __commonJS({
+  "node_modules/telegram/Utils.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.getFileInfo = getFileInfo;
+    exports2.chunks = chunks;
+    exports2.getInputPeer = getInputPeer;
+    exports2._photoSizeByteCount = _photoSizeByteCount;
+    exports2._getEntityPair = _getEntityPair;
+    exports2.getInnerText = getInnerText;
+    exports2.getInputChannel = getInputChannel;
+    exports2.getInputUser = getInputUser;
+    exports2.getInputMessage = getInputMessage;
+    exports2.getInputChatPhoto = getInputChatPhoto;
+    exports2.strippedPhotoToJpg = strippedPhotoToJpg;
+    exports2.getInputPhoto = getInputPhoto;
+    exports2.getInputDocument = getInputDocument;
+    exports2.isAudio = isAudio;
+    exports2.isImage = isImage;
+    exports2.getExtension = getExtension;
+    exports2.getAttributes = getAttributes;
+    exports2.getInputGeo = getInputGeo;
+    exports2.getInputMedia = getInputMedia;
+    exports2.getAppropriatedPartSize = getAppropriatedPartSize;
+    exports2.getPeer = getPeer;
+    exports2.sanitizeParseMode = sanitizeParseMode;
+    exports2.getPeerId = getPeerId;
+    exports2.resolveId = resolveId;
+    exports2.getMessageId = getMessageId;
+    exports2.parsePhone = parsePhone;
+    exports2.parseID = parseID;
+    exports2.resolveInviteLink = resolveInviteLink;
+    exports2.parseUsername = parseUsername;
+    exports2.rtrim = rtrim;
+    exports2.getDisplayName = getDisplayName;
+    var big_integer_1 = __importDefault2(require_BigInteger());
+    var mime_1 = __importDefault2(require_mime());
+    var html_1 = require_html();
+    var markdown_1 = require_markdown();
+    var markdownv2_1 = require_markdownv2();
+    var Helpers_1 = require_Helpers();
+    var tl_1 = require_tl();
+    function getFileInfo(fileLocation) {
+      if (!fileLocation || !fileLocation.SUBCLASS_OF_ID) {
+        _raiseCastFail(fileLocation, "InputFileLocation");
+      }
+      if (fileLocation.SUBCLASS_OF_ID == 354669666) {
+        return {
+          dcId: void 0,
+          location: fileLocation,
+          size: void 0
+        };
+      }
+      let location;
+      if (fileLocation instanceof tl_1.Api.Message) {
+        location = fileLocation.media;
+      }
+      if (fileLocation instanceof tl_1.Api.MessageMediaDocument) {
+        location = fileLocation.document;
+      } else if (fileLocation instanceof tl_1.Api.MessageMediaPhoto) {
+        location = fileLocation.photo;
+      }
+      if (location instanceof tl_1.Api.Document) {
+        return {
+          dcId: location.dcId,
+          location: new tl_1.Api.InputDocumentFileLocation({
+            id: location.id,
+            accessHash: location.accessHash,
+            fileReference: location.fileReference,
+            thumbSize: ""
+          }),
+          size: location.size
+        };
+      } else if (location instanceof tl_1.Api.Photo) {
+        return {
+          dcId: location.dcId,
+          location: new tl_1.Api.InputPhotoFileLocation({
+            id: location.id,
+            accessHash: location.accessHash,
+            fileReference: location.fileReference,
+            thumbSize: location.sizes[location.sizes.length - 1].type
+          }),
+          size: (0, big_integer_1.default)(_photoSizeByteCount(location.sizes[location.sizes.length - 1]) || 0)
+        };
+      }
+      _raiseCastFail(fileLocation, "InputFileLocation");
+    }
+    function* chunks(arr, size = 100) {
+      for (let i = 0; i < arr.length; i += size) {
+        yield arr.slice(i, i + size);
+      }
+    }
+    var USERNAME_RE = new RegExp("@|(?:https?:\\/\\/)?(?:www\\.)?(?:telegram\\.(?:me|dog)|t\\.me)\\/(@|joinchat\\/)?", "i");
+    var JPEG_HEADER = Buffer.from("ffd8ffe000104a46494600010100000100010000ffdb004300281c1e231e19282321232d2b28303c64413c37373c7b585d4964918099968f808c8aa0b4e6c3a0aadaad8a8cc8ffcbdaeef5ffffff9bc1fffffffaffe6fdfff8ffdb0043012b2d2d3c353c76414176f8a58ca5f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8f8ffc00011080000000003012200021101031101ffc4001f0000010501010101010100000000000000000102030405060708090a0bffc400b5100002010303020403050504040000017d01020300041105122131410613516107227114328191a1082342b1c11552d1f02433627282090a161718191a25262728292a3435363738393a434445464748494a535455565758595a636465666768696a737475767778797a838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae1e2e3e4e5e6e7e8e9eaf1f2f3f4f5f6f7f8f9faffc4001f0100030101010101010101010000000000000102030405060708090a0bffc400b51100020102040403040705040400010277000102031104052131061241510761711322328108144291a1b1c109233352f0156272d10a162434e125f11718191a262728292a35363738393a434445464748494a535455565758595a636465666768696a737475767778797a82838485868788898a92939495969798999aa2a3a4a5a6a7a8a9aab2b3b4b5b6b7b8b9bac2c3c4c5c6c7c8c9cad2d3d4d5d6d7d8d9dae2e3e4e5e6e7e8e9eaf2f3f4f5f6f7f8f9faffda000c03010002110311003f00", "hex");
+    var JPEG_FOOTER = Buffer.from("ffd9", "hex");
+    var TG_JOIN_RE = new RegExp("tg:\\/\\/(join)\\?invite=", "i");
+    var VALID_USERNAME_RE = new RegExp("^([a-z]((?!__)[\\w\\d]){3,30}[a-z\\d]|gif|vid|pic|bing|wiki|imdb|bold|vote|like|coub)$", "i");
+    function _raiseCastFail(entity, target) {
+      let toWrite = entity;
+      if (typeof entity === "object" && "className" in entity) {
+        toWrite = entity.className;
+      }
+      throw new Error(`Cannot cast ${toWrite} to any kind of ${target}`);
+    }
+    function getInputPeer(entity, allowSelf = true, checkHash = true) {
+      if (entity.SUBCLASS_OF_ID === void 0) {
+        if (allowSelf && "inputEntity" in entity) {
+          return entity.inputEntity;
+        } else if ("entity" in entity) {
+          return getInputPeer(entity.entity);
+        } else {
+          _raiseCastFail(entity, "InputPeer");
+        }
+      }
+      if (entity.SUBCLASS_OF_ID === 3374092470) {
+        return entity;
+      }
+      if (entity instanceof tl_1.Api.User) {
+        if (entity.self && allowSelf) {
+          return new tl_1.Api.InputPeerSelf();
+        } else if (entity.accessHash !== void 0 && !entity.min || !checkHash) {
+          return new tl_1.Api.InputPeerUser({
+            userId: entity.id,
+            accessHash: entity.accessHash || (0, big_integer_1.default)(0)
+          });
+        } else {
+          throw new Error("User without accessHash or min cannot be input");
+        }
+      }
+      if (entity instanceof tl_1.Api.Chat || entity instanceof tl_1.Api.ChatEmpty || entity instanceof tl_1.Api.ChatForbidden) {
+        return new tl_1.Api.InputPeerChat({ chatId: entity.id });
+      }
+      if (entity instanceof tl_1.Api.Channel) {
+        if (entity.accessHash !== void 0 && !entity.min || !checkHash) {
+          return new tl_1.Api.InputPeerChannel({
+            channelId: entity.id,
+            accessHash: entity.accessHash || (0, big_integer_1.default)(0)
+          });
+        } else {
+          throw new TypeError("Channel without accessHash or min info cannot be input");
+        }
+      }
+      if (entity instanceof tl_1.Api.ChannelForbidden) {
+        return new tl_1.Api.InputPeerChannel({
+          channelId: entity.id,
+          accessHash: entity.accessHash
+        });
+      }
+      if (entity instanceof tl_1.Api.InputUser) {
+        return new tl_1.Api.InputPeerUser({
+          userId: entity.userId,
+          accessHash: entity.accessHash
+        });
+      }
+      if (entity instanceof tl_1.Api.InputChannel) {
+        return new tl_1.Api.InputPeerChannel({
+          channelId: entity.channelId,
+          accessHash: entity.accessHash
+        });
+      }
+      if (entity instanceof tl_1.Api.UserEmpty) {
+        return new tl_1.Api.InputPeerEmpty();
+      }
+      if (entity instanceof tl_1.Api.UserFull) {
+        return getInputPeer(entity.id);
+      }
+      if (entity instanceof tl_1.Api.ChatFull) {
+        return new tl_1.Api.InputPeerChat({ chatId: entity.id });
+      }
+      if (entity instanceof tl_1.Api.PeerChat) {
+        return new tl_1.Api.InputPeerChat({
+          chatId: entity.chatId
+        });
+      }
+      _raiseCastFail(entity, "InputPeer");
+    }
+    function _photoSizeByteCount(size) {
+      if (size instanceof tl_1.Api.PhotoSize) {
+        return size.size;
+      } else if (size instanceof tl_1.Api.PhotoStrippedSize) {
+        if (size.bytes.length < 3 || size.bytes[0] != 1) {
+          return size.bytes.length;
+        }
+        return size.bytes.length + 622;
+      } else if (size instanceof tl_1.Api.PhotoCachedSize) {
+        return size.bytes.length;
+      } else if (size instanceof tl_1.Api.PhotoSizeEmpty) {
+        return 0;
+      } else if (size instanceof tl_1.Api.PhotoSizeProgressive) {
+        return size.sizes[size.sizes.length - 1];
+      } else {
+        return void 0;
+      }
+    }
+    function _getEntityPair(entityId, entities, cache, getInputPeerFunction = getInputPeer) {
+      const entity = entities.get(entityId);
+      let inputEntity;
+      try {
+        inputEntity = cache.get(entityId);
+      } catch (e) {
+        try {
+          inputEntity = getInputPeerFunction(inputEntity);
+        } catch (e2) {
+        }
+      }
+      return [entity, inputEntity];
+    }
+    function getInnerText(text, entities) {
+      const result = [];
+      entities.forEach(function(value, key) {
+        const start = value.offset;
+        const end = value.offset + value.length;
+        result.push(text.slice(start, end));
+      });
+      return result;
+    }
+    function getInputChannel(entity) {
+      if (typeof entity === "string" || typeof entity == "number" || typeof entity == "bigint" || big_integer_1.default.isInstance(entity)) {
+        _raiseCastFail(entity, "InputChannel");
+      }
+      if (entity.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(entity, "InputChannel");
+      }
+      if (entity.SUBCLASS_OF_ID === 1089602301) {
+        return entity;
+      }
+      if (entity instanceof tl_1.Api.Channel || entity instanceof tl_1.Api.ChannelForbidden) {
+        return new tl_1.Api.InputChannel({
+          channelId: entity.id,
+          accessHash: entity.accessHash || big_integer_1.default.zero
+        });
+      }
+      if (entity instanceof tl_1.Api.InputPeerChannel) {
+        return new tl_1.Api.InputChannel({
+          channelId: entity.channelId,
+          accessHash: entity.accessHash
+        });
+      }
+      _raiseCastFail(entity, "InputChannel");
+    }
+    function getInputUser(entity) {
+      if (typeof entity === "string" || typeof entity == "number" || typeof entity == "bigint" || big_integer_1.default.isInstance(entity)) {
+        _raiseCastFail(entity, "InputUser");
+      }
+      if (entity.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(entity, "InputUser");
+      }
+      if (entity.SUBCLASS_OF_ID === 3865689926) {
+        return entity;
+      }
+      if (entity instanceof tl_1.Api.User) {
+        if (entity.self) {
+          return new tl_1.Api.InputUserSelf();
+        } else {
+          return new tl_1.Api.InputUser({
+            userId: entity.id,
+            accessHash: entity.accessHash || big_integer_1.default.zero
+          });
+        }
+      }
+      if (entity instanceof tl_1.Api.InputPeerSelf) {
+        return new tl_1.Api.InputUserSelf();
+      }
+      if (entity instanceof tl_1.Api.UserEmpty || entity instanceof tl_1.Api.InputPeerEmpty) {
+        return new tl_1.Api.InputUserEmpty();
+      }
+      if (entity instanceof tl_1.Api.UserFull) {
+        return getInputUser(entity);
+      }
+      if (entity instanceof tl_1.Api.InputPeerUser) {
+        return new tl_1.Api.InputUser({
+          userId: entity.userId,
+          accessHash: entity.accessHash
+        });
+      }
+      if (entity instanceof tl_1.Api.InputPeerUserFromMessage) {
+        return new tl_1.Api.InputUserFromMessage({
+          userId: entity.userId,
+          peer: entity.peer,
+          msgId: entity.msgId
+        });
+      }
+      _raiseCastFail(entity, "InputUser");
+    }
+    function getInputMessage(message) {
+      if (typeof message === "number") {
+        return new tl_1.Api.InputMessageID({ id: message });
+      }
+      if (message === void 0 || message.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(message, "InputMessage");
+      }
+      if (message.SUBCLASS_OF_ID === 1421262021) {
+        return message;
+      } else if (message.SUBCLASS_OF_ID === 2030045667) {
+        return new tl_1.Api.InputMessageID({ id: message.id });
+      }
+      _raiseCastFail(message, "InputMessage");
+    }
+    function getInputChatPhoto(photo) {
+      if (photo === void 0 || photo.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(photo, "InputChatPhoto");
+      }
+      if (photo.SUBCLASS_OF_ID === 3572182388) {
+        return photo;
+      } else if (photo.SUBCLASS_OF_ID === 3882180383) {
+        return new tl_1.Api.InputChatUploadedPhoto({
+          file: photo
+        });
+      }
+      photo = getInputPhoto(photo);
+      if (photo instanceof tl_1.Api.InputPhoto) {
+        return new tl_1.Api.InputChatPhoto({
+          id: photo
+        });
+      } else if (photo instanceof tl_1.Api.InputPhotoEmpty) {
+        return new tl_1.Api.InputChatPhotoEmpty();
+      }
+      _raiseCastFail(photo, "InputChatPhoto");
+    }
+    function strippedPhotoToJpg(stripped) {
+      if (stripped.length < 3 || stripped[0] !== 1) {
+        return stripped;
+      }
+      const header = Buffer.from(JPEG_HEADER);
+      header[164] = stripped[1];
+      header[166] = stripped[2];
+      return Buffer.concat([header, stripped.slice(3), JPEG_FOOTER]);
+    }
+    function getInputPhoto(photo) {
+      if (photo.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(photo, "InputPhoto");
+      }
+      if (photo.SUBCLASS_OF_ID === 2221106144) {
+        return photo;
+      }
+      if (photo instanceof tl_1.Api.Message) {
+        photo = photo.media;
+      }
+      if (photo instanceof tl_1.Api.photos.Photo || photo instanceof tl_1.Api.MessageMediaPhoto) {
+        photo = photo.photo;
+      }
+      if (photo instanceof tl_1.Api.Photo) {
+        return new tl_1.Api.InputPhoto({
+          id: photo.id,
+          accessHash: photo.accessHash,
+          fileReference: photo.fileReference
+        });
+      }
+      if (photo instanceof tl_1.Api.PhotoEmpty) {
+        return new tl_1.Api.InputPhotoEmpty();
+      }
+      if (photo instanceof tl_1.Api.messages.ChatFull) {
+        photo = photo.fullChat;
+      }
+      if (photo instanceof tl_1.Api.ChannelFull) {
+        return getInputPhoto(photo.chatPhoto);
+      } else {
+        if (photo instanceof tl_1.Api.UserFull) {
+          return getInputPhoto(photo.profilePhoto);
+        } else {
+          if (photo instanceof tl_1.Api.Channel || photo instanceof tl_1.Api.Chat || photo instanceof tl_1.Api.User) {
+            return getInputPhoto(photo.photo);
+          }
+        }
+      }
+      if (photo instanceof tl_1.Api.UserEmpty || photo instanceof tl_1.Api.ChatEmpty || photo instanceof tl_1.Api.ChatForbidden || photo instanceof tl_1.Api.ChannelForbidden) {
+        return new tl_1.Api.InputPhotoEmpty();
+      }
+      _raiseCastFail(photo, "InputPhoto");
+    }
+    function getInputDocument(document2) {
+      if (document2.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(document2, "InputDocument");
+      }
+      if (document2.SUBCLASS_OF_ID === 4081048424) {
+        return document2;
+      }
+      if (document2 instanceof tl_1.Api.Document) {
+        return new tl_1.Api.InputDocument({
+          id: document2.id,
+          accessHash: document2.accessHash,
+          fileReference: document2.fileReference
+        });
+      }
+      if (document2 instanceof tl_1.Api.DocumentEmpty) {
+        return new tl_1.Api.InputDocumentEmpty();
+      }
+      if (document2 instanceof tl_1.Api.MessageMediaDocument) {
+        return getInputDocument(document2.document);
+      }
+      if (document2 instanceof tl_1.Api.Message) {
+        return getInputDocument(document2.media);
+      }
+      _raiseCastFail(document2, "InputDocument");
+    }
+    function isAudio(file) {
+      const ext = _getExtension(file);
+      if (!ext) {
+        const metadata = _getMetadata(file);
+        return (metadata.get("mimeType") || "").startsWith("audio/");
+      } else {
+        file = "a" + ext;
+        return (mime_1.default.getType(file) || "").startsWith("audio/");
+      }
+    }
+    function isImage(file) {
+      const ext = _getExtension(file).toLowerCase();
+      return ext.endsWith(".png") || ext.endsWith(".jpg") || ext.endsWith(".jpeg");
+    }
+    function getExtension(media) {
+      try {
+        getInputPhoto(media);
+        return ".jpg";
+      } catch (e) {
+      }
+      if (media instanceof tl_1.Api.UserProfilePhoto || media instanceof tl_1.Api.ChatPhoto) {
+        return ".jpg";
+      }
+      if (media instanceof tl_1.Api.MessageMediaDocument) {
+        media = media.document;
+      }
+      if (media instanceof tl_1.Api.Document || media instanceof tl_1.Api.WebDocument || media instanceof tl_1.Api.WebDocumentNoProxy) {
+        if (media.mimeType === "application/octet-stream") {
+          return "";
+        } else {
+          return mime_1.default.getExtension(media.mimeType) || "";
+        }
+      }
+      return "";
+    }
+    function _getExtension(file) {
+      if (typeof file === "string") {
+        return "." + file.split(".").pop();
+      } else if ("name" in file) {
+        return _getExtension(file.name);
+      } else {
+        return getExtension(file);
+      }
+    }
+    function _getMetadata(file) {
+      return /* @__PURE__ */ new Map();
+    }
+    function isVideo(file) {
+      var _a;
+      const ext = _getExtension(file);
+      if (!ext) {
+        const metadata = _getMetadata(file);
+        if (metadata.has("mimeType")) {
+          return ((_a = metadata.get("mimeType")) === null || _a === void 0 ? void 0 : _a.startsWith("video/")) || false;
+        } else {
+          return false;
+        }
+      } else {
+        file = "a" + ext;
+        return (mime_1.default.getType(file) || "").startsWith("video/");
+      }
+    }
+    function getAttributes(file, { attributes = null, mimeType = void 0, forceDocument = false, voiceNote = false, videoNote = false, supportsStreaming = false, thumb = null }) {
+      var _a, _b, _c, _d;
+      const name = typeof file == "string" ? file : "name" in file ? file.name || "unnamed" : "unnamed";
+      if (mimeType === void 0) {
+        mimeType = mime_1.default.getType(name) || "application/octet-stream";
+      }
+      const attrObj = /* @__PURE__ */ new Map();
+      attrObj.set(tl_1.Api.DocumentAttributeFilename, new tl_1.Api.DocumentAttributeFilename({
+        fileName: name.split(/[\\/]/).pop() || ""
+      }));
+      if (isAudio(file)) {
+        const m = _getMetadata(file);
+        attrObj.set(tl_1.Api.DocumentAttributeAudio, new tl_1.Api.DocumentAttributeAudio({
+          voice: voiceNote,
+          title: m.has("title") ? m.get("title") : void 0,
+          performer: m.has("author") ? m.get("author") : void 0,
+          duration: Number.parseInt((_a = m.get("duration")) !== null && _a !== void 0 ? _a : "0")
+        }));
+      }
+      if (!forceDocument && isVideo(file)) {
+        let doc;
+        if (thumb) {
+          const t_m = _getMetadata(thumb);
+          const width = Number.parseInt((t_m === null || t_m === void 0 ? void 0 : t_m.get("width")) || "1");
+          const height = Number.parseInt((t_m === null || t_m === void 0 ? void 0 : t_m.get("height")) || "1");
+          doc = new tl_1.Api.DocumentAttributeVideo({
+            duration: 0,
+            h: height,
+            w: width,
+            roundMessage: videoNote,
+            supportsStreaming
+          });
+        } else {
+          const m = _getMetadata(file);
+          doc = new tl_1.Api.DocumentAttributeVideo({
+            roundMessage: videoNote,
+            w: Number.parseInt((_b = m.get("width")) !== null && _b !== void 0 ? _b : "1"),
+            h: Number.parseInt((_c = m.get("height")) !== null && _c !== void 0 ? _c : "1"),
+            duration: Number.parseInt((_d = m.get("duration")) !== null && _d !== void 0 ? _d : "0"),
+            supportsStreaming
+          });
+        }
+        attrObj.set(tl_1.Api.DocumentAttributeVideo, doc);
+      }
+      if (videoNote) {
+        if (attrObj.has(tl_1.Api.DocumentAttributeAudio)) {
+          attrObj.get(tl_1.Api.DocumentAttributeAudio).voice = true;
+        } else {
+          attrObj.set(tl_1.Api.DocumentAttributeAudio, new tl_1.Api.DocumentAttributeAudio({
+            duration: 0,
+            voice: true
+          }));
+        }
+      }
+      if (attributes) {
+        for (const a of attributes) {
+          attrObj.set(a.constructor, a);
+        }
+      }
+      return {
+        attrs: Array.from(attrObj.values()),
+        mimeType
+      };
+    }
+    function getInputGeo(geo) {
+      if (geo === void 0 || geo.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(geo, "InputGeoPoint");
+      }
+      if (geo.SUBCLASS_OF_ID === 70308389) {
+        return geo;
+      }
+      if (geo instanceof tl_1.Api.GeoPoint) {
+        return new tl_1.Api.InputGeoPoint({ lat: geo.lat, long: geo.long });
+      }
+      if (geo instanceof tl_1.Api.GeoPointEmpty) {
+        return new tl_1.Api.InputGeoPointEmpty();
+      }
+      if (geo instanceof tl_1.Api.MessageMediaGeo) {
+        return getInputGeo(geo.geo);
+      }
+      if (geo instanceof tl_1.Api.Message) {
+        return getInputGeo(geo.media);
+      }
+      _raiseCastFail(geo, "InputGeoPoint");
+    }
+    function getInputMedia(media, { isPhoto = false, attributes = void 0, forceDocument = false, voiceNote = false, videoNote = false, supportsStreaming = false } = {}) {
+      if (media.SUBCLASS_OF_ID === void 0) {
+        _raiseCastFail(media, "InputMedia");
+      }
+      if (media.SUBCLASS_OF_ID === 4210575092) {
+        return media;
+      } else {
+        if (media.SUBCLASS_OF_ID === 2221106144) {
+          return new tl_1.Api.InputMediaPhoto({ id: media });
+        } else {
+          if (media.SUBCLASS_OF_ID === 4081048424) {
+            return new tl_1.Api.InputMediaDocument({ id: media });
+          }
+        }
+      }
+      if (media instanceof tl_1.Api.MessageMediaPhoto) {
+        return new tl_1.Api.InputMediaPhoto({
+          id: getInputPhoto(media.photo),
+          ttlSeconds: media.ttlSeconds
+        });
+      }
+      if (media instanceof tl_1.Api.Photo || media instanceof tl_1.Api.photos.Photo || media instanceof tl_1.Api.PhotoEmpty) {
+        return new tl_1.Api.InputMediaPhoto({ id: getInputPhoto(media) });
+      }
+      if (media instanceof tl_1.Api.MessageMediaDocument) {
+        return new tl_1.Api.InputMediaDocument({
+          id: getInputDocument(media.document),
+          ttlSeconds: media.ttlSeconds
+        });
+      }
+      if (media instanceof tl_1.Api.Document || media instanceof tl_1.Api.DocumentEmpty) {
+        return new tl_1.Api.InputMediaDocument({ id: getInputDocument(media) });
+      }
+      if (media instanceof tl_1.Api.InputFile || media instanceof tl_1.Api.InputFileBig) {
+        if (isPhoto) {
+          return new tl_1.Api.InputMediaUploadedPhoto({ file: media });
+        } else {
+          const { attrs, mimeType } = getAttributes(media, {
+            attributes,
+            forceDocument,
+            voiceNote,
+            videoNote,
+            supportsStreaming
+          });
+          return new tl_1.Api.InputMediaUploadedDocument({
+            file: media,
+            mimeType,
+            attributes: attrs,
+            forceFile: forceDocument
+          });
+        }
+      }
+      if (media instanceof tl_1.Api.MessageMediaGame) {
+        return new tl_1.Api.InputMediaGame({
+          id: new tl_1.Api.InputGameID({
+            id: media.game.id,
+            accessHash: media.game.accessHash
+          })
+        });
+      }
+      if (media instanceof tl_1.Api.MessageMediaContact) {
+        return new tl_1.Api.InputMediaContact({
+          phoneNumber: media.phoneNumber,
+          firstName: media.firstName,
+          lastName: media.lastName,
+          vcard: ""
+        });
+      }
+      if (media instanceof tl_1.Api.MessageMediaGeo) {
+        return new tl_1.Api.InputMediaGeoPoint({ geoPoint: getInputGeo(media.geo) });
+      }
+      if (media instanceof tl_1.Api.MessageMediaVenue) {
+        return new tl_1.Api.InputMediaVenue({
+          geoPoint: getInputGeo(media.geo),
+          title: media.title,
+          address: media.address,
+          provider: media.provider,
+          venueId: media.venueId,
+          venueType: ""
+        });
+      }
+      if (media instanceof tl_1.Api.MessageMediaDice) {
+        return new tl_1.Api.InputMediaDice({
+          emoticon: media.emoticon
+        });
+      }
+      if (media instanceof tl_1.Api.MessageMediaEmpty || media instanceof tl_1.Api.MessageMediaUnsupported || media instanceof tl_1.Api.ChatPhotoEmpty || media instanceof tl_1.Api.UserProfilePhotoEmpty || media instanceof tl_1.Api.ChatPhoto || media instanceof tl_1.Api.UserProfilePhoto) {
+        return new tl_1.Api.InputMediaEmpty();
+      }
+      if (media instanceof tl_1.Api.Message) {
+        return getInputMedia(media.media, { isPhoto });
+      }
+      if (media instanceof tl_1.Api.MessageMediaPoll) {
+        let correctAnswers;
+        if (media.poll.quiz) {
+          if (!media.results.results) {
+            throw new Error("Cannot cast unanswered quiz to any kind of InputMedia.");
+          }
+          correctAnswers = [];
+          for (const r of media.results.results) {
+            if (r.correct) {
+              correctAnswers.push(r.option);
+            }
+          }
+        } else {
+          correctAnswers = void 0;
+        }
+        return new tl_1.Api.InputMediaPoll({
+          poll: media.poll,
+          correctAnswers,
+          solution: media.results.solution,
+          solutionEntities: media.results.solutionEntities
+        });
+      }
+      if (media instanceof tl_1.Api.Poll) {
+        return new tl_1.Api.InputMediaPoll({
+          poll: media
+        });
+      }
+      _raiseCastFail(media, "InputMedia");
+    }
+    function getAppropriatedPartSize(fileSize) {
+      if (fileSize.lesser(104857600)) {
+        return 128;
+      }
+      if (fileSize.lesser(786432e3)) {
+        return 256;
+      }
+      return 512;
+    }
+    function getPeer(peer) {
+      if (!peer) {
+        _raiseCastFail(peer, "undefined");
+      }
+      if (typeof peer === "string") {
+        _raiseCastFail(peer, "peer");
+      }
+      if (typeof peer == "number" || typeof peer == "bigint") {
+        peer = (0, Helpers_1.returnBigInt)(peer);
+      }
+      try {
+        if (big_integer_1.default.isInstance(peer)) {
+          const res = resolveId(peer);
+          if (res[1] === tl_1.Api.PeerChannel) {
+            return new tl_1.Api.PeerChannel({ channelId: res[0] });
+          } else if (res[1] === tl_1.Api.PeerChat) {
+            return new tl_1.Api.PeerChat({ chatId: res[0] });
+          } else {
+            return new tl_1.Api.PeerUser({ userId: res[0] });
+          }
+        }
+        if (peer.SUBCLASS_OF_ID === void 0) {
+          throw new Error();
+        }
+        if (peer.SUBCLASS_OF_ID === 47470215) {
+          return peer;
+        } else if (peer instanceof tl_1.Api.contacts.ResolvedPeer || peer instanceof tl_1.Api.InputNotifyPeer || peer instanceof tl_1.Api.TopPeer || peer instanceof tl_1.Api.Dialog || peer instanceof tl_1.Api.DialogPeer) {
+          return peer.peer;
+        } else if (peer instanceof tl_1.Api.ChannelFull) {
+          return new tl_1.Api.PeerChannel({ channelId: peer.id });
+        }
+        if (peer.SUBCLASS_OF_ID === 2105307014 || peer.SUBCLASS_OF_ID === 3653762072) {
+          if ("userId" in peer) {
+            return new tl_1.Api.PeerUser({ userId: peer.userId });
+          }
+        }
+        peer = getInputPeer(peer, false, false);
+        if (peer instanceof tl_1.Api.InputPeerUser) {
+          return new tl_1.Api.PeerUser({ userId: peer.userId });
+        } else if (peer instanceof tl_1.Api.InputPeerChat) {
+          return new tl_1.Api.PeerChat({ chatId: peer.chatId });
+        } else if (peer instanceof tl_1.Api.InputPeerChannel) {
+          return new tl_1.Api.PeerChannel({ channelId: peer.channelId });
+        }
+      } catch (e) {
+      }
+      _raiseCastFail(peer, "peer");
+    }
+    function sanitizeParseMode(mode) {
+      if (mode === "md" || mode === "markdown") {
+        return markdown_1.MarkdownParser;
+      }
+      if (mode === "md2" || mode === "markdownv2") {
+        return markdownv2_1.MarkdownV2Parser;
+      }
+      if (mode == "html") {
+        return html_1.HTMLParser;
+      }
+      if (typeof mode == "object") {
+        if ("parse" in mode && "unparse" in mode) {
+          return mode;
+        }
+      }
+      throw new Error(`Invalid parse mode type ${mode}`);
+    }
+    function getPeerId(peer, addMark = true) {
+      if (typeof peer == "string" && parseID(peer)) {
+        peer = (0, Helpers_1.returnBigInt)(peer);
+      }
+      if (big_integer_1.default.isInstance(peer)) {
+        return addMark ? peer.toString() : resolveId(peer)[0].toString();
+      }
+      if (peer instanceof tl_1.Api.InputPeerSelf) {
+        _raiseCastFail(peer, "int (you might want to use client.get_peer_id)");
+      }
+      try {
+        peer = getPeer(peer);
+      } catch (e) {
+        _raiseCastFail(peer, "int");
+      }
+      if (peer instanceof tl_1.Api.PeerUser) {
+        return peer.userId.toString();
+      } else if (peer instanceof tl_1.Api.PeerChat) {
+        peer.chatId = resolveId((0, Helpers_1.returnBigInt)(peer.chatId))[0];
+        return addMark ? peer.chatId.negate().toString() : peer.chatId.toString();
+      } else if (typeof peer == "object" && "channelId" in peer) {
+        peer.channelId = resolveId((0, Helpers_1.returnBigInt)(peer.channelId))[0];
+        if (!addMark) {
+          return peer.channelId.toString();
+        }
+        return "-100" + peer.channelId.toString();
+      }
+      _raiseCastFail(peer, "int");
+    }
+    function resolveId(markedId) {
+      if (markedId.greaterOrEquals(big_integer_1.default.zero)) {
+        return [markedId, tl_1.Api.PeerUser];
+      }
+      const m = markedId.toString().match(/-100([^0]\d*)/);
+      if (m) {
+        return [(0, big_integer_1.default)(m[1]), tl_1.Api.PeerChannel];
+      }
+      return [markedId.negate(), tl_1.Api.PeerChat];
+    }
+    function getMessageId(message) {
+      if (!message) {
+        return void 0;
+      } else if (typeof message === "number") {
+        return message;
+      } else if (message.SUBCLASS_OF_ID === 2030045667 || "id" in message) {
+        return message.id;
+      } else {
+        throw new Error(`Invalid message type: ${message.constructor.name}`);
+      }
+    }
+    function parsePhone(phone) {
+      phone = phone.toString().replace(/[()\s-]/gm, "");
+      if (phone.startsWith("+") && phone.split("+").length - 1 == 1) {
+        return !isNaN(Number(phone)) ? phone.replace("+", "") : void 0;
+      }
+    }
+    function parseID(id) {
+      const isValid = /^(-?[0-9][0-9]*)$/.test(id);
+      return isValid ? (0, big_integer_1.default)(id) : void 0;
+    }
+    function resolveInviteLink(link) {
+      throw new Error("not implemented");
+    }
+    function parseUsername(username) {
+      username = username.trim();
+      const m = username.match(USERNAME_RE) || username.match(TG_JOIN_RE);
+      if (m) {
+        username = username.replace(m[0], "");
+        if (m[1]) {
+          return {
+            username,
+            isInvite: true
+          };
+        } else {
+          username = rtrim(username, "/");
+        }
+      }
+      if (username.match(VALID_USERNAME_RE)) {
+        return {
+          username: username.toLowerCase(),
+          isInvite: false
+        };
+      } else {
+        return {
+          username: void 0,
+          isInvite: false
+        };
+      }
+    }
+    function rtrim(s, mask) {
+      while (~mask.indexOf(s[s.length - 1])) {
+        s = s.slice(0, -1);
+      }
+      return s;
+    }
+    function getDisplayName(entity) {
+      if (entity instanceof tl_1.Api.User) {
+        if (entity.lastName && entity.firstName) {
+          return `${entity.firstName} ${entity.lastName}`;
+        } else if (entity.firstName) {
+          return entity.firstName;
+        } else if (entity.lastName) {
+          return entity.lastName;
+        } else {
+          return "";
+        }
+      } else if (entity instanceof tl_1.Api.Chat || entity instanceof tl_1.Api.Channel) {
+        return entity.title;
+      }
+      return "";
+    }
   }
 });
 
@@ -26844,7 +24665,7 @@ var require_StringSession = __commonJS({
     var extensions_1 = require_extensions();
     var AuthKey_1 = require_AuthKey();
     var CURRENT_VERSION = "1";
-    var StringSession2 = class _StringSession extends Memory_1.MemorySession {
+    var StringSession3 = class _StringSession extends Memory_1.MemorySession {
       /**
            * This session file can be easily saved and loaded as a string. According
            * to the initial design, it contains only the data that is necessary for
@@ -26929,7 +24750,7 @@ var require_StringSession = __commonJS({
         ]));
       }
     };
-    exports2.StringSession = StringSession2;
+    exports2.StringSession = StringSession3;
   }
 });
 
@@ -27145,8 +24966,8 @@ var require_store2 = __commonJS({
             if (d instanceof Array) {
               data = d.concat(data);
             } else if (d !== null) {
-              var type = typeof d;
-              if (type === typeof data && type === "object") {
+              var type2 = typeof d;
+              if (type2 === typeof data && type2 === "object") {
                 for (var k in data) {
                   d[k] = data[k];
                 }
@@ -28251,7 +26072,7 @@ var require_write_file_atomic = __commonJS({
   "node_modules/write-file-atomic/index.js"(exports2, module2) {
     "use strict";
     module2.exports = writeFile;
-    module2.exports.sync = writeFileSync5;
+    module2.exports.sync = writeFileSync6;
     module2.exports._getTmpname = getTmpname;
     var fs5 = require_graceful_fs();
     var chain = require_slide().chain;
@@ -28320,7 +26141,7 @@ var require_write_file_atomic = __commonJS({
         });
       }
     }
-    function writeFileSync5(filename, data, options) {
+    function writeFileSync6(filename, data, options) {
       if (!options) options = {};
       try {
         filename = fs5.realpathSync(filename);
@@ -29605,6 +27426,68 @@ var require_Authenticator = __commonJS({
   }
 });
 
+// node_modules/telegram/extensions/Deferred.js
+var require_Deferred = __commonJS({
+  "node_modules/telegram/extensions/Deferred.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    var Deferred = class _Deferred {
+      constructor() {
+        this.promise = new Promise((resolve2, reject) => {
+          this.reject = reject;
+          this.resolve = resolve2;
+        });
+      }
+      static resolved(value) {
+        const deferred = new _Deferred();
+        deferred.resolve(value);
+        return deferred;
+      }
+    };
+    exports2.default = Deferred;
+  }
+});
+
+// node_modules/telegram/network/RequestState.js
+var require_RequestState = __commonJS({
+  "node_modules/telegram/network/RequestState.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.RequestState = void 0;
+    var Deferred_1 = __importDefault2(require_Deferred());
+    var RequestState = class {
+      constructor(request) {
+        this.containerId = void 0;
+        this.msgId = void 0;
+        this.request = request;
+        this.data = request.getBytes();
+        this.after = void 0;
+        this.result = void 0;
+        this.finished = new Deferred_1.default();
+        this.resetPromise();
+      }
+      isReady() {
+        if (!this.after) {
+          return true;
+        }
+        return this.after.finished.promise;
+      }
+      resetPromise() {
+        var _a;
+        (_a = this.reject) === null || _a === void 0 ? void 0 : _a.call(this);
+        this.promise = new Promise((resolve2, reject) => {
+          this.resolve = resolve2;
+          this.reject = reject;
+        });
+      }
+    };
+    exports2.RequestState = RequestState;
+  }
+});
+
 // node_modules/telegram/extensions/PendingState.js
 var require_PendingState = __commonJS({
   "node_modules/telegram/extensions/PendingState.js"(exports2) {
@@ -29615,16 +27498,16 @@ var require_PendingState = __commonJS({
       constructor() {
         this._pending = /* @__PURE__ */ new Map();
       }
-      set(msgId, state) {
-        this._pending.set(msgId.toString(), state);
+      set(msgId, state2) {
+        this._pending.set(msgId.toString(), state2);
       }
       get(msgId) {
         return this._pending.get(msgId.toString());
       }
       getAndDelete(msgId) {
-        const state = this.get(msgId);
+        const state2 = this.get(msgId);
         this.delete(msgId);
-        return state;
+        return state2;
       }
       values() {
         return Array.from(this._pending.values());
@@ -29662,7 +27545,7 @@ var require_MTProtoSender = __commonJS({
     var errors_1 = require_errors();
     var _1 = require_network();
     var Logger_1 = require_Logger();
-    var async_mutex_1 = require_lib7();
+    var async_mutex_1 = require_lib();
     var PendingState_1 = require_PendingState();
     var MsgsAck = tl_1.Api.MsgsAck;
     var MTProtoSender = class _MTProtoSender {
@@ -29811,13 +27694,13 @@ var require_MTProtoSender = __commonJS({
            * @returns {RequestState}
            */
       send(request) {
-        const state = new RequestState_1.RequestState(request);
+        const state2 = new RequestState_1.RequestState(request);
         this._log.debug(`Send ${request.className}`);
-        this._sendQueue.append(state);
-        return state.promise;
+        this._sendQueue.append(state2);
+        return state2.promise;
       }
-      addStateToQueue(state) {
-        this._sendQueue.append(state);
+      addStateToQueue(state2) {
+        this._sendQueue.append(state2);
       }
       /**
        * Performs the actual connection, retrying, generating the
@@ -29918,13 +27801,13 @@ var require_MTProtoSender = __commonJS({
           this._log.debug(`Encrypting ${batch.length} message(s) in ${data.length} bytes for sending`);
           this._log.debug(`Sending   ${batch.map((m) => m.request.className)}`);
           data = await this._state.encryptMessageData(data);
-          for (const state of batch) {
-            if (!Array.isArray(state)) {
-              if (state.request.classType === "request") {
-                this._pendingState.set(state.msgId, state);
+          for (const state2 of batch) {
+            if (!Array.isArray(state2)) {
+              if (state2.request.classType === "request") {
+                this._pendingState.set(state2.msgId, state2);
               }
             } else {
-              for (const s of state) {
+              for (const s of state2) {
                 if (s.request.classType === "request") {
                   this._pendingState.set(s.msgId, s);
                 }
@@ -29957,8 +27840,8 @@ var require_MTProtoSender = __commonJS({
             body = await this._connection.recv();
           } catch (e) {
             if (this._currentRetries > this._reconnectRetries) {
-              for (const state of this._pendingState.values()) {
-                state.reject("Maximum reconnection retries reached. Aborting!");
+              for (const state2 of this._pendingState.values()) {
+                state2.reject("Maximum reconnection retries reached. Aborting!");
               }
               this.userDisconnected = true;
               return;
@@ -30064,9 +27947,9 @@ var require_MTProtoSender = __commonJS({
        */
       _popStates(msgId) {
         var _a;
-        const state = this._pendingState.getAndDelete(msgId);
-        if (state) {
-          return [state];
+        const state2 = this._pendingState.getAndDelete(msgId);
+        if (state2) {
+          return [state2];
         }
         const toPop = [];
         for (const pendingState of this._pendingState.values()) {
@@ -30098,9 +27981,9 @@ var require_MTProtoSender = __commonJS({
        */
       _handleRPCResult(message) {
         const result = message.obj;
-        const state = this._pendingState.getAndDelete(result.reqMsgId);
+        const state2 = this._pendingState.getAndDelete(result.reqMsgId);
         this._log.debug(`Handling RPC result for message ${result.reqMsgId}`);
-        if (!state) {
+        if (!state2) {
           try {
             const reader = new extensions_1.BinaryReader(result.body);
             if (!(reader.tgReadObject() instanceof tl_1.Api.upload.File)) {
@@ -30116,18 +27999,18 @@ var require_MTProtoSender = __commonJS({
           return;
         }
         if (result.error) {
-          const error = (0, errors_1.RPCMessageToError)(result.error, state.request);
-          this._sendQueue.append(new RequestState_1.RequestState(new MsgsAck({ msgIds: [state.msgId] })));
-          state.reject(error);
+          const error = (0, errors_1.RPCMessageToError)(result.error, state2.request);
+          this._sendQueue.append(new RequestState_1.RequestState(new MsgsAck({ msgIds: [state2.msgId] })));
+          state2.reject(error);
           throw error;
         } else {
           try {
             const reader = new extensions_1.BinaryReader(result.body);
-            const read = state.request.readResult(reader);
+            const read = state2.request.readResult(reader);
             this._log.debug(`Handling RPC result ${read === null || read === void 0 ? void 0 : read.className}`);
-            state.resolve(read);
+            state2.resolve(read);
           } catch (err) {
-            state.reject(err);
+            state2.reject(err);
             throw err;
           }
         }
@@ -30179,10 +28062,10 @@ var require_MTProtoSender = __commonJS({
       async _handlePong(message) {
         const pong = message.obj;
         this._log.debug(`Handling pong for message ${pong.msgId}`);
-        const state = this._pendingState.get(pong.msgId.toString());
+        const state2 = this._pendingState.get(pong.msgId.toString());
         this._pendingState.delete(pong.msgId.toString());
-        if (state) {
-          state.resolve(pong);
+        if (state2) {
+          state2.resolve(pong);
         }
       }
       /**
@@ -30223,8 +28106,8 @@ var require_MTProtoSender = __commonJS({
         } else if (badMsg.errorCode === 33) {
           this._state._sequence -= 16;
         } else {
-          for (const state of states) {
-            state.reject(new errors_1.BadMessageError(state.request, badMsg.errorCode));
+          for (const state2 of states) {
+            state2.reject(new errors_1.BadMessageError(state2.request, badMsg.errorCode));
           }
           return;
         }
@@ -30285,9 +28168,9 @@ var require_MTProtoSender = __commonJS({
        */
       async _handleFutureSalts(message) {
         this._log.debug(`Handling future salts for message ${message.msgId}`);
-        const state = this._pendingState.getAndDelete(message.msgId);
-        if (state) {
-          state.resolve(message.obj);
+        const state2 = this._pendingState.getAndDelete(message.msgId);
+        if (state2) {
+          state2.resolve(message.obj);
         }
       }
       /**
@@ -30411,8 +28294,8 @@ var require_network = __commonJS({
       return MTProtoSender_1.MTProtoSender;
     } });
     var UpdateConnectionState = class {
-      constructor(state) {
-        this.state = state;
+      constructor(state2) {
+        this.state = state2;
       }
     };
     exports2.UpdateConnectionState = UpdateConnectionState;
@@ -30576,7 +28459,7 @@ var require_telegramBaseClient = __commonJS({
     var network_1 = require_network();
     var AllTLObjects_1 = require_AllTLObjects();
     var TCPMTProxy_1 = require_TCPMTProxy();
-    var async_mutex_1 = require_lib7();
+    var async_mutex_1 = require_lib();
     var Logger_1 = require_Logger();
     var platform_1 = require_platform();
     var Deferred_1 = __importDefault2(require_Deferred());
@@ -30907,6 +28790,407 @@ var require_telegramBaseClient = __commonJS({
       }
     };
     exports2.TelegramBaseClient = TelegramBaseClient;
+  }
+});
+
+// node_modules/telegram/Password.js
+var require_Password = __commonJS({
+  "node_modules/telegram/Password.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.computeCheck = computeCheck2;
+    exports2.computeDigest = computeDigest;
+    var tl_1 = require_tl();
+    var Helpers_1 = require_Helpers();
+    var big_integer_1 = __importDefault2(require_BigInteger());
+    var CryptoFile_1 = __importDefault2(require_CryptoFile());
+    var SIZE_FOR_HASH = 256;
+    function checkPrimeAndGood(primeBytes, g) {
+      const goodPrime = Buffer.from([
+        199,
+        28,
+        174,
+        185,
+        198,
+        177,
+        201,
+        4,
+        142,
+        108,
+        82,
+        47,
+        112,
+        241,
+        63,
+        115,
+        152,
+        13,
+        64,
+        35,
+        142,
+        62,
+        33,
+        193,
+        73,
+        52,
+        208,
+        55,
+        86,
+        61,
+        147,
+        15,
+        72,
+        25,
+        138,
+        10,
+        167,
+        193,
+        64,
+        88,
+        34,
+        148,
+        147,
+        210,
+        37,
+        48,
+        244,
+        219,
+        250,
+        51,
+        111,
+        110,
+        10,
+        201,
+        37,
+        19,
+        149,
+        67,
+        174,
+        212,
+        76,
+        206,
+        124,
+        55,
+        32,
+        253,
+        81,
+        246,
+        148,
+        88,
+        112,
+        90,
+        198,
+        140,
+        212,
+        254,
+        107,
+        107,
+        19,
+        171,
+        220,
+        151,
+        70,
+        81,
+        41,
+        105,
+        50,
+        132,
+        84,
+        241,
+        143,
+        175,
+        140,
+        89,
+        95,
+        100,
+        36,
+        119,
+        254,
+        150,
+        187,
+        42,
+        148,
+        29,
+        91,
+        205,
+        29,
+        74,
+        200,
+        204,
+        73,
+        136,
+        7,
+        8,
+        250,
+        155,
+        55,
+        142,
+        60,
+        79,
+        58,
+        144,
+        96,
+        190,
+        230,
+        124,
+        249,
+        164,
+        164,
+        166,
+        149,
+        129,
+        16,
+        81,
+        144,
+        126,
+        22,
+        39,
+        83,
+        181,
+        107,
+        15,
+        107,
+        65,
+        13,
+        186,
+        116,
+        216,
+        168,
+        75,
+        42,
+        20,
+        179,
+        20,
+        78,
+        14,
+        241,
+        40,
+        71,
+        84,
+        253,
+        23,
+        237,
+        149,
+        13,
+        89,
+        101,
+        180,
+        185,
+        221,
+        70,
+        88,
+        45,
+        177,
+        23,
+        141,
+        22,
+        156,
+        107,
+        196,
+        101,
+        176,
+        214,
+        255,
+        156,
+        163,
+        146,
+        143,
+        239,
+        91,
+        154,
+        228,
+        228,
+        24,
+        252,
+        21,
+        232,
+        62,
+        190,
+        160,
+        248,
+        127,
+        169,
+        255,
+        94,
+        237,
+        112,
+        5,
+        13,
+        237,
+        40,
+        73,
+        244,
+        123,
+        249,
+        89,
+        217,
+        86,
+        133,
+        12,
+        233,
+        41,
+        133,
+        31,
+        13,
+        129,
+        21,
+        246,
+        53,
+        177,
+        5,
+        238,
+        46,
+        78,
+        21,
+        208,
+        75,
+        36,
+        84,
+        191,
+        111,
+        79,
+        173,
+        240,
+        52,
+        177,
+        4,
+        3,
+        17,
+        156,
+        216,
+        227,
+        185,
+        47,
+        204,
+        91
+      ]);
+      if (goodPrime.equals(primeBytes)) {
+        if ([3, 4, 5, 7].includes(g)) {
+          return;
+        }
+      }
+      throw new Error("Changing passwords unsupported");
+    }
+    function isGoodLarge(number, p) {
+      return number.greater((0, big_integer_1.default)(0)) && p.subtract(number).greater((0, big_integer_1.default)(0));
+    }
+    function numBytesForHash(number) {
+      return Buffer.concat([Buffer.alloc(SIZE_FOR_HASH - number.length), number]);
+    }
+    function bigNumForHash(g) {
+      return (0, Helpers_1.readBufferFromBigInt)(g, SIZE_FOR_HASH, false);
+    }
+    function isGoodModExpFirst(modexp, prime) {
+      const diff = prime.subtract(modexp);
+      const minDiffBitsCount = 2048 - 64;
+      const maxModExpSize = 256;
+      return !(diff.lesser((0, big_integer_1.default)(0)) || diff.bitLength().toJSNumber() < minDiffBitsCount || modexp.bitLength().toJSNumber() < minDiffBitsCount || Math.floor((modexp.bitLength().toJSNumber() + 7) / 8) > maxModExpSize);
+    }
+    function xor(a, b) {
+      const length = Math.min(a.length, b.length);
+      for (let i = 0; i < length; i++) {
+        a[i] = a[i] ^ b[i];
+      }
+      return a;
+    }
+    function pbkdf2sha512(password, salt, iterations) {
+      return CryptoFile_1.default.pbkdf2Sync(password, salt, iterations, 64, "sha512");
+    }
+    async function computeHash(algo, password) {
+      const hash1 = await (0, Helpers_1.sha256)(Buffer.concat([algo.salt1, Buffer.from(password, "utf-8"), algo.salt1]));
+      const hash2 = await (0, Helpers_1.sha256)(Buffer.concat([algo.salt2, hash1, algo.salt2]));
+      const hash3 = await pbkdf2sha512(hash2, algo.salt1, 1e5);
+      return (0, Helpers_1.sha256)(Buffer.concat([algo.salt2, hash3, algo.salt2]));
+    }
+    async function computeDigest(algo, password) {
+      try {
+        checkPrimeAndGood(algo.p, algo.g);
+      } catch (e) {
+        throw new Error("bad p/g in password");
+      }
+      const value = (0, Helpers_1.modExp)((0, big_integer_1.default)(algo.g), (0, Helpers_1.readBigIntFromBuffer)(await computeHash(algo, password), false), (0, Helpers_1.readBigIntFromBuffer)(algo.p, false));
+      return bigNumForHash(value);
+    }
+    async function computeCheck2(request, password) {
+      const algo = request.currentAlgo;
+      if (!(algo instanceof tl_1.Api.PasswordKdfAlgoSHA256SHA256PBKDF2HMACSHA512iter100000SHA256ModPow)) {
+        throw new Error(`Unsupported password algorithm ${algo === null || algo === void 0 ? void 0 : algo.className}`);
+      }
+      const srp_B = request.srp_B;
+      const srpId = request.srpId;
+      if (!srp_B || !srpId) {
+        throw new Error(`Undefined srp_b  ${request}`);
+      }
+      const pwHash = await computeHash(algo, password);
+      const p = (0, Helpers_1.readBigIntFromBuffer)(algo.p, false);
+      const g = algo.g;
+      const B = (0, Helpers_1.readBigIntFromBuffer)(srp_B, false);
+      try {
+        checkPrimeAndGood(algo.p, g);
+      } catch (e) {
+        throw new Error("bad /g in password");
+      }
+      if (!isGoodLarge(B, p)) {
+        throw new Error("bad b in check");
+      }
+      const x = (0, Helpers_1.readBigIntFromBuffer)(pwHash, false);
+      const pForHash = numBytesForHash(algo.p);
+      const gForHash = bigNumForHash((0, big_integer_1.default)(g));
+      const bForHash = numBytesForHash(srp_B);
+      const gX = (0, Helpers_1.modExp)((0, big_integer_1.default)(g), x, p);
+      const k = (0, Helpers_1.readBigIntFromBuffer)(await (0, Helpers_1.sha256)(Buffer.concat([pForHash, gForHash])), false);
+      const kgX = (0, Helpers_1.bigIntMod)(k.multiply(gX), p);
+      const generateAndCheckRandom = async () => {
+        const randomSize = 256;
+        while (true) {
+          const random = (0, Helpers_1.generateRandomBytes)(randomSize);
+          const a2 = (0, Helpers_1.readBigIntFromBuffer)(random, false);
+          const A = (0, Helpers_1.modExp)((0, big_integer_1.default)(g), a2, p);
+          if (isGoodModExpFirst(A, p)) {
+            const aForHash2 = bigNumForHash(A);
+            const u2 = (0, Helpers_1.readBigIntFromBuffer)(await (0, Helpers_1.sha256)(Buffer.concat([aForHash2, bForHash])), false);
+            if (u2.greater((0, big_integer_1.default)(0))) {
+              return {
+                a: a2,
+                aForHash: aForHash2,
+                u: u2
+              };
+            }
+          }
+        }
+      };
+      const { a, aForHash, u } = await generateAndCheckRandom();
+      const gB = (0, Helpers_1.bigIntMod)(B.subtract(kgX), p);
+      if (!isGoodModExpFirst(gB, p)) {
+        throw new Error("bad gB");
+      }
+      const ux = u.multiply(x);
+      const aUx = a.add(ux);
+      const S = (0, Helpers_1.modExp)(gB, aUx, p);
+      const [K, pSha, gSha, salt1Sha, salt2Sha] = await Promise.all([
+        (0, Helpers_1.sha256)(bigNumForHash(S)),
+        (0, Helpers_1.sha256)(pForHash),
+        (0, Helpers_1.sha256)(gForHash),
+        (0, Helpers_1.sha256)(algo.salt1),
+        (0, Helpers_1.sha256)(algo.salt2)
+      ]);
+      const M1 = await (0, Helpers_1.sha256)(Buffer.concat([
+        xor(pSha, gSha),
+        salt1Sha,
+        salt2Sha,
+        aForHash,
+        bForHash,
+        K
+      ]));
+      return new tl_1.Api.InputCheckPasswordSRP({
+        srpId,
+        A: Buffer.from(aForHash),
+        M1
+      });
+    }
   }
 });
 
@@ -31396,6 +29680,232 @@ var require_bots = __commonJS({
       }));
       return new inlineResults_1.InlineResults(client, result, entity ? peer : void 0);
     }
+  }
+});
+
+// node_modules/telegram/tl/custom/button.js
+var require_button = __commonJS({
+  "node_modules/telegram/tl/custom/button.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.Button = void 0;
+    var api_1 = require_api();
+    var __1 = require_telegram();
+    var Helpers_1 = require_Helpers();
+    var inspect_1 = require_inspect();
+    var Button = class {
+      [inspect_1.inspect.custom]() {
+        return (0, Helpers_1.betterConsoleLog)(this);
+      }
+      constructor(button, resize, singleUse, selective) {
+        this.button = button;
+        this.resize = resize;
+        this.singleUse = singleUse;
+        this.selective = selective;
+      }
+      static _isInline(button) {
+        return button instanceof api_1.Api.KeyboardButtonCallback || button instanceof api_1.Api.KeyboardButtonSwitchInline || button instanceof api_1.Api.KeyboardButtonUrl || button instanceof api_1.Api.KeyboardButtonUrlAuth || button instanceof api_1.Api.InputKeyboardButtonUrlAuth;
+      }
+      static inline(text, data) {
+        if (!data) {
+          data = Buffer.from(text, "utf-8");
+        }
+        if (data.length > 64) {
+          throw new Error("Too many bytes for the data");
+        }
+        return new api_1.Api.KeyboardButtonCallback({
+          text,
+          data
+        });
+      }
+      static switchInline(text, query = "", samePeer = false) {
+        return new api_1.Api.KeyboardButtonSwitchInline({
+          text,
+          query,
+          samePeer
+        });
+      }
+      static url(text, url) {
+        return new api_1.Api.KeyboardButtonUrl({
+          text,
+          url: url || text
+        });
+      }
+      static auth(text, url, bot, writeAccess, fwdText) {
+        return new api_1.Api.InputKeyboardButtonUrlAuth({
+          text,
+          url: url || text,
+          bot: __1.utils.getInputUser(bot || new api_1.Api.InputUserSelf()),
+          requestWriteAccess: writeAccess,
+          fwdText
+        });
+      }
+      static text(text, resize, singleUse, selective) {
+        return new this(new api_1.Api.KeyboardButton({ text }), resize, singleUse, selective);
+      }
+      static requestLocation(text, resize, singleUse, selective) {
+        return new this(new api_1.Api.KeyboardButtonRequestGeoLocation({ text }), resize, singleUse, selective);
+      }
+      static requestPhone(text, resize, singleUse, selective) {
+        return new this(new api_1.Api.KeyboardButtonRequestPhone({ text }), resize, singleUse, selective);
+      }
+      static requestPoll(text, resize, singleUse, selective) {
+        return new this(new api_1.Api.KeyboardButtonRequestPoll({ text }), resize, singleUse, selective);
+      }
+      static clear() {
+        return new api_1.Api.ReplyKeyboardHide({});
+      }
+      static forceReply() {
+        return new api_1.Api.ReplyKeyboardForceReply({});
+      }
+    };
+    exports2.Button = Button;
+  }
+});
+
+// node_modules/telegram/tl/custom/messageButton.js
+var require_messageButton = __commonJS({
+  "node_modules/telegram/tl/custom/messageButton.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.MessageButton = void 0;
+    var api_1 = require_api();
+    var button_1 = require_button();
+    var Helpers_1 = require_Helpers();
+    var Password_1 = require_Password();
+    var inspect_1 = require_inspect();
+    var MessageButton = class {
+      [inspect_1.inspect.custom]() {
+        return (0, Helpers_1.betterConsoleLog)(this);
+      }
+      constructor(client, original, chat, bot, msgId) {
+        this.button = original;
+        this._bot = bot;
+        this._chat = chat;
+        this._msgId = msgId;
+        this._client = client;
+      }
+      get client() {
+        return this._client;
+      }
+      get text() {
+        return !(this.button instanceof button_1.Button) ? this.button.text : "";
+      }
+      get data() {
+        if (this.button instanceof api_1.Api.KeyboardButtonCallback) {
+          return this.button.data;
+        }
+      }
+      get inlineQuery() {
+        if (this.button instanceof api_1.Api.KeyboardButtonSwitchInline) {
+          return this.button.query;
+        }
+      }
+      get url() {
+        if (this.button instanceof api_1.Api.KeyboardButtonUrl) {
+          return this.button.url;
+        }
+      }
+      /**
+           * Emulates the behaviour of clicking this button.
+      
+           If it's a normal `KeyboardButton` with text, a message will be
+           sent, and the sent `Message <Message>` returned.
+      
+           If it's an inline `KeyboardButtonCallback` with text and data,
+           it will be "clicked" and the `BotCallbackAnswer` returned.
+      
+           If it's an inline `KeyboardButtonSwitchInline` button, the
+           `StartBot` will be invoked and the resulting updates
+           returned.
+      
+           If it's a `KeyboardButtonUrl`, the URL of the button will
+           be returned.
+      
+           If it's a `KeyboardButtonRequestPhone`, you must indicate that you
+           want to ``sharePhone=True`` in order to share it. Sharing it is not a
+           default because it is a privacy concern and could happen accidentally.
+      
+           You may also use ``sharePhone=phone`` to share a specific number, in
+           which case either `str` or `InputMediaContact` should be used.
+      
+           If it's a `KeyboardButtonRequestGeoLocation`, you must pass a
+           tuple in ``shareGeo=[longitude, latitude]``. Note that Telegram seems
+           to have some heuristics to determine impossible locations, so changing
+           this value a lot quickly may not work as expected. You may also pass a
+           `InputGeoPoint` if you find the order confusing.
+           */
+      async click({ sharePhone = false, shareGeo = [0, 0], password }) {
+        if (this.button instanceof api_1.Api.KeyboardButton) {
+          return this._client.sendMessage(this._chat, {
+            message: this.button.text,
+            parseMode: void 0
+          });
+        } else if (this.button instanceof api_1.Api.KeyboardButtonCallback) {
+          let encryptedPassword;
+          if (password != void 0) {
+            const pwd = await this.client.invoke(new api_1.Api.account.GetPassword());
+            encryptedPassword = await (0, Password_1.computeCheck)(pwd, password);
+          }
+          const request = new api_1.Api.messages.GetBotCallbackAnswer({
+            peer: this._chat,
+            msgId: this._msgId,
+            data: this.button.data,
+            password: encryptedPassword
+          });
+          try {
+            return await this._client.invoke(request);
+          } catch (e) {
+            if (e.errorMessage == "BOT_RESPONSE_TIMEOUT") {
+              return null;
+            }
+            throw e;
+          }
+        } else if (this.button instanceof api_1.Api.KeyboardButtonSwitchInline) {
+          return this._client.invoke(new api_1.Api.messages.StartBot({
+            bot: this._bot,
+            peer: this._chat,
+            startParam: this.button.query
+          }));
+        } else if (this.button instanceof api_1.Api.KeyboardButtonUrl) {
+          return this.button.url;
+        } else if (this.button instanceof api_1.Api.KeyboardButtonGame) {
+          const request = new api_1.Api.messages.GetBotCallbackAnswer({
+            peer: this._chat,
+            msgId: this._msgId,
+            game: true
+          });
+          try {
+            return await this._client.invoke(request);
+          } catch (e) {
+            if (e.errorMessage == "BOT_RESPONSE_TIMEOUT") {
+              return null;
+            }
+            throw e;
+          }
+        } else if (this.button instanceof api_1.Api.KeyboardButtonRequestPhone) {
+          if (!sharePhone) {
+            throw new Error("cannot click on phone buttons unless sharePhone=true");
+          }
+          if (sharePhone == true || typeof sharePhone == "string") {
+            const me = await this._client.getMe();
+            sharePhone = new api_1.Api.InputMediaContact({
+              phoneNumber: (sharePhone == true ? me.phone : sharePhone) || "",
+              firstName: me.firstName || "",
+              lastName: me.lastName || "",
+              vcard: ""
+            });
+          }
+          throw new Error("Not supported for now");
+        } else if (this.button instanceof api_1.Api.InputWebFileGeoPointLocation) {
+          if (!shareGeo) {
+            throw new Error("cannot click on geo buttons unless shareGeo=[longitude, latitude]");
+          }
+          throw new Error("Not supported for now");
+        }
+      }
+    };
+    exports2.MessageButton = MessageButton;
   }
 });
 
@@ -32145,6 +30655,419 @@ var require_downloads = __commonJS({
   }
 });
 
+// node_modules/telegram/client/users.js
+var require_users = __commonJS({
+  "node_modules/telegram/client/users.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.invoke = invoke;
+    exports2.getMe = getMe;
+    exports2.isBot = isBot;
+    exports2.isUserAuthorized = isUserAuthorized;
+    exports2.getEntity = getEntity;
+    exports2.getInputEntity = getInputEntity;
+    exports2._getEntityFromString = _getEntityFromString;
+    exports2.getPeerId = getPeerId;
+    exports2._getPeer = _getPeer;
+    exports2._getInputDialog = _getInputDialog;
+    exports2._getInputNotify = _getInputNotify;
+    exports2._selfId = _selfId;
+    var tl_1 = require_tl();
+    var Utils_1 = require_Utils();
+    var Helpers_1 = require_Helpers();
+    var __1 = require_telegram();
+    var big_integer_1 = __importDefault2(require_BigInteger());
+    var Logger_1 = require_Logger();
+    var RequestState_1 = require_RequestState();
+    async function invoke(client, request, dcId, otherSender) {
+      if (request.classType !== "request") {
+        throw new Error("You can only invoke MTProtoRequests");
+      }
+      let sender2 = client._sender;
+      if (dcId) {
+        sender2 = await client.getSender(dcId);
+      }
+      if (otherSender != void 0) {
+        sender2 = otherSender;
+      }
+      if (sender2 == void 0) {
+        throw new Error("Cannot send requests while disconnected. You need to call .connect()");
+      }
+      if (sender2.userDisconnected) {
+        throw new Error("Cannot send requests while disconnected. Please reconnect.");
+      }
+      await client._connectedDeferred.promise;
+      await request.resolve(client, __1.utils);
+      client._lastRequest = (/* @__PURE__ */ new Date()).getTime();
+      const state2 = new RequestState_1.RequestState(request);
+      let attempt = 0;
+      for (attempt = 0; attempt < client._requestRetries; attempt++) {
+        sender2.addStateToQueue(state2);
+        try {
+          const result = await state2.promise;
+          state2.finished.resolve();
+          client.session.processEntities(result);
+          client._entityCache.add(result);
+          return result;
+        } catch (e) {
+          if (e instanceof __1.errors.ServerError || e.errorMessage === "RPC_CALL_FAIL" || e.errorMessage === "RPC_MCGET_FAIL") {
+            client._log.warn(`Telegram is having internal issues ${e.constructor.name}`);
+            await (0, Helpers_1.sleep)(2e3);
+          } else if (e instanceof __1.errors.FloodWaitError || e instanceof __1.errors.FloodTestPhoneWaitError) {
+            if (e.seconds <= client.floodSleepThreshold) {
+              client._log.info(`Sleeping for ${e.seconds}s on flood wait (Caused by ${request.className})`);
+              await (0, Helpers_1.sleep)(e.seconds * 1e3);
+            } else {
+              state2.finished.resolve();
+              throw e;
+            }
+          } else if (e instanceof __1.errors.PhoneMigrateError || e instanceof __1.errors.NetworkMigrateError || e instanceof __1.errors.UserMigrateError) {
+            client._log.info(`Phone migrated to ${e.newDc}`);
+            const shouldRaise = e instanceof __1.errors.PhoneMigrateError || e instanceof __1.errors.NetworkMigrateError;
+            if (shouldRaise && await client.isUserAuthorized()) {
+              state2.finished.resolve();
+              throw e;
+            }
+            await client._switchDC(e.newDc);
+            sender2 = dcId === void 0 ? client._sender : await client.getSender(dcId);
+          } else if (e instanceof __1.errors.MsgWaitError) {
+            await state2.isReady();
+            state2.after = void 0;
+          } else if (e.message === "CONNECTION_NOT_INITED") {
+            await client.disconnect();
+            await (0, Helpers_1.sleep)(2e3);
+            await client.connect();
+          } else {
+            state2.finished.resolve();
+            throw e;
+          }
+        }
+        state2.resetPromise();
+      }
+      throw new Error(`Request was unsuccessful ${attempt} time(s)`);
+    }
+    async function getMe(client, inputPeer) {
+      if (inputPeer && client._selfInputPeer) {
+        return client._selfInputPeer;
+      }
+      const me = (await client.invoke(new tl_1.Api.users.GetUsers({ id: [new tl_1.Api.InputUserSelf()] })))[0];
+      client._bot = me.bot;
+      if (!client._selfInputPeer) {
+        client._selfInputPeer = __1.utils.getInputPeer(me, false);
+      }
+      return inputPeer ? client._selfInputPeer : me;
+    }
+    async function isBot(client) {
+      if (client._bot === void 0) {
+        const me = await client.getMe();
+        if (me) {
+          return !(me instanceof tl_1.Api.InputPeerUser) ? me.bot : void 0;
+        }
+      }
+      return client._bot;
+    }
+    async function isUserAuthorized(client) {
+      try {
+        await client.invoke(new tl_1.Api.updates.GetState());
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+    async function getEntity(client, entity) {
+      const single = !(0, Helpers_1.isArrayLike)(entity);
+      let entityArray = [];
+      if ((0, Helpers_1.isArrayLike)(entity)) {
+        entityArray = entity;
+      } else {
+        entityArray.push(entity);
+      }
+      const inputs = [];
+      for (const x of entityArray) {
+        if (typeof x === "string") {
+          const valid = (0, Utils_1.parseID)(x);
+          if (valid) {
+            inputs.push(await client.getInputEntity(valid));
+          } else {
+            inputs.push(x);
+          }
+        } else {
+          inputs.push(await client.getInputEntity(x));
+        }
+      }
+      const lists = /* @__PURE__ */ new Map([
+        [Helpers_1._EntityType.USER, []],
+        [Helpers_1._EntityType.CHAT, []],
+        [Helpers_1._EntityType.CHANNEL, []]
+      ]);
+      for (const x of inputs) {
+        try {
+          lists.get((0, Helpers_1._entityType)(x)).push(x);
+        } catch (e) {
+        }
+      }
+      let users = lists.get(Helpers_1._EntityType.USER);
+      let chats = lists.get(Helpers_1._EntityType.CHAT);
+      let channels = lists.get(Helpers_1._EntityType.CHANNEL);
+      if (users.length) {
+        users = await client.invoke(new tl_1.Api.users.GetUsers({
+          id: users
+        }));
+      }
+      if (chats.length) {
+        const chatIds = chats.map((x) => x.chatId);
+        chats = (await client.invoke(new tl_1.Api.messages.GetChats({ id: chatIds }))).chats;
+      }
+      if (channels.length) {
+        channels = (await client.invoke(new tl_1.Api.channels.GetChannels({ id: channels }))).chats;
+      }
+      const idEntity = /* @__PURE__ */ new Map();
+      for (const user of users) {
+        idEntity.set((0, Utils_1.getPeerId)(user), user);
+      }
+      for (const channel of channels) {
+        idEntity.set((0, Utils_1.getPeerId)(channel), channel);
+      }
+      for (const chat of chats) {
+        idEntity.set((0, Utils_1.getPeerId)(chat), chat);
+      }
+      const result = [];
+      for (const x of inputs) {
+        if (typeof x === "string") {
+          result.push(await _getEntityFromString(client, x));
+        } else if (!(x instanceof tl_1.Api.InputPeerSelf)) {
+          result.push(idEntity.get((0, Utils_1.getPeerId)(x)));
+        } else {
+          for (const [key, u] of idEntity.entries()) {
+            if (u instanceof tl_1.Api.User && u.self) {
+              result.push(u);
+              break;
+            }
+          }
+        }
+      }
+      return single ? result[0] : result;
+    }
+    async function getInputEntity(client, peer) {
+      try {
+        return __1.utils.getInputPeer(peer);
+      } catch (e) {
+      }
+      try {
+        if (typeof peer == "string") {
+          const valid = (0, Utils_1.parseID)(peer);
+          if (valid) {
+            const res = client._entityCache.get(peer);
+            if (res) {
+              return res;
+            }
+          }
+        }
+        if (typeof peer === "number" || typeof peer === "bigint" || big_integer_1.default.isInstance(peer)) {
+          const res = client._entityCache.get(peer.toString());
+          if (res) {
+            return res;
+          }
+        }
+        if (typeof peer == "object" && !big_integer_1.default.isInstance(peer) && peer.SUBCLASS_OF_ID === 47470215) {
+          const res = client._entityCache.get(__1.utils.getPeerId(peer));
+          if (res) {
+            return res;
+          }
+        }
+      } catch (e) {
+      }
+      if (typeof peer == "string") {
+        if (["me", "this", "self"].includes(peer)) {
+          return new tl_1.Api.InputPeerSelf();
+        }
+      }
+      try {
+        if (peer != void 0) {
+          return client.session.getInputEntity(peer);
+        }
+      } catch (e) {
+      }
+      if (typeof peer === "string") {
+        return __1.utils.getInputPeer(await _getEntityFromString(client, peer));
+      }
+      if (typeof peer === "number") {
+        peer = (0, Helpers_1.returnBigInt)(peer);
+      }
+      peer = __1.utils.getPeer(peer);
+      if (peer instanceof tl_1.Api.PeerUser) {
+        const users = await client.invoke(new tl_1.Api.users.GetUsers({
+          id: [
+            new tl_1.Api.InputUser({
+              userId: peer.userId,
+              accessHash: big_integer_1.default.zero
+            })
+          ]
+        }));
+        if (users.length && !(users[0] instanceof tl_1.Api.UserEmpty)) {
+          return __1.utils.getInputPeer(users[0]);
+        }
+      } else if (peer instanceof tl_1.Api.PeerChat) {
+        return new tl_1.Api.InputPeerChat({
+          chatId: peer.chatId
+        });
+      } else if (peer instanceof tl_1.Api.PeerChannel) {
+        try {
+          const channels = await client.invoke(new tl_1.Api.channels.GetChannels({
+            id: [
+              new tl_1.Api.InputChannel({
+                channelId: peer.channelId,
+                accessHash: big_integer_1.default.zero
+              })
+            ]
+          }));
+          return __1.utils.getInputPeer(channels.chats[0]);
+        } catch (e) {
+          if (client._errorHandler) {
+            await client._errorHandler(e);
+          }
+          if (client._log.canSend(Logger_1.LogLevel.ERROR)) {
+            console.error(e);
+          }
+        }
+      }
+      throw new Error(`Could not find the input entity for ${JSON.stringify(peer)}.
+         Please read https://docs.telethon.dev/en/stable/concepts/entities.html to find out more details.`);
+    }
+    async function _getEntityFromString(client, string) {
+      const phone = __1.utils.parsePhone(string);
+      if (phone) {
+        try {
+          const result = await client.invoke(new tl_1.Api.contacts.GetContacts({
+            hash: big_integer_1.default.zero
+          }));
+          if (!(result instanceof tl_1.Api.contacts.ContactsNotModified)) {
+            for (const user of result.users) {
+              if (user instanceof tl_1.Api.User && user.phone === phone) {
+                return user;
+              }
+            }
+          }
+        } catch (e) {
+          if (e.errorMessage === "BOT_METHOD_INVALID") {
+            throw new Error("Cannot get entity by phone number as a bot (try using integer IDs, not strings)");
+          }
+          throw e;
+        }
+      }
+      const id = __1.utils.parseID(string);
+      if (id != void 0) {
+        return getInputEntity(client, id);
+      } else if (["me", "this"].includes(string.toLowerCase())) {
+        return client.getMe();
+      } else {
+        const { username, isInvite } = __1.utils.parseUsername(string);
+        if (isInvite) {
+          const invite = await client.invoke(new tl_1.Api.messages.CheckChatInvite({
+            hash: username
+          }));
+          if (invite instanceof tl_1.Api.ChatInvite) {
+            throw new Error("Cannot get entity from a channel (or group) that you are not part of. Join the group and retry");
+          } else if (invite instanceof tl_1.Api.ChatInviteAlready) {
+            return invite.chat;
+          }
+        } else if (username) {
+          try {
+            const result = await client.invoke(new tl_1.Api.contacts.ResolveUsername({ username }));
+            const pid = __1.utils.getPeerId(result.peer, false);
+            if (result.peer instanceof tl_1.Api.PeerUser) {
+              for (const x of result.users) {
+                if ((0, Helpers_1.returnBigInt)(x.id).equals((0, Helpers_1.returnBigInt)(pid))) {
+                  return x;
+                }
+              }
+            } else {
+              for (const x of result.chats) {
+                if ((0, Helpers_1.returnBigInt)(x.id).equals((0, Helpers_1.returnBigInt)(pid))) {
+                  return x;
+                }
+              }
+            }
+          } catch (e) {
+            if (e.errorMessage === "USERNAME_NOT_OCCUPIED") {
+              throw new Error(`No user has "${username}" as username`);
+            }
+            throw e;
+          }
+        }
+      }
+      throw new Error(`Cannot find any entity corresponding to "${string}"`);
+    }
+    async function getPeerId(client, peer, addMark = true) {
+      if (typeof peer == "string") {
+        const valid = (0, Utils_1.parseID)(peer);
+        if (valid) {
+          return __1.utils.getPeerId(peer, addMark);
+        } else {
+          peer = await client.getInputEntity(peer);
+        }
+      }
+      if (typeof peer == "number" || typeof peer == "bigint" || big_integer_1.default.isInstance(peer)) {
+        return __1.utils.getPeerId(peer, addMark);
+      }
+      if (peer.SUBCLASS_OF_ID == 47470215 || peer.SUBCLASS_OF_ID == 3374092470) {
+        peer = await client.getInputEntity(peer);
+      }
+      if (peer instanceof tl_1.Api.InputPeerSelf) {
+        peer = await client.getMe(true);
+      }
+      return __1.utils.getPeerId(peer, addMark);
+    }
+    async function _getPeer(client, peer) {
+      if (!peer) {
+        return void 0;
+      }
+      const [i, cls] = __1.utils.resolveId((0, Helpers_1.returnBigInt)(await client.getPeerId(peer)));
+      return new cls({
+        userId: i,
+        channelId: i,
+        chatId: i
+      });
+    }
+    async function _getInputDialog(client, dialog) {
+      try {
+        if (dialog.SUBCLASS_OF_ID == 2719782805) {
+          dialog.peer = await client.getInputEntity(dialog.peer);
+          return dialog;
+        } else if (dialog.SUBCLASS_OF_ID == 3374092470) {
+          return new tl_1.Api.InputDialogPeer({
+            peer: dialog
+          });
+        }
+      } catch (e) {
+      }
+      return new tl_1.Api.InputDialogPeer({
+        peer: dialog
+      });
+    }
+    async function _getInputNotify(client, notify2) {
+      try {
+        if (notify2.SUBCLASS_OF_ID == 1486362133) {
+          if (notify2 instanceof tl_1.Api.InputNotifyPeer) {
+            notify2.peer = await client.getInputEntity(notify2.peer);
+          }
+          return notify2;
+        }
+      } catch (e) {
+      }
+      return new tl_1.Api.InputNotifyPeer({
+        peer: await client.getInputEntity(notify2)
+      });
+    }
+    function _selfId(client) {
+      return client._selfInputPeer ? client._selfInputPeer.userId : void 0;
+    }
+  }
+});
+
 // node_modules/telegram/client/uploads.js
 var require_uploads = __commonJS({
   "node_modules/telegram/client/uploads.js"(exports2) {
@@ -32643,7 +31566,7 @@ var require_messages2 = __commonJS({
     exports2._IDsIter = exports2._MessagesIter = void 0;
     exports2.iterMessages = iterMessages;
     exports2.getMessages = getMessages;
-    exports2.sendMessage = sendMessage;
+    exports2.sendMessage = sendMessage2;
     exports2.forwardMessages = forwardMessages;
     exports2.editMessage = editMessage;
     exports2.deleteMessages = deleteMessages;
@@ -33041,7 +31964,7 @@ var require_messages2 = __commonJS({
       }
       return await it.collect();
     }
-    async function sendMessage(client, entity, { message, replyTo, attributes, parseMode, formattingEntities, linkPreview = true, file, thumb, forceDocument, clearDraft, buttons, silent, supportStreaming, schedule, noforwards, commentTo, topMsgId } = {}) {
+    async function sendMessage2(client, entity, { message, replyTo, attributes, parseMode, formattingEntities, linkPreview = true, file, thumb, forceDocument, clearDraft, buttons, silent, supportStreaming, schedule, noforwards, commentTo, topMsgId } = {}) {
       if (file) {
         return client.sendFile(entity, {
           file,
@@ -33355,190 +32278,6 @@ var require_messages2 = __commonJS({
         replyTo: relevantMessage.id
       };
     }
-  }
-});
-
-// node_modules/telegram/tl/custom/index.js
-var require_custom = __commonJS({
-  "node_modules/telegram/tl/custom/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ChatGetter = void 0;
-    var chatGetter_1 = require_chatGetter();
-    Object.defineProperty(exports2, "ChatGetter", { enumerable: true, get: function() {
-      return chatGetter_1.ChatGetter;
-    } });
-  }
-});
-
-// node_modules/telegram/events/common.js
-var require_common3 = __commonJS({
-  "node_modules/telegram/events/common.js"(exports2) {
-    "use strict";
-    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
-      return mod && mod.__esModule ? mod : { "default": mod };
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.EventCommonSender = exports2.EventCommon = exports2.EventBuilder = void 0;
-    exports2._intoIdSet = _intoIdSet;
-    var tl_1 = require_tl();
-    var custom_1 = require_custom();
-    var Helpers_1 = require_Helpers();
-    var __1 = require_telegram();
-    var senderGetter_1 = require_senderGetter();
-    var big_integer_1 = __importDefault2(require_BigInteger());
-    var Utils_1 = require_Utils();
-    async function _intoIdSet(client, chats) {
-      if (chats == void 0) {
-        return void 0;
-      }
-      if (!(0, Helpers_1.isArrayLike)(chats)) {
-        chats = [chats];
-      }
-      const result = /* @__PURE__ */ new Set();
-      for (let chat of chats) {
-        if (typeof chat == "number" || typeof chat == "bigint" || typeof chat == "string" && (0, Utils_1.parseID)(chat) || big_integer_1.default.isInstance(chat)) {
-          chat = (0, Helpers_1.returnBigInt)(chat);
-          if (chat.lesser(0)) {
-            result.add(chat.toString());
-          } else {
-            result.add(__1.utils.getPeerId(new tl_1.Api.PeerUser({
-              userId: chat
-            })));
-            result.add(__1.utils.getPeerId(new tl_1.Api.PeerChat({
-              chatId: chat
-            })));
-            result.add(__1.utils.getPeerId(new tl_1.Api.PeerChannel({
-              channelId: chat
-            })));
-          }
-        } else if (typeof chat == "object" && chat.SUBCLASS_OF_ID == 47470215) {
-          result.add(__1.utils.getPeerId(chat));
-        } else {
-          chat = await client.getInputEntity(chat);
-          if (chat instanceof tl_1.Api.InputPeerSelf) {
-            chat = await client.getMe(true);
-          }
-          result.add(__1.utils.getPeerId(chat));
-        }
-      }
-      return Array.from(result);
-    }
-    var EventBuilder = class {
-      constructor(eventParams) {
-        var _a;
-        this.chats = (_a = eventParams.chats) === null || _a === void 0 ? void 0 : _a.map((x) => x.toString());
-        this.blacklistChats = eventParams.blacklistChats || false;
-        this.resolved = false;
-        this.func = eventParams.func;
-      }
-      build(update, callback, selfId) {
-        if (update)
-          return update;
-      }
-      async resolve(client) {
-        if (this.resolved) {
-          return;
-        }
-        await this._resolve(client);
-        this.resolved = true;
-      }
-      async _resolve(client) {
-        this.chats = await _intoIdSet(client, this.chats);
-      }
-      filter(event) {
-        if (!this.resolved) {
-          return;
-        }
-        if (this.chats != void 0) {
-          if (event.chatId == void 0) {
-            return;
-          }
-          const inside = this.chats.includes(event.chatId.toString());
-          if (inside == this.blacklistChats) {
-            return;
-          }
-        }
-        if (this.func && !this.func(event)) {
-          return;
-        }
-        return event;
-      }
-    };
-    exports2.EventBuilder = EventBuilder;
-    var EventCommon = class extends custom_1.ChatGetter {
-      constructor({ chatPeer = void 0, msgId = void 0, broadcast = void 0 }) {
-        super();
-        this._eventName = "Event";
-        custom_1.ChatGetter.initChatClass(this, { chatPeer, broadcast });
-        this._entities = /* @__PURE__ */ new Map();
-        this._client = void 0;
-        this._messageId = msgId;
-      }
-      _setClient(client) {
-        this._client = client;
-      }
-      get client() {
-        return this._client;
-      }
-    };
-    exports2.EventCommon = EventCommon;
-    var EventCommonSender = class extends senderGetter_1.SenderGetter {
-      constructor({ chatPeer = void 0, msgId = void 0, broadcast = void 0 }) {
-        super();
-        this._eventName = "Event";
-        custom_1.ChatGetter.initChatClass(this, { chatPeer, broadcast });
-        senderGetter_1.SenderGetter.initChatClass(this, { chatPeer, broadcast });
-        this._entities = /* @__PURE__ */ new Map();
-        this._client = void 0;
-        this._messageId = msgId;
-      }
-      _setClient(client) {
-        this._client = client;
-      }
-      get client() {
-        return this._client;
-      }
-    };
-    exports2.EventCommonSender = EventCommonSender;
-  }
-});
-
-// node_modules/telegram/events/Raw.js
-var require_Raw = __commonJS({
-  "node_modules/telegram/events/Raw.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.Raw = void 0;
-    var common_1 = require_common3();
-    var Raw = class extends common_1.EventBuilder {
-      constructor(params) {
-        super({ func: params.func });
-        this.types = params.types;
-      }
-      async resolve(client) {
-        this.resolved = true;
-      }
-      build(update) {
-        return update;
-      }
-      filter(event) {
-        if (this.types) {
-          let correct = false;
-          for (const type of this.types) {
-            if (event instanceof type) {
-              correct = true;
-              break;
-            }
-          }
-          if (!correct) {
-            return;
-          }
-        }
-        return super.filter(event);
-      }
-    };
-    exports2.Raw = Raw;
   }
 });
 
@@ -34051,14 +32790,14 @@ var require_chats = __commonJS({
       const user = await client.getInputEntity(participant);
       let resp;
       let request;
-      const type = __1.helpers._entityType(peer);
-      if (type === __1.helpers._EntityType.CHAT) {
+      const type2 = __1.helpers._entityType(peer);
+      if (type2 === __1.helpers._EntityType.CHAT) {
         request = new tl_1.Api.messages.DeleteChatUser({
           chatId: (0, Helpers_1.returnBigInt)((0, Utils_1.getPeerId)(entity)),
           userId: (0, Helpers_1.returnBigInt)((0, Utils_1.getPeerId)(participant))
         });
         resp = await client.invoke(request);
-      } else if (type === __1.helpers._EntityType.CHANNEL) {
+      } else if (type2 === __1.helpers._EntityType.CHANNEL) {
         if (user instanceof tl_1.Api.InputPeerSelf) {
           request = new tl_1.Api.channels.LeaveChannel({
             channel: peer
@@ -34405,179 +33144,6 @@ var require_fa = __commonJS({
   }
 });
 
-// node_modules/telegram/events/NewMessage.js
-var require_NewMessage = __commonJS({
-  "node_modules/telegram/events/NewMessage.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.NewMessageEvent = exports2.NewMessage = void 0;
-    var common_1 = require_common3();
-    var tl_1 = require_tl();
-    var Logger_1 = require_Logger();
-    var NewMessage2 = class extends common_1.EventBuilder {
-      constructor(newMessageParams = {}) {
-        let { chats, func, incoming, outgoing, fromUsers, forwards, pattern, blacklistChats = false } = newMessageParams;
-        if (incoming && outgoing) {
-          incoming = outgoing = void 0;
-        } else if (incoming != void 0 && outgoing == void 0) {
-          outgoing = !incoming;
-        } else if (outgoing != void 0 && incoming == void 0) {
-          incoming = !outgoing;
-        } else if (outgoing == false && incoming == false) {
-          throw new Error("Don't create an event handler if you don't want neither incoming nor outgoing!");
-        }
-        super({ chats, blacklistChats, func });
-        this.incoming = incoming;
-        this.outgoing = outgoing;
-        this.fromUsers = fromUsers;
-        this.forwards = forwards;
-        this.pattern = pattern;
-        this._noCheck = [
-          incoming,
-          outgoing,
-          chats,
-          pattern,
-          fromUsers,
-          forwards,
-          func
-        ].every((v) => v == void 0);
-      }
-      async _resolve(client) {
-        await super._resolve(client);
-        this.fromUsers = await (0, common_1._intoIdSet)(client, this.fromUsers);
-      }
-      build(update, callback, selfId) {
-        if (update instanceof tl_1.Api.UpdateNewMessage || update instanceof tl_1.Api.UpdateNewChannelMessage) {
-          if (!(update.message instanceof tl_1.Api.Message)) {
-            return void 0;
-          }
-          const event = new NewMessageEvent(update.message, update);
-          this.addAttributes(event);
-          return event;
-        } else if (update instanceof tl_1.Api.UpdateShortMessage) {
-          return new NewMessageEvent(new tl_1.Api.Message({
-            out: update.out,
-            mentioned: update.mentioned,
-            mediaUnread: update.mediaUnread,
-            silent: update.silent,
-            id: update.id,
-            peerId: new tl_1.Api.PeerUser({ userId: update.userId }),
-            fromId: new tl_1.Api.PeerUser({
-              userId: update.out ? selfId : update.userId
-            }),
-            message: update.message,
-            date: update.date,
-            fwdFrom: update.fwdFrom,
-            viaBotId: update.viaBotId,
-            replyTo: update.replyTo,
-            entities: update.entities,
-            ttlPeriod: update.ttlPeriod
-          }), update);
-        } else if (update instanceof tl_1.Api.UpdateShortChatMessage) {
-          return new NewMessageEvent(new tl_1.Api.Message({
-            out: update.out,
-            mentioned: update.mentioned,
-            mediaUnread: update.mediaUnread,
-            silent: update.silent,
-            id: update.id,
-            peerId: new tl_1.Api.PeerChat({ chatId: update.chatId }),
-            fromId: new tl_1.Api.PeerUser({
-              userId: update.out ? selfId : update.fromId
-            }),
-            message: update.message,
-            date: update.date,
-            fwdFrom: update.fwdFrom,
-            viaBotId: update.viaBotId,
-            replyTo: update.replyTo,
-            entities: update.entities,
-            ttlPeriod: update.ttlPeriod
-          }), update);
-        }
-      }
-      filter(event) {
-        var _a;
-        if (this._noCheck) {
-          return event;
-        }
-        if (this.incoming && event.message.out) {
-          return;
-        }
-        if (this.outgoing && !event.message.out) {
-          return;
-        }
-        if (this.forwards != void 0) {
-          if (this.forwards != !!event.message.fwdFrom) {
-            return;
-          }
-        }
-        if (this.fromUsers != void 0) {
-          if (!event.message.senderId || !this.fromUsers.includes(event.message.senderId.toString())) {
-            return;
-          }
-        }
-        if (this.pattern) {
-          const match = (_a = event.message.message) === null || _a === void 0 ? void 0 : _a.match(this.pattern);
-          if (!match) {
-            return;
-          }
-          event.message.patternMatch = match;
-        }
-        return super.filter(event);
-      }
-      addAttributes(update) {
-      }
-    };
-    exports2.NewMessage = NewMessage2;
-    var NewMessageEvent = class extends common_1.EventCommon {
-      constructor(message, originalUpdate) {
-        super({
-          msgId: message.id,
-          chatPeer: message.peerId,
-          broadcast: message.post
-        });
-        this.originalUpdate = originalUpdate;
-        this.message = message;
-      }
-      _setClient(client) {
-        super._setClient(client);
-        const m = this.message;
-        try {
-          m._finishInit(client, this.originalUpdate._entities || /* @__PURE__ */ new Map(), void 0);
-        } catch (e) {
-          client._log.error("Got error while trying to finish init message with id " + m.id);
-          if (client._errorHandler) {
-            client._errorHandler(e);
-          }
-          if (client._log.canSend(Logger_1.LogLevel.ERROR)) {
-            console.error(e);
-          }
-        }
-      }
-    };
-    exports2.NewMessageEvent = NewMessageEvent;
-  }
-});
-
-// node_modules/telegram/events/index.js
-var require_events = __commonJS({
-  "node_modules/telegram/events/index.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.NewMessageEvent = exports2.NewMessage = exports2.Raw = void 0;
-    var Raw_1 = require_Raw();
-    Object.defineProperty(exports2, "Raw", { enumerable: true, get: function() {
-      return Raw_1.Raw;
-    } });
-    var NewMessage_1 = require_NewMessage();
-    Object.defineProperty(exports2, "NewMessage", { enumerable: true, get: function() {
-      return NewMessage_1.NewMessage;
-    } });
-    Object.defineProperty(exports2, "NewMessageEvent", { enumerable: true, get: function() {
-      return NewMessage_1.NewMessageEvent;
-    } });
-  }
-});
-
 // node_modules/telegram/client/TelegramClient.js
 var require_TelegramClient = __commonJS({
   "node_modules/telegram/client/TelegramClient.js"(exports2) {
@@ -34633,7 +33199,7 @@ var require_TelegramClient = __commonJS({
     var Logger_1 = require_Logger();
     var inspect_1 = require_inspect();
     var platform_1 = require_platform();
-    var TelegramClient2 = class extends telegramBaseClient_1.TelegramBaseClient {
+    var TelegramClient3 = class extends telegramBaseClient_1.TelegramBaseClient {
       /**
        * @param session - a session to be used to save the connection and auth key to. This can be a custom session that inherits MemorySession.
        * @param apiId - The API ID you obtained from https://my.telegram.org.
@@ -35776,7 +34342,7 @@ var require_TelegramClient = __commonJS({
         return require_events();
       }
     };
-    exports2.TelegramClient = TelegramClient2;
+    exports2.TelegramClient = TelegramClient3;
   }
 });
 
@@ -35926,22 +34492,5998 @@ var require_telegram = __commonJS({
   }
 });
 
+// node_modules/telegram/tl/custom/chatGetter.js
+var require_chatGetter = __commonJS({
+  "node_modules/telegram/tl/custom/chatGetter.js"(exports2) {
+    "use strict";
+    var __asyncValues2 = exports2 && exports2.__asyncValues || function(o) {
+      if (!Symbol.asyncIterator) throw new TypeError("Symbol.asyncIterator is not defined.");
+      var m = o[Symbol.asyncIterator], i;
+      return m ? m.call(o) : (o = typeof __values === "function" ? __values(o) : o[Symbol.iterator](), i = {}, verb("next"), verb("throw"), verb("return"), i[Symbol.asyncIterator] = function() {
+        return this;
+      }, i);
+      function verb(n) {
+        i[n] = o[n] && function(v) {
+          return new Promise(function(resolve2, reject) {
+            v = o[n](v), settle(resolve2, reject, v.done, v.value);
+          });
+        };
+      }
+      function settle(resolve2, reject, d, v) {
+        Promise.resolve(v).then(function(v2) {
+          resolve2({ value: v2, done: d });
+        }, reject);
+      }
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.ChatGetter = void 0;
+    var __1 = require_telegram();
+    var api_1 = require_api();
+    var Helpers_1 = require_Helpers();
+    var inspect_1 = require_inspect();
+    var ChatGetter = class {
+      [inspect_1.inspect.custom]() {
+        return (0, Helpers_1.betterConsoleLog)(this);
+      }
+      static initChatClass(c, { chatPeer, inputChat, chat, broadcast }) {
+        c._chatPeer = chatPeer;
+        c._inputChat = inputChat;
+        c._chat = chat;
+        c._broadcast = broadcast;
+        c._client = void 0;
+      }
+      get chat() {
+        return this._chat;
+      }
+      async getChat() {
+        var _a;
+        if (!this._chat || "min" in this._chat && await this.getInputChat()) {
+          try {
+            if (this._inputChat) {
+              this._chat = await ((_a = this._client) === null || _a === void 0 ? void 0 : _a.getEntity(this._inputChat));
+            }
+          } catch (e) {
+            await this._refetchChat();
+          }
+        }
+        return this._chat;
+      }
+      get inputChat() {
+        if (!this._inputChat && this._chatPeer && this._client) {
+          try {
+            this._inputChat = this._client._entityCache.get(__1.utils.getPeerId(this._chatPeer));
+          } catch (e) {
+          }
+        }
+        return this._inputChat;
+      }
+      async getInputChat() {
+        var _a, e_1, _b, _c;
+        if (!this.inputChat && this.chatId && this._client) {
+          try {
+            const target = this.chatId;
+            try {
+              for (var _d = true, _e = __asyncValues2(this._client.iterDialogs({
+                limit: 100
+              })), _f; _f = await _e.next(), _a = _f.done, !_a; _d = true) {
+                _c = _f.value;
+                _d = false;
+                const dialog = _c;
+                if (dialog.id.eq(target)) {
+                  this._chat = dialog.entity;
+                  this._inputChat = dialog.inputEntity;
+                  break;
+                }
+              }
+            } catch (e_1_1) {
+              e_1 = { error: e_1_1 };
+            } finally {
+              try {
+                if (!_d && !_a && (_b = _e.return)) await _b.call(_e);
+              } finally {
+                if (e_1) throw e_1.error;
+              }
+            }
+          } catch (e) {
+          }
+          return this._inputChat;
+        }
+        return this._inputChat;
+      }
+      get chatId() {
+        return this._chatPeer ? (0, Helpers_1.returnBigInt)(__1.utils.getPeerId(this._chatPeer)) : void 0;
+      }
+      get isPrivate() {
+        return this._chatPeer ? this._chatPeer instanceof api_1.Api.PeerUser : void 0;
+      }
+      get isGroup() {
+        if (!this._broadcast && this.chat && "broadcast" in this.chat) {
+          this._broadcast = Boolean(this.chat.broadcast);
+        }
+        if (this._chatPeer instanceof api_1.Api.PeerChannel) {
+          if (this._broadcast === void 0) {
+            return void 0;
+          } else {
+            return !this._broadcast;
+          }
+        }
+        return this._chatPeer instanceof api_1.Api.PeerChat;
+      }
+      get isChannel() {
+        return this._chatPeer instanceof api_1.Api.PeerChannel;
+      }
+      async _refetchChat() {
+      }
+    };
+    exports2.ChatGetter = ChatGetter;
+  }
+});
+
+// node_modules/telegram/tl/custom/senderGetter.js
+var require_senderGetter = __commonJS({
+  "node_modules/telegram/tl/custom/senderGetter.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.SenderGetter = void 0;
+    var api_1 = require_api();
+    var Helpers_1 = require_Helpers();
+    var chatGetter_1 = require_chatGetter();
+    var inspect_1 = require_inspect();
+    var SenderGetter = class extends chatGetter_1.ChatGetter {
+      [inspect_1.inspect.custom]() {
+        return (0, Helpers_1.betterConsoleLog)(this);
+      }
+      static initSenderClass(c, { senderId, sender: sender2, inputSender }) {
+        c._senderId = senderId;
+        c._sender = sender2;
+        c._inputSender = inputSender;
+        c._client = void 0;
+      }
+      get sender() {
+        return this._sender;
+      }
+      async getSender() {
+        if (this._client && (!this._sender || this._sender instanceof api_1.Api.Channel && this._sender.min) && await this.getInputSender()) {
+          try {
+            this._sender = await this._client.getEntity(this._inputSender);
+          } catch (e) {
+            await this._refetchSender();
+          }
+        }
+        return this._sender;
+      }
+      get inputSender() {
+        if (!this._inputSender && this._senderId && this._client) {
+          try {
+            this._inputSender = this._client._entityCache.get(this._senderId);
+          } catch (e) {
+          }
+        }
+        return this._inputSender;
+      }
+      async getInputSender() {
+        if (!this.inputSender && this._senderId && this._client) {
+          await this._refetchSender();
+        }
+        return this._inputSender;
+      }
+      get senderId() {
+        return this._senderId;
+      }
+      async _refetchSender() {
+      }
+    };
+    exports2.SenderGetter = SenderGetter;
+  }
+});
+
+// node_modules/telegram/tl/custom/forward.js
+var require_forward = __commonJS({
+  "node_modules/telegram/tl/custom/forward.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.Forward = void 0;
+    var chatGetter_1 = require_chatGetter();
+    var senderGetter_1 = require_senderGetter();
+    var Helpers_1 = require_Helpers();
+    var Utils_1 = require_Utils();
+    var inspect_1 = require_inspect();
+    var Forward = class extends senderGetter_1.SenderGetter {
+      [inspect_1.inspect.custom]() {
+        return (0, Helpers_1.betterConsoleLog)(this);
+      }
+      constructor(client, original, entities) {
+        super();
+        this.originalFwd = original;
+        let senderId = void 0;
+        let sender2 = void 0;
+        let inputSender = void 0;
+        let peer = void 0;
+        let chat = void 0;
+        let inputChat = void 0;
+        if (original.fromId) {
+          const ty = (0, Helpers_1._entityType)(original.fromId);
+          if (ty === Helpers_1._EntityType.USER) {
+            senderId = (0, Utils_1.getPeerId)(original.fromId);
+            [sender2, inputSender] = (0, Utils_1._getEntityPair)(senderId, entities, client._entityCache);
+          } else if (ty === Helpers_1._EntityType.CHANNEL || ty === Helpers_1._EntityType.CHAT) {
+            peer = original.fromId;
+            [chat, inputChat] = (0, Utils_1._getEntityPair)((0, Utils_1.getPeerId)(peer), entities, client._entityCache);
+          }
+        }
+        chatGetter_1.ChatGetter.initChatClass(this, {
+          chatPeer: peer,
+          chat,
+          inputChat
+        });
+        senderGetter_1.SenderGetter.initSenderClass(this, {
+          senderId: senderId ? (0, Helpers_1.returnBigInt)(senderId) : void 0,
+          sender: sender2,
+          inputSender
+        });
+        this._client = client;
+      }
+    };
+    exports2.Forward = Forward;
+  }
+});
+
+// node_modules/telegram/tl/custom/file.js
+var require_file = __commonJS({
+  "node_modules/telegram/tl/custom/file.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.File = void 0;
+    var api_1 = require_api();
+    var Utils_1 = require_Utils();
+    var Helpers_1 = require_Helpers();
+    var inspect_1 = require_inspect();
+    var File2 = class {
+      [inspect_1.inspect.custom]() {
+        return (0, Helpers_1.betterConsoleLog)(this);
+      }
+      constructor(media) {
+        this.media = media;
+      }
+      get id() {
+        throw new Error("Unsupported");
+      }
+      get name() {
+        return this._fromAttr(api_1.Api.DocumentAttributeFilename, "fileName");
+      }
+      get mimeType() {
+        if (this.media instanceof api_1.Api.Photo) {
+          return "image/jpeg";
+        } else if (this.media instanceof api_1.Api.Document) {
+          return this.media.mimeType;
+        }
+      }
+      get width() {
+        return this._fromAttr([api_1.Api.DocumentAttributeImageSize, api_1.Api.DocumentAttributeVideo], "w");
+      }
+      get height() {
+        return this._fromAttr([api_1.Api.DocumentAttributeImageSize, api_1.Api.DocumentAttributeVideo], "h");
+      }
+      get duration() {
+        return this._fromAttr([api_1.Api.DocumentAttributeAudio, api_1.Api.DocumentAttributeVideo], "duration");
+      }
+      get title() {
+        return this._fromAttr(api_1.Api.DocumentAttributeAudio, "title");
+      }
+      get performer() {
+        return this._fromAttr(api_1.Api.DocumentAttributeAudio, "performer");
+      }
+      get emoji() {
+        return this._fromAttr(api_1.Api.DocumentAttributeSticker, "alt");
+      }
+      get stickerSet() {
+        return this._fromAttr(api_1.Api.DocumentAttributeSticker, "stickerset");
+      }
+      get size() {
+        if (this.media instanceof api_1.Api.Photo) {
+          return (0, Utils_1._photoSizeByteCount)(this.media.sizes[this.media.sizes.length - 1]);
+        } else if (this.media instanceof api_1.Api.Document) {
+          return this.media.size;
+        }
+      }
+      _fromAttr(cls, field) {
+        if (this.media instanceof api_1.Api.Document) {
+          for (const attr of this.media.attributes) {
+            if (attr instanceof cls) {
+              return attr[field];
+            }
+          }
+        }
+      }
+    };
+    exports2.File = File2;
+  }
+});
+
+// node_modules/telegram/tl/custom/message.js
+var require_message = __commonJS({
+  "node_modules/telegram/tl/custom/message.js"(exports2) {
+    "use strict";
+    var __createBinding2 = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      var desc = Object.getOwnPropertyDescriptor(m, k);
+      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+        desc = { enumerable: true, get: function() {
+          return m[k];
+        } };
+      }
+      Object.defineProperty(o, k2, desc);
+    }) : (function(o, m, k, k2) {
+      if (k2 === void 0) k2 = k;
+      o[k2] = m[k];
+    }));
+    var __setModuleDefault2 = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
+      Object.defineProperty(o, "default", { enumerable: true, value: v });
+    }) : function(o, v) {
+      o["default"] = v;
+    });
+    var __importStar2 = exports2 && exports2.__importStar || function(mod) {
+      if (mod && mod.__esModule) return mod;
+      var result = {};
+      if (mod != null) {
+        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding2(result, mod, k);
+      }
+      __setModuleDefault2(result, mod);
+      return result;
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.CustomMessage = void 0;
+    var senderGetter_1 = require_senderGetter();
+    var api_1 = require_api();
+    var chatGetter_1 = require_chatGetter();
+    var utils = __importStar2(require_Utils());
+    var forward_1 = require_forward();
+    var file_1 = require_file();
+    var Helpers_1 = require_Helpers();
+    var users_1 = require_users();
+    var Logger_1 = require_Logger();
+    var messageButton_1 = require_messageButton();
+    var inspect_1 = require_inspect();
+    var CustomMessage = class extends senderGetter_1.SenderGetter {
+      [inspect_1.inspect.custom]() {
+        return (0, Helpers_1.betterConsoleLog)(this);
+      }
+      init({ id, peerId = void 0, date = void 0, out = void 0, mentioned = void 0, mediaUnread = void 0, silent = void 0, post = void 0, fromId = void 0, replyTo = void 0, message = void 0, fwdFrom = void 0, viaBotId = void 0, media = void 0, replyMarkup = void 0, entities = void 0, views = void 0, editDate = void 0, postAuthor = void 0, groupedId = void 0, fromScheduled = void 0, legacy = void 0, editHide = void 0, pinned = void 0, restrictionReason = void 0, forwards = void 0, replies = void 0, action = void 0, reactions = void 0, noforwards = void 0, ttlPeriod = void 0, _entities = /* @__PURE__ */ new Map() }) {
+        if (!id)
+          throw new Error("id is a required attribute for Message");
+        let senderId = void 0;
+        if (fromId) {
+          senderId = utils.getPeerId(fromId);
+        } else if (peerId) {
+          if (post || !out && peerId instanceof api_1.Api.PeerUser) {
+            senderId = utils.getPeerId(peerId);
+          }
+        }
+        this._entities = _entities;
+        this.out = out;
+        this.mentioned = mentioned;
+        this.mediaUnread = mediaUnread;
+        this.silent = silent;
+        this.post = post;
+        this.post = post;
+        this.fromScheduled = fromScheduled;
+        this.legacy = legacy;
+        this.editHide = editHide;
+        this.ttlPeriod = ttlPeriod;
+        this.id = id;
+        this.fromId = fromId;
+        this.peerId = peerId;
+        this.fwdFrom = fwdFrom;
+        this.viaBotId = viaBotId;
+        this.replyTo = replyTo;
+        this.date = date;
+        this.message = message;
+        this.media = media instanceof api_1.Api.MessageMediaEmpty ? media : void 0;
+        this.replyMarkup = replyMarkup;
+        this.entities = entities;
+        this.views = views;
+        this.forwards = forwards;
+        this.replies = replies;
+        this.editDate = editDate;
+        this.pinned = pinned;
+        this.postAuthor = postAuthor;
+        this.groupedId = groupedId;
+        this.restrictionReason = restrictionReason;
+        this.action = action;
+        this.noforwards = noforwards;
+        this.reactions = reactions;
+        this._client = void 0;
+        this._text = void 0;
+        this._file = void 0;
+        this._replyMessage = void 0;
+        this._buttons = void 0;
+        this._buttonsFlat = void 0;
+        this._buttonsCount = 0;
+        this._viaBot = void 0;
+        this._viaInputBot = void 0;
+        this._actionEntities = void 0;
+        chatGetter_1.ChatGetter.initChatClass(this, { chatPeer: peerId, broadcast: post });
+        senderGetter_1.SenderGetter.initSenderClass(this, {
+          senderId: senderId ? (0, Helpers_1.returnBigInt)(senderId) : void 0
+        });
+        this._forward = void 0;
+      }
+      constructor(args) {
+        super();
+        this.init(args);
+      }
+      _finishInit(client, entities, inputChat) {
+        this._client = client;
+        const cache = client._entityCache;
+        if (this.senderId) {
+          [this._sender, this._inputSender] = utils._getEntityPair(this.senderId.toString(), entities, cache);
+        }
+        if (this.chatId) {
+          [this._chat, this._inputChat] = utils._getEntityPair(this.chatId.toString(), entities, cache);
+        }
+        if (inputChat) {
+          this._inputChat = inputChat;
+        }
+        if (this.viaBotId) {
+          [this._viaBot, this._viaInputBot] = utils._getEntityPair(this.viaBotId.toString(), entities, cache);
+        }
+        if (this.fwdFrom) {
+          this._forward = new forward_1.Forward(this._client, this.fwdFrom, entities);
+        }
+        if (this.action) {
+          if (this.action instanceof api_1.Api.MessageActionChatAddUser || this.action instanceof api_1.Api.MessageActionChatCreate) {
+            this._actionEntities = this.action.users.map((i) => entities.get(i.toString()));
+          } else if (this.action instanceof api_1.Api.MessageActionChatDeleteUser) {
+            this._actionEntities = [
+              entities.get(this.action.userId.toString())
+            ];
+          } else if (this.action instanceof api_1.Api.MessageActionChatJoinedByLink) {
+            this._actionEntities = [
+              entities.get(utils.getPeerId(new api_1.Api.PeerChannel({
+                channelId: this.action.inviterId
+              })))
+            ];
+          } else if (this.action instanceof api_1.Api.MessageActionChannelMigrateFrom) {
+            this._actionEntities = [
+              entities.get(utils.getPeerId(new api_1.Api.PeerChat({ chatId: this.action.chatId })))
+            ];
+          }
+        }
+      }
+      get client() {
+        return this._client;
+      }
+      get text() {
+        if (this._text === void 0 && this._client) {
+          if (!this._client.parseMode) {
+            this._text = this.message;
+          } else {
+            this._text = this._client.parseMode.unparse(this.message || "", this.entities || []);
+          }
+        }
+        return this._text || "";
+      }
+      set text(value) {
+        this._text = value;
+        if (this._client && this._client.parseMode) {
+          [this.message, this.entities] = this._client.parseMode.parse(value);
+        } else {
+          this.message = value;
+          this.entities = [];
+        }
+      }
+      get rawText() {
+        return this.message || "";
+      }
+      /**
+       * @param {string} value
+       */
+      set rawText(value) {
+        this.message = value;
+        this.entities = [];
+        this._text = "";
+      }
+      get isReply() {
+        return !!this.replyTo;
+      }
+      get forward() {
+        return this._forward;
+      }
+      async _refetchSender() {
+        await this._reloadMessage();
+      }
+      /**
+       * Re-fetches this message to reload the sender and chat entities,
+       * along with their input versions.
+       * @private
+       */
+      async _reloadMessage() {
+        if (!this._client)
+          return;
+        let msg = void 0;
+        try {
+          const chat = this.isChannel ? await this.getInputChat() : void 0;
+          let temp = await this._client.getMessages(chat, { ids: this.id });
+          if (temp) {
+            msg = temp[0];
+          }
+        } catch (e) {
+          this._client._log.error("Got error while trying to finish init message with id " + this.id);
+          if (this._client._errorHandler) {
+            await this._client._errorHandler(e);
+          }
+          if (this._client._log.canSend(Logger_1.LogLevel.ERROR)) {
+            console.error(e);
+          }
+        }
+        if (msg == void 0)
+          return;
+        this._sender = msg._sender;
+        this._inputSender = msg._inputSender;
+        this._chat = msg._chat;
+        this._inputChat = msg._inputChat;
+        this._viaBot = msg._viaBot;
+        this._viaInputBot = msg._viaInputBot;
+        this._forward = msg._forward;
+        this._actionEntities = msg._actionEntities;
+      }
+      /**
+       * Returns a list of lists of `MessageButton <MessageButton>`, if any.
+       * Otherwise, it returns `undefined`.
+       */
+      get buttons() {
+        if (!this._buttons && this.replyMarkup) {
+          if (!this.inputChat) {
+            return;
+          }
+          try {
+            const bot = this._neededMarkupBot();
+            this._setButtons(this.inputChat, bot);
+          } catch (e) {
+            return;
+          }
+        }
+        return this._buttons;
+      }
+      /**
+       * Returns `buttons` when that property fails (this is rarely needed).
+       */
+      async getButtons() {
+        if (!this.buttons && this.replyMarkup) {
+          const chat = await this.getInputChat();
+          if (!chat)
+            return;
+          let bot;
+          try {
+            bot = this._neededMarkupBot();
+          } catch (e) {
+            await this._reloadMessage();
+            bot = this._neededMarkupBot();
+          }
+          this._setButtons(chat, bot);
+        }
+        return this._buttons;
+      }
+      get buttonCount() {
+        if (!this._buttonsCount) {
+          if (this.replyMarkup instanceof api_1.Api.ReplyInlineMarkup || this.replyMarkup instanceof api_1.Api.ReplyKeyboardMarkup) {
+            this._buttonsCount = this.replyMarkup.rows.map((r) => r.buttons.length).reduce(function(a, b) {
+              return a + b;
+            }, 0);
+          } else {
+            this._buttonsCount = 0;
+          }
+        }
+        return this._buttonsCount;
+      }
+      get file() {
+        if (!this._file) {
+          const media = this.photo || this.document;
+          if (media) {
+            this._file = new file_1.File(media);
+          }
+        }
+        return this._file;
+      }
+      get photo() {
+        if (this.media instanceof api_1.Api.MessageMediaPhoto) {
+          if (this.media.photo instanceof api_1.Api.Photo)
+            return this.media.photo;
+        } else if (this.action instanceof api_1.Api.MessageActionChatEditPhoto) {
+          return this.action.photo;
+        } else {
+          return this.webPreview && this.webPreview.photo instanceof api_1.Api.Photo ? this.webPreview.photo : void 0;
+        }
+        return void 0;
+      }
+      get document() {
+        if (this.media instanceof api_1.Api.MessageMediaDocument) {
+          if (this.media.document instanceof api_1.Api.Document)
+            return this.media.document;
+        } else {
+          const web = this.webPreview;
+          return web && web.document instanceof api_1.Api.Document ? web.document : void 0;
+        }
+        return void 0;
+      }
+      get webPreview() {
+        if (this.media instanceof api_1.Api.MessageMediaWebPage) {
+          if (this.media.webpage instanceof api_1.Api.WebPage)
+            return this.media.webpage;
+        }
+      }
+      get audio() {
+        return this._documentByAttribute(api_1.Api.DocumentAttributeAudio, (attr) => !attr.voice);
+      }
+      get voice() {
+        return this._documentByAttribute(api_1.Api.DocumentAttributeAudio, (attr) => !!attr.voice);
+      }
+      get video() {
+        return this._documentByAttribute(api_1.Api.DocumentAttributeVideo);
+      }
+      get videoNote() {
+        return this._documentByAttribute(api_1.Api.DocumentAttributeVideo, (attr) => !!attr.roundMessage);
+      }
+      get gif() {
+        return this._documentByAttribute(api_1.Api.DocumentAttributeAnimated);
+      }
+      get sticker() {
+        return this._documentByAttribute(api_1.Api.DocumentAttributeSticker);
+      }
+      get contact() {
+        if (this.media instanceof api_1.Api.MessageMediaContact) {
+          return this.media;
+        }
+      }
+      get game() {
+        if (this.media instanceof api_1.Api.MessageMediaGame) {
+          return this.media.game;
+        }
+      }
+      get geo() {
+        if (this.media instanceof api_1.Api.MessageMediaGeo || this.media instanceof api_1.Api.MessageMediaGeoLive || this.media instanceof api_1.Api.MessageMediaVenue) {
+          return this.media.geo;
+        }
+      }
+      get invoice() {
+        if (this.media instanceof api_1.Api.MessageMediaInvoice) {
+          return this.media;
+        }
+      }
+      get poll() {
+        if (this.media instanceof api_1.Api.MessageMediaPoll) {
+          return this.media;
+        }
+      }
+      get venue() {
+        if (this.media instanceof api_1.Api.MessageMediaVenue) {
+          return this.media;
+        }
+      }
+      get dice() {
+        if (this.media instanceof api_1.Api.MessageMediaDice) {
+          return this.media;
+        }
+      }
+      get actionEntities() {
+        return this._actionEntities;
+      }
+      get viaBot() {
+        return this._viaBot;
+      }
+      get viaInputBot() {
+        return this._viaInputBot;
+      }
+      get replyToMsgId() {
+        var _a;
+        return (_a = this.replyTo) === null || _a === void 0 ? void 0 : _a.replyToMsgId;
+      }
+      get toId() {
+        if (this._client && !this.out && this.isPrivate) {
+          return new api_1.Api.PeerUser({
+            userId: (0, users_1._selfId)(this._client)
+          });
+        }
+        return this.peerId;
+      }
+      getEntitiesText(cls) {
+        let ent = this.entities;
+        if (!ent || ent.length == 0)
+          return;
+        if (cls) {
+          ent = ent.filter((v) => v instanceof cls);
+        }
+        const texts = utils.getInnerText(this.message || "", ent);
+        const zip = (rows) => rows[0].map((_, c) => rows.map((row) => row[c]));
+        return zip([ent, texts]);
+      }
+      async getReplyMessage() {
+        if (!this._replyMessage && this._client) {
+          if (!this.replyTo)
+            return void 0;
+          this._replyMessage = (await this._client.getMessages(this.isChannel ? await this.getInputChat() : void 0, {
+            ids: new api_1.Api.InputMessageReplyTo({ id: this.id })
+          }))[0];
+          if (!this._replyMessage) {
+            this._replyMessage = (await this._client.getMessages(this.isChannel ? this._inputChat : void 0, {
+              ids: this.replyToMsgId
+            }))[0];
+          }
+        }
+        return this._replyMessage;
+      }
+      async respond(params) {
+        if (this._client) {
+          return this._client.sendMessage(await this.getInputChat(), params);
+        }
+      }
+      async reply(params) {
+        if (this._client) {
+          params.replyTo = this.id;
+          return this._client.sendMessage(await this.getInputChat(), params);
+        }
+      }
+      async forwardTo(entity) {
+        if (this._client) {
+          entity = await this._client.getInputEntity(entity);
+          const params = {
+            messages: [this.id],
+            fromPeer: await this.getInputChat()
+          };
+          return this._client.forwardMessages(entity, params);
+        }
+      }
+      async edit(params) {
+        const param = params;
+        if (this.fwdFrom || !this._client)
+          return void 0;
+        if (param.linkPreview == void 0) {
+          param.linkPreview = !!this.webPreview;
+        }
+        if (param.buttons == void 0) {
+          param.buttons = this.replyMarkup;
+        }
+        param.message = this.id;
+        return this._client.editMessage(await this.getInputChat(), param);
+      }
+      async delete({ revoke } = { revoke: false }) {
+        if (this._client) {
+          return this._client.deleteMessages(await this.getInputChat(), [this.id], {
+            revoke
+          });
+        }
+      }
+      async pin(params) {
+        if (this._client) {
+          const entity = await this.getInputChat();
+          if (entity === void 0) {
+            throw Error("Failed to pin message due to cannot get input chat.");
+          }
+          return this._client.pinMessage(entity, this.id, params);
+        }
+      }
+      async unpin(params) {
+        if (this._client) {
+          const entity = await this.getInputChat();
+          if (entity === void 0) {
+            throw Error("Failed to unpin message due to cannot get input chat.");
+          }
+          return this._client.unpinMessage(entity, this.id, params);
+        }
+      }
+      async downloadMedia(params) {
+        if (this._client)
+          return this._client.downloadMedia(this, params || {});
+      }
+      async markAsRead() {
+        if (this._client) {
+          const entity = await this.getInputChat();
+          if (entity === void 0) {
+            throw Error(`Failed to mark message id ${this.id} as read due to cannot get input chat.`);
+          }
+          return this._client.markAsRead(entity, this.id);
+        }
+      }
+      async click({ i, j, text, filter, data, sharePhone, shareGeo, password }) {
+        if (!this.client) {
+          return;
+        }
+        if (data) {
+          const chat = await this.getInputChat();
+          if (!chat) {
+            return;
+          }
+          const button2 = new api_1.Api.KeyboardButtonCallback({
+            text: "",
+            data
+          });
+          return await new messageButton_1.MessageButton(this.client, button2, chat, void 0, this.id).click({
+            sharePhone,
+            shareGeo,
+            password
+          });
+        }
+        if (this.poll) {
+          let findPoll = function(answers) {
+            if (i != void 0) {
+              if (Array.isArray(i)) {
+                const corrects = [];
+                for (let x = 0; x < i.length; x++) {
+                  corrects.push(answers[x].option);
+                }
+                return corrects;
+              }
+              return [answers[i].option];
+            }
+            if (text != void 0) {
+              if (typeof text == "function") {
+                for (const answer of answers) {
+                  if (text(answer.text)) {
+                    return [answer.option];
+                  }
+                }
+              } else {
+                for (const answer of answers) {
+                  if (answer.text.text == text) {
+                    return [answer.option];
+                  }
+                }
+              }
+              return;
+            }
+            if (filter != void 0) {
+              for (const answer of answers) {
+                if (filter(answer)) {
+                  return [answer.option];
+                }
+              }
+              return;
+            }
+          };
+          const options = findPoll(this.poll.poll.answers) || [];
+          return await this.client.invoke(new api_1.Api.messages.SendVote({
+            peer: this.inputChat,
+            msgId: this.id,
+            options
+          }));
+        }
+        if (!await this.getButtons()) {
+          return;
+        }
+        function findButton(self2) {
+          if (!self2._buttonsFlat || !self2._buttons) {
+            return;
+          }
+          if (Array.isArray(i)) {
+            i = i[0];
+          }
+          if (text != void 0) {
+            if (typeof text == "function") {
+              for (const button2 of self2._buttonsFlat) {
+                if (text(button2.text)) {
+                  return button2;
+                }
+              }
+            } else {
+              for (const button2 of self2._buttonsFlat) {
+                if (button2.text == text) {
+                  return button2;
+                }
+              }
+            }
+            return;
+          }
+          if (filter != void 0) {
+            for (const button2 of self2._buttonsFlat) {
+              if (filter(button2)) {
+                return button2;
+              }
+            }
+            return;
+          }
+          if (i == void 0) {
+            i = 0;
+          }
+          if (j == void 0) {
+            return self2._buttonsFlat[i];
+          } else {
+            return self2._buttons[i][j];
+          }
+        }
+        const button = findButton(this);
+        if (button) {
+          return await button.click({
+            sharePhone,
+            shareGeo,
+            password
+          });
+        }
+      }
+      /**
+       * Helper methods to set the buttons given the input sender and chat.
+       */
+      _setButtons(chat, bot) {
+        if (this.client && (this.replyMarkup instanceof api_1.Api.ReplyInlineMarkup || this.replyMarkup instanceof api_1.Api.ReplyKeyboardMarkup)) {
+          this._buttons = [];
+          this._buttonsFlat = [];
+          for (const row of this.replyMarkup.rows) {
+            const tmp = [];
+            for (const button of row.buttons) {
+              const btn = new messageButton_1.MessageButton(this.client, button, chat, bot, this.id);
+              tmp.push(btn);
+              this._buttonsFlat.push(btn);
+            }
+            this._buttons.push(tmp);
+          }
+        }
+      }
+      /**
+           *Returns the input peer of the bot that's needed for the reply markup.
+      
+           This is necessary for `KeyboardButtonSwitchInline` since we need
+           to know what bot we want to start. Raises ``Error`` if the bot
+           cannot be found but is needed. Returns `None` if it's not needed.
+           */
+      _neededMarkupBot() {
+        if (!this.client || this.replyMarkup == void 0) {
+          return;
+        }
+        if (!(this.replyMarkup instanceof api_1.Api.ReplyInlineMarkup || this.replyMarkup instanceof api_1.Api.ReplyKeyboardMarkup)) {
+          return;
+        }
+        for (const row of this.replyMarkup.rows) {
+          for (const button of row.buttons) {
+            if (button instanceof api_1.Api.KeyboardButtonSwitchInline) {
+              if (button.samePeer || !this.viaBotId) {
+                const bot = this._inputSender;
+                if (!bot)
+                  throw new Error("No input sender");
+                return bot;
+              } else {
+                const ent = this.client._entityCache.get(this.viaBotId);
+                if (!ent)
+                  throw new Error("No input sender");
+                return ent;
+              }
+            }
+          }
+        }
+      }
+      // TODO fix this
+      _documentByAttribute(kind, condition) {
+        const doc = this.document;
+        if (doc) {
+          for (const attr of doc.attributes) {
+            if (attr instanceof kind) {
+              if (condition == void 0 || typeof condition == "function" && condition(attr)) {
+                return doc;
+              }
+              return void 0;
+            }
+          }
+        }
+      }
+    };
+    exports2.CustomMessage = CustomMessage;
+  }
+});
+
+// node_modules/telegram/tl/patched/index.js
+var require_patched = __commonJS({
+  "node_modules/telegram/tl/patched/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.patchAll = patchAll;
+    var api_1 = require_api();
+    var message_1 = require_message();
+    function getGetter(obj, prop) {
+      while (obj) {
+        let getter = Object.getOwnPropertyDescriptor(obj, prop);
+        if (getter && getter.get) {
+          return getter.get;
+        }
+        obj = Object.getPrototypeOf(obj);
+      }
+    }
+    function getSetter(obj, prop) {
+      while (obj) {
+        let getter = Object.getOwnPropertyDescriptor(obj, prop);
+        if (getter && getter.set) {
+          return getter.set;
+        }
+        obj = Object.getPrototypeOf(obj);
+      }
+    }
+    var getInstanceMethods = (obj) => {
+      let keys = {
+        methods: /* @__PURE__ */ new Set(),
+        setters: /* @__PURE__ */ new Set(),
+        getters: /* @__PURE__ */ new Set()
+      };
+      let topObject = obj;
+      const mapAllMethods = (property) => {
+        const getter = getGetter(topObject, property);
+        const setter = getSetter(topObject, property);
+        if (getter) {
+          keys["getters"].add(property);
+        } else if (setter) {
+          keys["setters"].add(property);
+        } else {
+          if (!(property == "constructor")) {
+            keys["methods"].add(property);
+          }
+        }
+      };
+      do {
+        Object.getOwnPropertyNames(obj).map(mapAllMethods);
+        obj = Object.getPrototypeOf(obj);
+      } while (
+        // not the the Object prototype methods (hasOwnProperty, etc...)
+        obj && Object.getPrototypeOf(obj)
+      );
+      return keys;
+    };
+    function patchClass(clazz) {
+      const { getters, setters, methods } = getInstanceMethods(message_1.CustomMessage.prototype);
+      for (const getter of getters) {
+        Object.defineProperty(clazz.prototype, getter, {
+          get: getGetter(message_1.CustomMessage.prototype, getter)
+        });
+      }
+      for (const setter of setters) {
+        Object.defineProperty(clazz.prototype, setter, {
+          set: getSetter(message_1.CustomMessage.prototype, setter)
+        });
+      }
+      for (const method of methods) {
+        clazz.prototype[method] = message_1.CustomMessage.prototype[method];
+      }
+    }
+    function patchAll() {
+      patchClass(api_1.Api.Message);
+      patchClass(api_1.Api.MessageService);
+      patchClass(api_1.Api.MessageEmpty);
+    }
+  }
+});
+
+// node_modules/telegram/tl/index.js
+var require_tl = __commonJS({
+  "node_modules/telegram/tl/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.serializeDate = exports2.serializeBytes = exports2.Api = void 0;
+    var api_1 = require_api();
+    Object.defineProperty(exports2, "Api", { enumerable: true, get: function() {
+      return api_1.Api;
+    } });
+    var patched_1 = require_patched();
+    (0, patched_1.patchAll)();
+    var generationHelpers_1 = require_generationHelpers();
+    Object.defineProperty(exports2, "serializeBytes", { enumerable: true, get: function() {
+      return generationHelpers_1.serializeBytes;
+    } });
+    Object.defineProperty(exports2, "serializeDate", { enumerable: true, get: function() {
+      return generationHelpers_1.serializeDate;
+    } });
+  }
+});
+
+// node_modules/telegram/tl/custom/index.js
+var require_custom = __commonJS({
+  "node_modules/telegram/tl/custom/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.ChatGetter = void 0;
+    var chatGetter_1 = require_chatGetter();
+    Object.defineProperty(exports2, "ChatGetter", { enumerable: true, get: function() {
+      return chatGetter_1.ChatGetter;
+    } });
+  }
+});
+
+// node_modules/telegram/events/common.js
+var require_common3 = __commonJS({
+  "node_modules/telegram/events/common.js"(exports2) {
+    "use strict";
+    var __importDefault2 = exports2 && exports2.__importDefault || function(mod) {
+      return mod && mod.__esModule ? mod : { "default": mod };
+    };
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.EventCommonSender = exports2.EventCommon = exports2.EventBuilder = void 0;
+    exports2._intoIdSet = _intoIdSet;
+    var tl_1 = require_tl();
+    var custom_1 = require_custom();
+    var Helpers_1 = require_Helpers();
+    var __1 = require_telegram();
+    var senderGetter_1 = require_senderGetter();
+    var big_integer_1 = __importDefault2(require_BigInteger());
+    var Utils_1 = require_Utils();
+    async function _intoIdSet(client, chats) {
+      if (chats == void 0) {
+        return void 0;
+      }
+      if (!(0, Helpers_1.isArrayLike)(chats)) {
+        chats = [chats];
+      }
+      const result = /* @__PURE__ */ new Set();
+      for (let chat of chats) {
+        if (typeof chat == "number" || typeof chat == "bigint" || typeof chat == "string" && (0, Utils_1.parseID)(chat) || big_integer_1.default.isInstance(chat)) {
+          chat = (0, Helpers_1.returnBigInt)(chat);
+          if (chat.lesser(0)) {
+            result.add(chat.toString());
+          } else {
+            result.add(__1.utils.getPeerId(new tl_1.Api.PeerUser({
+              userId: chat
+            })));
+            result.add(__1.utils.getPeerId(new tl_1.Api.PeerChat({
+              chatId: chat
+            })));
+            result.add(__1.utils.getPeerId(new tl_1.Api.PeerChannel({
+              channelId: chat
+            })));
+          }
+        } else if (typeof chat == "object" && chat.SUBCLASS_OF_ID == 47470215) {
+          result.add(__1.utils.getPeerId(chat));
+        } else {
+          chat = await client.getInputEntity(chat);
+          if (chat instanceof tl_1.Api.InputPeerSelf) {
+            chat = await client.getMe(true);
+          }
+          result.add(__1.utils.getPeerId(chat));
+        }
+      }
+      return Array.from(result);
+    }
+    var EventBuilder = class {
+      constructor(eventParams) {
+        var _a;
+        this.chats = (_a = eventParams.chats) === null || _a === void 0 ? void 0 : _a.map((x) => x.toString());
+        this.blacklistChats = eventParams.blacklistChats || false;
+        this.resolved = false;
+        this.func = eventParams.func;
+      }
+      build(update, callback, selfId) {
+        if (update)
+          return update;
+      }
+      async resolve(client) {
+        if (this.resolved) {
+          return;
+        }
+        await this._resolve(client);
+        this.resolved = true;
+      }
+      async _resolve(client) {
+        this.chats = await _intoIdSet(client, this.chats);
+      }
+      filter(event) {
+        if (!this.resolved) {
+          return;
+        }
+        if (this.chats != void 0) {
+          if (event.chatId == void 0) {
+            return;
+          }
+          const inside = this.chats.includes(event.chatId.toString());
+          if (inside == this.blacklistChats) {
+            return;
+          }
+        }
+        if (this.func && !this.func(event)) {
+          return;
+        }
+        return event;
+      }
+    };
+    exports2.EventBuilder = EventBuilder;
+    var EventCommon = class extends custom_1.ChatGetter {
+      constructor({ chatPeer = void 0, msgId = void 0, broadcast = void 0 }) {
+        super();
+        this._eventName = "Event";
+        custom_1.ChatGetter.initChatClass(this, { chatPeer, broadcast });
+        this._entities = /* @__PURE__ */ new Map();
+        this._client = void 0;
+        this._messageId = msgId;
+      }
+      _setClient(client) {
+        this._client = client;
+      }
+      get client() {
+        return this._client;
+      }
+    };
+    exports2.EventCommon = EventCommon;
+    var EventCommonSender = class extends senderGetter_1.SenderGetter {
+      constructor({ chatPeer = void 0, msgId = void 0, broadcast = void 0 }) {
+        super();
+        this._eventName = "Event";
+        custom_1.ChatGetter.initChatClass(this, { chatPeer, broadcast });
+        senderGetter_1.SenderGetter.initChatClass(this, { chatPeer, broadcast });
+        this._entities = /* @__PURE__ */ new Map();
+        this._client = void 0;
+        this._messageId = msgId;
+      }
+      _setClient(client) {
+        this._client = client;
+      }
+      get client() {
+        return this._client;
+      }
+    };
+    exports2.EventCommonSender = EventCommonSender;
+  }
+});
+
+// node_modules/telegram/events/Raw.js
+var require_Raw = __commonJS({
+  "node_modules/telegram/events/Raw.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.Raw = void 0;
+    var common_1 = require_common3();
+    var Raw = class extends common_1.EventBuilder {
+      constructor(params) {
+        super({ func: params.func });
+        this.types = params.types;
+      }
+      async resolve(client) {
+        this.resolved = true;
+      }
+      build(update) {
+        return update;
+      }
+      filter(event) {
+        if (this.types) {
+          let correct = false;
+          for (const type2 of this.types) {
+            if (event instanceof type2) {
+              correct = true;
+              break;
+            }
+          }
+          if (!correct) {
+            return;
+          }
+        }
+        return super.filter(event);
+      }
+    };
+    exports2.Raw = Raw;
+  }
+});
+
+// node_modules/telegram/events/NewMessage.js
+var require_NewMessage = __commonJS({
+  "node_modules/telegram/events/NewMessage.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.NewMessageEvent = exports2.NewMessage = void 0;
+    var common_1 = require_common3();
+    var tl_1 = require_tl();
+    var Logger_1 = require_Logger();
+    var NewMessage2 = class extends common_1.EventBuilder {
+      constructor(newMessageParams = {}) {
+        let { chats, func, incoming, outgoing, fromUsers, forwards, pattern, blacklistChats = false } = newMessageParams;
+        if (incoming && outgoing) {
+          incoming = outgoing = void 0;
+        } else if (incoming != void 0 && outgoing == void 0) {
+          outgoing = !incoming;
+        } else if (outgoing != void 0 && incoming == void 0) {
+          incoming = !outgoing;
+        } else if (outgoing == false && incoming == false) {
+          throw new Error("Don't create an event handler if you don't want neither incoming nor outgoing!");
+        }
+        super({ chats, blacklistChats, func });
+        this.incoming = incoming;
+        this.outgoing = outgoing;
+        this.fromUsers = fromUsers;
+        this.forwards = forwards;
+        this.pattern = pattern;
+        this._noCheck = [
+          incoming,
+          outgoing,
+          chats,
+          pattern,
+          fromUsers,
+          forwards,
+          func
+        ].every((v) => v == void 0);
+      }
+      async _resolve(client) {
+        await super._resolve(client);
+        this.fromUsers = await (0, common_1._intoIdSet)(client, this.fromUsers);
+      }
+      build(update, callback, selfId) {
+        if (update instanceof tl_1.Api.UpdateNewMessage || update instanceof tl_1.Api.UpdateNewChannelMessage) {
+          if (!(update.message instanceof tl_1.Api.Message)) {
+            return void 0;
+          }
+          const event = new NewMessageEvent(update.message, update);
+          this.addAttributes(event);
+          return event;
+        } else if (update instanceof tl_1.Api.UpdateShortMessage) {
+          return new NewMessageEvent(new tl_1.Api.Message({
+            out: update.out,
+            mentioned: update.mentioned,
+            mediaUnread: update.mediaUnread,
+            silent: update.silent,
+            id: update.id,
+            peerId: new tl_1.Api.PeerUser({ userId: update.userId }),
+            fromId: new tl_1.Api.PeerUser({
+              userId: update.out ? selfId : update.userId
+            }),
+            message: update.message,
+            date: update.date,
+            fwdFrom: update.fwdFrom,
+            viaBotId: update.viaBotId,
+            replyTo: update.replyTo,
+            entities: update.entities,
+            ttlPeriod: update.ttlPeriod
+          }), update);
+        } else if (update instanceof tl_1.Api.UpdateShortChatMessage) {
+          return new NewMessageEvent(new tl_1.Api.Message({
+            out: update.out,
+            mentioned: update.mentioned,
+            mediaUnread: update.mediaUnread,
+            silent: update.silent,
+            id: update.id,
+            peerId: new tl_1.Api.PeerChat({ chatId: update.chatId }),
+            fromId: new tl_1.Api.PeerUser({
+              userId: update.out ? selfId : update.fromId
+            }),
+            message: update.message,
+            date: update.date,
+            fwdFrom: update.fwdFrom,
+            viaBotId: update.viaBotId,
+            replyTo: update.replyTo,
+            entities: update.entities,
+            ttlPeriod: update.ttlPeriod
+          }), update);
+        }
+      }
+      filter(event) {
+        var _a;
+        if (this._noCheck) {
+          return event;
+        }
+        if (this.incoming && event.message.out) {
+          return;
+        }
+        if (this.outgoing && !event.message.out) {
+          return;
+        }
+        if (this.forwards != void 0) {
+          if (this.forwards != !!event.message.fwdFrom) {
+            return;
+          }
+        }
+        if (this.fromUsers != void 0) {
+          if (!event.message.senderId || !this.fromUsers.includes(event.message.senderId.toString())) {
+            return;
+          }
+        }
+        if (this.pattern) {
+          const match = (_a = event.message.message) === null || _a === void 0 ? void 0 : _a.match(this.pattern);
+          if (!match) {
+            return;
+          }
+          event.message.patternMatch = match;
+        }
+        return super.filter(event);
+      }
+      addAttributes(update) {
+      }
+    };
+    exports2.NewMessage = NewMessage2;
+    var NewMessageEvent = class extends common_1.EventCommon {
+      constructor(message, originalUpdate) {
+        super({
+          msgId: message.id,
+          chatPeer: message.peerId,
+          broadcast: message.post
+        });
+        this.originalUpdate = originalUpdate;
+        this.message = message;
+      }
+      _setClient(client) {
+        super._setClient(client);
+        const m = this.message;
+        try {
+          m._finishInit(client, this.originalUpdate._entities || /* @__PURE__ */ new Map(), void 0);
+        } catch (e) {
+          client._log.error("Got error while trying to finish init message with id " + m.id);
+          if (client._errorHandler) {
+            client._errorHandler(e);
+          }
+          if (client._log.canSend(Logger_1.LogLevel.ERROR)) {
+            console.error(e);
+          }
+        }
+      }
+    };
+    exports2.NewMessageEvent = NewMessageEvent;
+  }
+});
+
+// node_modules/telegram/events/index.js
+var require_events = __commonJS({
+  "node_modules/telegram/events/index.js"(exports2) {
+    "use strict";
+    Object.defineProperty(exports2, "__esModule", { value: true });
+    exports2.NewMessageEvent = exports2.NewMessage = exports2.Raw = void 0;
+    var Raw_1 = require_Raw();
+    Object.defineProperty(exports2, "Raw", { enumerable: true, get: function() {
+      return Raw_1.Raw;
+    } });
+    var NewMessage_1 = require_NewMessage();
+    Object.defineProperty(exports2, "NewMessage", { enumerable: true, get: function() {
+      return NewMessage_1.NewMessage;
+    } });
+    Object.defineProperty(exports2, "NewMessageEvent", { enumerable: true, get: function() {
+      return NewMessage_1.NewMessageEvent;
+    } });
+  }
+});
+
+// node_modules/qrcode/lib/can-promise.js
+var require_can_promise = __commonJS({
+  "node_modules/qrcode/lib/can-promise.js"(exports2, module2) {
+    module2.exports = function() {
+      return typeof Promise === "function" && Promise.prototype && Promise.prototype.then;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/utils.js
+var require_utils3 = __commonJS({
+  "node_modules/qrcode/lib/core/utils.js"(exports2) {
+    var toSJISFunction;
+    var CODEWORDS_COUNT = [
+      0,
+      // Not used
+      26,
+      44,
+      70,
+      100,
+      134,
+      172,
+      196,
+      242,
+      292,
+      346,
+      404,
+      466,
+      532,
+      581,
+      655,
+      733,
+      815,
+      901,
+      991,
+      1085,
+      1156,
+      1258,
+      1364,
+      1474,
+      1588,
+      1706,
+      1828,
+      1921,
+      2051,
+      2185,
+      2323,
+      2465,
+      2611,
+      2761,
+      2876,
+      3034,
+      3196,
+      3362,
+      3532,
+      3706
+    ];
+    exports2.getSymbolSize = function getSymbolSize(version) {
+      if (!version) throw new Error('"version" cannot be null or undefined');
+      if (version < 1 || version > 40) throw new Error('"version" should be in range from 1 to 40');
+      return version * 4 + 17;
+    };
+    exports2.getSymbolTotalCodewords = function getSymbolTotalCodewords(version) {
+      return CODEWORDS_COUNT[version];
+    };
+    exports2.getBCHDigit = function(data) {
+      let digit = 0;
+      while (data !== 0) {
+        digit++;
+        data >>>= 1;
+      }
+      return digit;
+    };
+    exports2.setToSJISFunction = function setToSJISFunction(f) {
+      if (typeof f !== "function") {
+        throw new Error('"toSJISFunc" is not a valid function.');
+      }
+      toSJISFunction = f;
+    };
+    exports2.isKanjiModeEnabled = function() {
+      return typeof toSJISFunction !== "undefined";
+    };
+    exports2.toSJIS = function toSJIS(kanji) {
+      return toSJISFunction(kanji);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/error-correction-level.js
+var require_error_correction_level = __commonJS({
+  "node_modules/qrcode/lib/core/error-correction-level.js"(exports2) {
+    exports2.L = { bit: 1 };
+    exports2.M = { bit: 0 };
+    exports2.Q = { bit: 3 };
+    exports2.H = { bit: 2 };
+    function fromString(string) {
+      if (typeof string !== "string") {
+        throw new Error("Param is not a string");
+      }
+      const lcStr = string.toLowerCase();
+      switch (lcStr) {
+        case "l":
+        case "low":
+          return exports2.L;
+        case "m":
+        case "medium":
+          return exports2.M;
+        case "q":
+        case "quartile":
+          return exports2.Q;
+        case "h":
+        case "high":
+          return exports2.H;
+        default:
+          throw new Error("Unknown EC Level: " + string);
+      }
+    }
+    exports2.isValid = function isValid(level) {
+      return level && typeof level.bit !== "undefined" && level.bit >= 0 && level.bit < 4;
+    };
+    exports2.from = function from(value, defaultValue) {
+      if (exports2.isValid(value)) {
+        return value;
+      }
+      try {
+        return fromString(value);
+      } catch (e) {
+        return defaultValue;
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/bit-buffer.js
+var require_bit_buffer = __commonJS({
+  "node_modules/qrcode/lib/core/bit-buffer.js"(exports2, module2) {
+    function BitBuffer() {
+      this.buffer = [];
+      this.length = 0;
+    }
+    BitBuffer.prototype = {
+      get: function(index) {
+        const bufIndex = Math.floor(index / 8);
+        return (this.buffer[bufIndex] >>> 7 - index % 8 & 1) === 1;
+      },
+      put: function(num, length) {
+        for (let i = 0; i < length; i++) {
+          this.putBit((num >>> length - i - 1 & 1) === 1);
+        }
+      },
+      getLengthInBits: function() {
+        return this.length;
+      },
+      putBit: function(bit) {
+        const bufIndex = Math.floor(this.length / 8);
+        if (this.buffer.length <= bufIndex) {
+          this.buffer.push(0);
+        }
+        if (bit) {
+          this.buffer[bufIndex] |= 128 >>> this.length % 8;
+        }
+        this.length++;
+      }
+    };
+    module2.exports = BitBuffer;
+  }
+});
+
+// node_modules/qrcode/lib/core/bit-matrix.js
+var require_bit_matrix = __commonJS({
+  "node_modules/qrcode/lib/core/bit-matrix.js"(exports2, module2) {
+    function BitMatrix(size) {
+      if (!size || size < 1) {
+        throw new Error("BitMatrix size must be defined and greater than 0");
+      }
+      this.size = size;
+      this.data = new Uint8Array(size * size);
+      this.reservedBit = new Uint8Array(size * size);
+    }
+    BitMatrix.prototype.set = function(row, col, value, reserved) {
+      const index = row * this.size + col;
+      this.data[index] = value;
+      if (reserved) this.reservedBit[index] = true;
+    };
+    BitMatrix.prototype.get = function(row, col) {
+      return this.data[row * this.size + col];
+    };
+    BitMatrix.prototype.xor = function(row, col, value) {
+      this.data[row * this.size + col] ^= value;
+    };
+    BitMatrix.prototype.isReserved = function(row, col) {
+      return this.reservedBit[row * this.size + col];
+    };
+    module2.exports = BitMatrix;
+  }
+});
+
+// node_modules/qrcode/lib/core/alignment-pattern.js
+var require_alignment_pattern = __commonJS({
+  "node_modules/qrcode/lib/core/alignment-pattern.js"(exports2) {
+    var getSymbolSize = require_utils3().getSymbolSize;
+    exports2.getRowColCoords = function getRowColCoords(version) {
+      if (version === 1) return [];
+      const posCount = Math.floor(version / 7) + 2;
+      const size = getSymbolSize(version);
+      const intervals = size === 145 ? 26 : Math.ceil((size - 13) / (2 * posCount - 2)) * 2;
+      const positions = [size - 7];
+      for (let i = 1; i < posCount - 1; i++) {
+        positions[i] = positions[i - 1] - intervals;
+      }
+      positions.push(6);
+      return positions.reverse();
+    };
+    exports2.getPositions = function getPositions(version) {
+      const coords = [];
+      const pos = exports2.getRowColCoords(version);
+      const posLength = pos.length;
+      for (let i = 0; i < posLength; i++) {
+        for (let j = 0; j < posLength; j++) {
+          if (i === 0 && j === 0 || // top-left
+          i === 0 && j === posLength - 1 || // bottom-left
+          i === posLength - 1 && j === 0) {
+            continue;
+          }
+          coords.push([pos[i], pos[j]]);
+        }
+      }
+      return coords;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/finder-pattern.js
+var require_finder_pattern = __commonJS({
+  "node_modules/qrcode/lib/core/finder-pattern.js"(exports2) {
+    var getSymbolSize = require_utils3().getSymbolSize;
+    var FINDER_PATTERN_SIZE = 7;
+    exports2.getPositions = function getPositions(version) {
+      const size = getSymbolSize(version);
+      return [
+        // top-left
+        [0, 0],
+        // top-right
+        [size - FINDER_PATTERN_SIZE, 0],
+        // bottom-left
+        [0, size - FINDER_PATTERN_SIZE]
+      ];
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/mask-pattern.js
+var require_mask_pattern = __commonJS({
+  "node_modules/qrcode/lib/core/mask-pattern.js"(exports2) {
+    exports2.Patterns = {
+      PATTERN000: 0,
+      PATTERN001: 1,
+      PATTERN010: 2,
+      PATTERN011: 3,
+      PATTERN100: 4,
+      PATTERN101: 5,
+      PATTERN110: 6,
+      PATTERN111: 7
+    };
+    var PenaltyScores = {
+      N1: 3,
+      N2: 3,
+      N3: 40,
+      N4: 10
+    };
+    exports2.isValid = function isValid(mask) {
+      return mask != null && mask !== "" && !isNaN(mask) && mask >= 0 && mask <= 7;
+    };
+    exports2.from = function from(value) {
+      return exports2.isValid(value) ? parseInt(value, 10) : void 0;
+    };
+    exports2.getPenaltyN1 = function getPenaltyN1(data) {
+      const size = data.size;
+      let points = 0;
+      let sameCountCol = 0;
+      let sameCountRow = 0;
+      let lastCol = null;
+      let lastRow = null;
+      for (let row = 0; row < size; row++) {
+        sameCountCol = sameCountRow = 0;
+        lastCol = lastRow = null;
+        for (let col = 0; col < size; col++) {
+          let module3 = data.get(row, col);
+          if (module3 === lastCol) {
+            sameCountCol++;
+          } else {
+            if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5);
+            lastCol = module3;
+            sameCountCol = 1;
+          }
+          module3 = data.get(col, row);
+          if (module3 === lastRow) {
+            sameCountRow++;
+          } else {
+            if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5);
+            lastRow = module3;
+            sameCountRow = 1;
+          }
+        }
+        if (sameCountCol >= 5) points += PenaltyScores.N1 + (sameCountCol - 5);
+        if (sameCountRow >= 5) points += PenaltyScores.N1 + (sameCountRow - 5);
+      }
+      return points;
+    };
+    exports2.getPenaltyN2 = function getPenaltyN2(data) {
+      const size = data.size;
+      let points = 0;
+      for (let row = 0; row < size - 1; row++) {
+        for (let col = 0; col < size - 1; col++) {
+          const last = data.get(row, col) + data.get(row, col + 1) + data.get(row + 1, col) + data.get(row + 1, col + 1);
+          if (last === 4 || last === 0) points++;
+        }
+      }
+      return points * PenaltyScores.N2;
+    };
+    exports2.getPenaltyN3 = function getPenaltyN3(data) {
+      const size = data.size;
+      let points = 0;
+      let bitsCol = 0;
+      let bitsRow = 0;
+      for (let row = 0; row < size; row++) {
+        bitsCol = bitsRow = 0;
+        for (let col = 0; col < size; col++) {
+          bitsCol = bitsCol << 1 & 2047 | data.get(row, col);
+          if (col >= 10 && (bitsCol === 1488 || bitsCol === 93)) points++;
+          bitsRow = bitsRow << 1 & 2047 | data.get(col, row);
+          if (col >= 10 && (bitsRow === 1488 || bitsRow === 93)) points++;
+        }
+      }
+      return points * PenaltyScores.N3;
+    };
+    exports2.getPenaltyN4 = function getPenaltyN4(data) {
+      let darkCount = 0;
+      const modulesCount = data.data.length;
+      for (let i = 0; i < modulesCount; i++) darkCount += data.data[i];
+      const k = Math.abs(Math.ceil(darkCount * 100 / modulesCount / 5) - 10);
+      return k * PenaltyScores.N4;
+    };
+    function getMaskAt(maskPattern, i, j) {
+      switch (maskPattern) {
+        case exports2.Patterns.PATTERN000:
+          return (i + j) % 2 === 0;
+        case exports2.Patterns.PATTERN001:
+          return i % 2 === 0;
+        case exports2.Patterns.PATTERN010:
+          return j % 3 === 0;
+        case exports2.Patterns.PATTERN011:
+          return (i + j) % 3 === 0;
+        case exports2.Patterns.PATTERN100:
+          return (Math.floor(i / 2) + Math.floor(j / 3)) % 2 === 0;
+        case exports2.Patterns.PATTERN101:
+          return i * j % 2 + i * j % 3 === 0;
+        case exports2.Patterns.PATTERN110:
+          return (i * j % 2 + i * j % 3) % 2 === 0;
+        case exports2.Patterns.PATTERN111:
+          return (i * j % 3 + (i + j) % 2) % 2 === 0;
+        default:
+          throw new Error("bad maskPattern:" + maskPattern);
+      }
+    }
+    exports2.applyMask = function applyMask(pattern, data) {
+      const size = data.size;
+      for (let col = 0; col < size; col++) {
+        for (let row = 0; row < size; row++) {
+          if (data.isReserved(row, col)) continue;
+          data.xor(row, col, getMaskAt(pattern, row, col));
+        }
+      }
+    };
+    exports2.getBestMask = function getBestMask(data, setupFormatFunc) {
+      const numPatterns = Object.keys(exports2.Patterns).length;
+      let bestPattern = 0;
+      let lowerPenalty = Infinity;
+      for (let p = 0; p < numPatterns; p++) {
+        setupFormatFunc(p);
+        exports2.applyMask(p, data);
+        const penalty = exports2.getPenaltyN1(data) + exports2.getPenaltyN2(data) + exports2.getPenaltyN3(data) + exports2.getPenaltyN4(data);
+        exports2.applyMask(p, data);
+        if (penalty < lowerPenalty) {
+          lowerPenalty = penalty;
+          bestPattern = p;
+        }
+      }
+      return bestPattern;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/error-correction-code.js
+var require_error_correction_code = __commonJS({
+  "node_modules/qrcode/lib/core/error-correction-code.js"(exports2) {
+    var ECLevel = require_error_correction_level();
+    var EC_BLOCKS_TABLE = [
+      // L  M  Q  H
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      2,
+      2,
+      1,
+      2,
+      2,
+      4,
+      1,
+      2,
+      4,
+      4,
+      2,
+      4,
+      4,
+      4,
+      2,
+      4,
+      6,
+      5,
+      2,
+      4,
+      6,
+      6,
+      2,
+      5,
+      8,
+      8,
+      4,
+      5,
+      8,
+      8,
+      4,
+      5,
+      8,
+      11,
+      4,
+      8,
+      10,
+      11,
+      4,
+      9,
+      12,
+      16,
+      4,
+      9,
+      16,
+      16,
+      6,
+      10,
+      12,
+      18,
+      6,
+      10,
+      17,
+      16,
+      6,
+      11,
+      16,
+      19,
+      6,
+      13,
+      18,
+      21,
+      7,
+      14,
+      21,
+      25,
+      8,
+      16,
+      20,
+      25,
+      8,
+      17,
+      23,
+      25,
+      9,
+      17,
+      23,
+      34,
+      9,
+      18,
+      25,
+      30,
+      10,
+      20,
+      27,
+      32,
+      12,
+      21,
+      29,
+      35,
+      12,
+      23,
+      34,
+      37,
+      12,
+      25,
+      34,
+      40,
+      13,
+      26,
+      35,
+      42,
+      14,
+      28,
+      38,
+      45,
+      15,
+      29,
+      40,
+      48,
+      16,
+      31,
+      43,
+      51,
+      17,
+      33,
+      45,
+      54,
+      18,
+      35,
+      48,
+      57,
+      19,
+      37,
+      51,
+      60,
+      19,
+      38,
+      53,
+      63,
+      20,
+      40,
+      56,
+      66,
+      21,
+      43,
+      59,
+      70,
+      22,
+      45,
+      62,
+      74,
+      24,
+      47,
+      65,
+      77,
+      25,
+      49,
+      68,
+      81
+    ];
+    var EC_CODEWORDS_TABLE = [
+      // L  M  Q  H
+      7,
+      10,
+      13,
+      17,
+      10,
+      16,
+      22,
+      28,
+      15,
+      26,
+      36,
+      44,
+      20,
+      36,
+      52,
+      64,
+      26,
+      48,
+      72,
+      88,
+      36,
+      64,
+      96,
+      112,
+      40,
+      72,
+      108,
+      130,
+      48,
+      88,
+      132,
+      156,
+      60,
+      110,
+      160,
+      192,
+      72,
+      130,
+      192,
+      224,
+      80,
+      150,
+      224,
+      264,
+      96,
+      176,
+      260,
+      308,
+      104,
+      198,
+      288,
+      352,
+      120,
+      216,
+      320,
+      384,
+      132,
+      240,
+      360,
+      432,
+      144,
+      280,
+      408,
+      480,
+      168,
+      308,
+      448,
+      532,
+      180,
+      338,
+      504,
+      588,
+      196,
+      364,
+      546,
+      650,
+      224,
+      416,
+      600,
+      700,
+      224,
+      442,
+      644,
+      750,
+      252,
+      476,
+      690,
+      816,
+      270,
+      504,
+      750,
+      900,
+      300,
+      560,
+      810,
+      960,
+      312,
+      588,
+      870,
+      1050,
+      336,
+      644,
+      952,
+      1110,
+      360,
+      700,
+      1020,
+      1200,
+      390,
+      728,
+      1050,
+      1260,
+      420,
+      784,
+      1140,
+      1350,
+      450,
+      812,
+      1200,
+      1440,
+      480,
+      868,
+      1290,
+      1530,
+      510,
+      924,
+      1350,
+      1620,
+      540,
+      980,
+      1440,
+      1710,
+      570,
+      1036,
+      1530,
+      1800,
+      570,
+      1064,
+      1590,
+      1890,
+      600,
+      1120,
+      1680,
+      1980,
+      630,
+      1204,
+      1770,
+      2100,
+      660,
+      1260,
+      1860,
+      2220,
+      720,
+      1316,
+      1950,
+      2310,
+      750,
+      1372,
+      2040,
+      2430
+    ];
+    exports2.getBlocksCount = function getBlocksCount(version, errorCorrectionLevel) {
+      switch (errorCorrectionLevel) {
+        case ECLevel.L:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 0];
+        case ECLevel.M:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 1];
+        case ECLevel.Q:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 2];
+        case ECLevel.H:
+          return EC_BLOCKS_TABLE[(version - 1) * 4 + 3];
+        default:
+          return void 0;
+      }
+    };
+    exports2.getTotalCodewordsCount = function getTotalCodewordsCount(version, errorCorrectionLevel) {
+      switch (errorCorrectionLevel) {
+        case ECLevel.L:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 0];
+        case ECLevel.M:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 1];
+        case ECLevel.Q:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 2];
+        case ECLevel.H:
+          return EC_CODEWORDS_TABLE[(version - 1) * 4 + 3];
+        default:
+          return void 0;
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/galois-field.js
+var require_galois_field = __commonJS({
+  "node_modules/qrcode/lib/core/galois-field.js"(exports2) {
+    var EXP_TABLE = new Uint8Array(512);
+    var LOG_TABLE = new Uint8Array(256);
+    (function initTables() {
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP_TABLE[i] = x;
+        LOG_TABLE[x] = i;
+        x <<= 1;
+        if (x & 256) {
+          x ^= 285;
+        }
+      }
+      for (let i = 255; i < 512; i++) {
+        EXP_TABLE[i] = EXP_TABLE[i - 255];
+      }
+    })();
+    exports2.log = function log2(n) {
+      if (n < 1) throw new Error("log(" + n + ")");
+      return LOG_TABLE[n];
+    };
+    exports2.exp = function exp(n) {
+      return EXP_TABLE[n];
+    };
+    exports2.mul = function mul(x, y) {
+      if (x === 0 || y === 0) return 0;
+      return EXP_TABLE[LOG_TABLE[x] + LOG_TABLE[y]];
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/polynomial.js
+var require_polynomial = __commonJS({
+  "node_modules/qrcode/lib/core/polynomial.js"(exports2) {
+    var GF = require_galois_field();
+    exports2.mul = function mul(p1, p2) {
+      const coeff = new Uint8Array(p1.length + p2.length - 1);
+      for (let i = 0; i < p1.length; i++) {
+        for (let j = 0; j < p2.length; j++) {
+          coeff[i + j] ^= GF.mul(p1[i], p2[j]);
+        }
+      }
+      return coeff;
+    };
+    exports2.mod = function mod(divident, divisor) {
+      let result = new Uint8Array(divident);
+      while (result.length - divisor.length >= 0) {
+        const coeff = result[0];
+        for (let i = 0; i < divisor.length; i++) {
+          result[i] ^= GF.mul(divisor[i], coeff);
+        }
+        let offset = 0;
+        while (offset < result.length && result[offset] === 0) offset++;
+        result = result.slice(offset);
+      }
+      return result;
+    };
+    exports2.generateECPolynomial = function generateECPolynomial(degree) {
+      let poly = new Uint8Array([1]);
+      for (let i = 0; i < degree; i++) {
+        poly = exports2.mul(poly, new Uint8Array([1, GF.exp(i)]));
+      }
+      return poly;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/reed-solomon-encoder.js
+var require_reed_solomon_encoder = __commonJS({
+  "node_modules/qrcode/lib/core/reed-solomon-encoder.js"(exports2, module2) {
+    var Polynomial = require_polynomial();
+    function ReedSolomonEncoder(degree) {
+      this.genPoly = void 0;
+      this.degree = degree;
+      if (this.degree) this.initialize(this.degree);
+    }
+    ReedSolomonEncoder.prototype.initialize = function initialize(degree) {
+      this.degree = degree;
+      this.genPoly = Polynomial.generateECPolynomial(this.degree);
+    };
+    ReedSolomonEncoder.prototype.encode = function encode(data) {
+      if (!this.genPoly) {
+        throw new Error("Encoder not initialized");
+      }
+      const paddedData = new Uint8Array(data.length + this.degree);
+      paddedData.set(data);
+      const remainder = Polynomial.mod(paddedData, this.genPoly);
+      const start = this.degree - remainder.length;
+      if (start > 0) {
+        const buff = new Uint8Array(this.degree);
+        buff.set(remainder, start);
+        return buff;
+      }
+      return remainder;
+    };
+    module2.exports = ReedSolomonEncoder;
+  }
+});
+
+// node_modules/qrcode/lib/core/version-check.js
+var require_version_check = __commonJS({
+  "node_modules/qrcode/lib/core/version-check.js"(exports2) {
+    exports2.isValid = function isValid(version) {
+      return !isNaN(version) && version >= 1 && version <= 40;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/regex.js
+var require_regex = __commonJS({
+  "node_modules/qrcode/lib/core/regex.js"(exports2) {
+    var numeric = "[0-9]+";
+    var alphanumeric = "[A-Z $%*+\\-./:]+";
+    var kanji = "(?:[u3000-u303F]|[u3040-u309F]|[u30A0-u30FF]|[uFF00-uFFEF]|[u4E00-u9FAF]|[u2605-u2606]|[u2190-u2195]|u203B|[u2010u2015u2018u2019u2025u2026u201Cu201Du2225u2260]|[u0391-u0451]|[u00A7u00A8u00B1u00B4u00D7u00F7])+";
+    kanji = kanji.replace(/u/g, "\\u");
+    var byte = "(?:(?![A-Z0-9 $%*+\\-./:]|" + kanji + ")(?:.|[\r\n]))+";
+    exports2.KANJI = new RegExp(kanji, "g");
+    exports2.BYTE_KANJI = new RegExp("[^A-Z0-9 $%*+\\-./:]+", "g");
+    exports2.BYTE = new RegExp(byte, "g");
+    exports2.NUMERIC = new RegExp(numeric, "g");
+    exports2.ALPHANUMERIC = new RegExp(alphanumeric, "g");
+    var TEST_KANJI = new RegExp("^" + kanji + "$");
+    var TEST_NUMERIC = new RegExp("^" + numeric + "$");
+    var TEST_ALPHANUMERIC = new RegExp("^[A-Z0-9 $%*+\\-./:]+$");
+    exports2.testKanji = function testKanji(str) {
+      return TEST_KANJI.test(str);
+    };
+    exports2.testNumeric = function testNumeric(str) {
+      return TEST_NUMERIC.test(str);
+    };
+    exports2.testAlphanumeric = function testAlphanumeric(str) {
+      return TEST_ALPHANUMERIC.test(str);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/mode.js
+var require_mode = __commonJS({
+  "node_modules/qrcode/lib/core/mode.js"(exports2) {
+    var VersionCheck = require_version_check();
+    var Regex = require_regex();
+    exports2.NUMERIC = {
+      id: "Numeric",
+      bit: 1 << 0,
+      ccBits: [10, 12, 14]
+    };
+    exports2.ALPHANUMERIC = {
+      id: "Alphanumeric",
+      bit: 1 << 1,
+      ccBits: [9, 11, 13]
+    };
+    exports2.BYTE = {
+      id: "Byte",
+      bit: 1 << 2,
+      ccBits: [8, 16, 16]
+    };
+    exports2.KANJI = {
+      id: "Kanji",
+      bit: 1 << 3,
+      ccBits: [8, 10, 12]
+    };
+    exports2.MIXED = {
+      bit: -1
+    };
+    exports2.getCharCountIndicator = function getCharCountIndicator(mode, version) {
+      if (!mode.ccBits) throw new Error("Invalid mode: " + mode);
+      if (!VersionCheck.isValid(version)) {
+        throw new Error("Invalid version: " + version);
+      }
+      if (version >= 1 && version < 10) return mode.ccBits[0];
+      else if (version < 27) return mode.ccBits[1];
+      return mode.ccBits[2];
+    };
+    exports2.getBestModeForData = function getBestModeForData(dataStr) {
+      if (Regex.testNumeric(dataStr)) return exports2.NUMERIC;
+      else if (Regex.testAlphanumeric(dataStr)) return exports2.ALPHANUMERIC;
+      else if (Regex.testKanji(dataStr)) return exports2.KANJI;
+      else return exports2.BYTE;
+    };
+    exports2.toString = function toString(mode) {
+      if (mode && mode.id) return mode.id;
+      throw new Error("Invalid mode");
+    };
+    exports2.isValid = function isValid(mode) {
+      return mode && mode.bit && mode.ccBits;
+    };
+    function fromString(string) {
+      if (typeof string !== "string") {
+        throw new Error("Param is not a string");
+      }
+      const lcStr = string.toLowerCase();
+      switch (lcStr) {
+        case "numeric":
+          return exports2.NUMERIC;
+        case "alphanumeric":
+          return exports2.ALPHANUMERIC;
+        case "kanji":
+          return exports2.KANJI;
+        case "byte":
+          return exports2.BYTE;
+        default:
+          throw new Error("Unknown mode: " + string);
+      }
+    }
+    exports2.from = function from(value, defaultValue) {
+      if (exports2.isValid(value)) {
+        return value;
+      }
+      try {
+        return fromString(value);
+      } catch (e) {
+        return defaultValue;
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/version.js
+var require_version2 = __commonJS({
+  "node_modules/qrcode/lib/core/version.js"(exports2) {
+    var Utils = require_utils3();
+    var ECCode = require_error_correction_code();
+    var ECLevel = require_error_correction_level();
+    var Mode = require_mode();
+    var VersionCheck = require_version_check();
+    var G18 = 1 << 12 | 1 << 11 | 1 << 10 | 1 << 9 | 1 << 8 | 1 << 5 | 1 << 2 | 1 << 0;
+    var G18_BCH = Utils.getBCHDigit(G18);
+    function getBestVersionForDataLength(mode, length, errorCorrectionLevel) {
+      for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+        if (length <= exports2.getCapacity(currentVersion, errorCorrectionLevel, mode)) {
+          return currentVersion;
+        }
+      }
+      return void 0;
+    }
+    function getReservedBitsCount(mode, version) {
+      return Mode.getCharCountIndicator(mode, version) + 4;
+    }
+    function getTotalBitsFromDataArray(segments, version) {
+      let totalBits = 0;
+      segments.forEach(function(data) {
+        const reservedBits = getReservedBitsCount(data.mode, version);
+        totalBits += reservedBits + data.getBitsLength();
+      });
+      return totalBits;
+    }
+    function getBestVersionForMixedData(segments, errorCorrectionLevel) {
+      for (let currentVersion = 1; currentVersion <= 40; currentVersion++) {
+        const length = getTotalBitsFromDataArray(segments, currentVersion);
+        if (length <= exports2.getCapacity(currentVersion, errorCorrectionLevel, Mode.MIXED)) {
+          return currentVersion;
+        }
+      }
+      return void 0;
+    }
+    exports2.from = function from(value, defaultValue) {
+      if (VersionCheck.isValid(value)) {
+        return parseInt(value, 10);
+      }
+      return defaultValue;
+    };
+    exports2.getCapacity = function getCapacity(version, errorCorrectionLevel, mode) {
+      if (!VersionCheck.isValid(version)) {
+        throw new Error("Invalid QR Code version");
+      }
+      if (typeof mode === "undefined") mode = Mode.BYTE;
+      const totalCodewords = Utils.getSymbolTotalCodewords(version);
+      const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel);
+      const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8;
+      if (mode === Mode.MIXED) return dataTotalCodewordsBits;
+      const usableBits = dataTotalCodewordsBits - getReservedBitsCount(mode, version);
+      switch (mode) {
+        case Mode.NUMERIC:
+          return Math.floor(usableBits / 10 * 3);
+        case Mode.ALPHANUMERIC:
+          return Math.floor(usableBits / 11 * 2);
+        case Mode.KANJI:
+          return Math.floor(usableBits / 13);
+        case Mode.BYTE:
+        default:
+          return Math.floor(usableBits / 8);
+      }
+    };
+    exports2.getBestVersionForData = function getBestVersionForData(data, errorCorrectionLevel) {
+      let seg;
+      const ecl = ECLevel.from(errorCorrectionLevel, ECLevel.M);
+      if (Array.isArray(data)) {
+        if (data.length > 1) {
+          return getBestVersionForMixedData(data, ecl);
+        }
+        if (data.length === 0) {
+          return 1;
+        }
+        seg = data[0];
+      } else {
+        seg = data;
+      }
+      return getBestVersionForDataLength(seg.mode, seg.getLength(), ecl);
+    };
+    exports2.getEncodedBits = function getEncodedBits(version) {
+      if (!VersionCheck.isValid(version) || version < 7) {
+        throw new Error("Invalid QR Code version");
+      }
+      let d = version << 12;
+      while (Utils.getBCHDigit(d) - G18_BCH >= 0) {
+        d ^= G18 << Utils.getBCHDigit(d) - G18_BCH;
+      }
+      return version << 12 | d;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/format-info.js
+var require_format_info = __commonJS({
+  "node_modules/qrcode/lib/core/format-info.js"(exports2) {
+    var Utils = require_utils3();
+    var G15 = 1 << 10 | 1 << 8 | 1 << 5 | 1 << 4 | 1 << 2 | 1 << 1 | 1 << 0;
+    var G15_MASK = 1 << 14 | 1 << 12 | 1 << 10 | 1 << 4 | 1 << 1;
+    var G15_BCH = Utils.getBCHDigit(G15);
+    exports2.getEncodedBits = function getEncodedBits(errorCorrectionLevel, mask) {
+      const data = errorCorrectionLevel.bit << 3 | mask;
+      let d = data << 10;
+      while (Utils.getBCHDigit(d) - G15_BCH >= 0) {
+        d ^= G15 << Utils.getBCHDigit(d) - G15_BCH;
+      }
+      return (data << 10 | d) ^ G15_MASK;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/numeric-data.js
+var require_numeric_data = __commonJS({
+  "node_modules/qrcode/lib/core/numeric-data.js"(exports2, module2) {
+    var Mode = require_mode();
+    function NumericData(data) {
+      this.mode = Mode.NUMERIC;
+      this.data = data.toString();
+    }
+    NumericData.getBitsLength = function getBitsLength(length) {
+      return 10 * Math.floor(length / 3) + (length % 3 ? length % 3 * 3 + 1 : 0);
+    };
+    NumericData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    NumericData.prototype.getBitsLength = function getBitsLength() {
+      return NumericData.getBitsLength(this.data.length);
+    };
+    NumericData.prototype.write = function write(bitBuffer) {
+      let i, group, value;
+      for (i = 0; i + 3 <= this.data.length; i += 3) {
+        group = this.data.substr(i, 3);
+        value = parseInt(group, 10);
+        bitBuffer.put(value, 10);
+      }
+      const remainingNum = this.data.length - i;
+      if (remainingNum > 0) {
+        group = this.data.substr(i);
+        value = parseInt(group, 10);
+        bitBuffer.put(value, remainingNum * 3 + 1);
+      }
+    };
+    module2.exports = NumericData;
+  }
+});
+
+// node_modules/qrcode/lib/core/alphanumeric-data.js
+var require_alphanumeric_data = __commonJS({
+  "node_modules/qrcode/lib/core/alphanumeric-data.js"(exports2, module2) {
+    var Mode = require_mode();
+    var ALPHA_NUM_CHARS = [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "K",
+      "L",
+      "M",
+      "N",
+      "O",
+      "P",
+      "Q",
+      "R",
+      "S",
+      "T",
+      "U",
+      "V",
+      "W",
+      "X",
+      "Y",
+      "Z",
+      " ",
+      "$",
+      "%",
+      "*",
+      "+",
+      "-",
+      ".",
+      "/",
+      ":"
+    ];
+    function AlphanumericData(data) {
+      this.mode = Mode.ALPHANUMERIC;
+      this.data = data;
+    }
+    AlphanumericData.getBitsLength = function getBitsLength(length) {
+      return 11 * Math.floor(length / 2) + 6 * (length % 2);
+    };
+    AlphanumericData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    AlphanumericData.prototype.getBitsLength = function getBitsLength() {
+      return AlphanumericData.getBitsLength(this.data.length);
+    };
+    AlphanumericData.prototype.write = function write(bitBuffer) {
+      let i;
+      for (i = 0; i + 2 <= this.data.length; i += 2) {
+        let value = ALPHA_NUM_CHARS.indexOf(this.data[i]) * 45;
+        value += ALPHA_NUM_CHARS.indexOf(this.data[i + 1]);
+        bitBuffer.put(value, 11);
+      }
+      if (this.data.length % 2) {
+        bitBuffer.put(ALPHA_NUM_CHARS.indexOf(this.data[i]), 6);
+      }
+    };
+    module2.exports = AlphanumericData;
+  }
+});
+
+// node_modules/qrcode/lib/core/byte-data.js
+var require_byte_data = __commonJS({
+  "node_modules/qrcode/lib/core/byte-data.js"(exports2, module2) {
+    var Mode = require_mode();
+    function ByteData(data) {
+      this.mode = Mode.BYTE;
+      if (typeof data === "string") {
+        this.data = new TextEncoder().encode(data);
+      } else {
+        this.data = new Uint8Array(data);
+      }
+    }
+    ByteData.getBitsLength = function getBitsLength(length) {
+      return length * 8;
+    };
+    ByteData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    ByteData.prototype.getBitsLength = function getBitsLength() {
+      return ByteData.getBitsLength(this.data.length);
+    };
+    ByteData.prototype.write = function(bitBuffer) {
+      for (let i = 0, l = this.data.length; i < l; i++) {
+        bitBuffer.put(this.data[i], 8);
+      }
+    };
+    module2.exports = ByteData;
+  }
+});
+
+// node_modules/qrcode/lib/core/kanji-data.js
+var require_kanji_data = __commonJS({
+  "node_modules/qrcode/lib/core/kanji-data.js"(exports2, module2) {
+    var Mode = require_mode();
+    var Utils = require_utils3();
+    function KanjiData(data) {
+      this.mode = Mode.KANJI;
+      this.data = data;
+    }
+    KanjiData.getBitsLength = function getBitsLength(length) {
+      return length * 13;
+    };
+    KanjiData.prototype.getLength = function getLength() {
+      return this.data.length;
+    };
+    KanjiData.prototype.getBitsLength = function getBitsLength() {
+      return KanjiData.getBitsLength(this.data.length);
+    };
+    KanjiData.prototype.write = function(bitBuffer) {
+      let i;
+      for (i = 0; i < this.data.length; i++) {
+        let value = Utils.toSJIS(this.data[i]);
+        if (value >= 33088 && value <= 40956) {
+          value -= 33088;
+        } else if (value >= 57408 && value <= 60351) {
+          value -= 49472;
+        } else {
+          throw new Error(
+            "Invalid SJIS character: " + this.data[i] + "\nMake sure your charset is UTF-8"
+          );
+        }
+        value = (value >>> 8 & 255) * 192 + (value & 255);
+        bitBuffer.put(value, 13);
+      }
+    };
+    module2.exports = KanjiData;
+  }
+});
+
+// node_modules/dijkstrajs/dijkstra.js
+var require_dijkstra = __commonJS({
+  "node_modules/dijkstrajs/dijkstra.js"(exports2, module2) {
+    "use strict";
+    var dijkstra = {
+      single_source_shortest_paths: function(graph, s, d) {
+        var predecessors = {};
+        var costs = {};
+        costs[s] = 0;
+        var open = dijkstra.PriorityQueue.make();
+        open.push(s, 0);
+        var closest, u, v, cost_of_s_to_u, adjacent_nodes, cost_of_e, cost_of_s_to_u_plus_cost_of_e, cost_of_s_to_v, first_visit;
+        while (!open.empty()) {
+          closest = open.pop();
+          u = closest.value;
+          cost_of_s_to_u = closest.cost;
+          adjacent_nodes = graph[u] || {};
+          for (v in adjacent_nodes) {
+            if (adjacent_nodes.hasOwnProperty(v)) {
+              cost_of_e = adjacent_nodes[v];
+              cost_of_s_to_u_plus_cost_of_e = cost_of_s_to_u + cost_of_e;
+              cost_of_s_to_v = costs[v];
+              first_visit = typeof costs[v] === "undefined";
+              if (first_visit || cost_of_s_to_v > cost_of_s_to_u_plus_cost_of_e) {
+                costs[v] = cost_of_s_to_u_plus_cost_of_e;
+                open.push(v, cost_of_s_to_u_plus_cost_of_e);
+                predecessors[v] = u;
+              }
+            }
+          }
+        }
+        if (typeof d !== "undefined" && typeof costs[d] === "undefined") {
+          var msg = ["Could not find a path from ", s, " to ", d, "."].join("");
+          throw new Error(msg);
+        }
+        return predecessors;
+      },
+      extract_shortest_path_from_predecessor_list: function(predecessors, d) {
+        var nodes = [];
+        var u = d;
+        var predecessor;
+        while (u) {
+          nodes.push(u);
+          predecessor = predecessors[u];
+          u = predecessors[u];
+        }
+        nodes.reverse();
+        return nodes;
+      },
+      find_path: function(graph, s, d) {
+        var predecessors = dijkstra.single_source_shortest_paths(graph, s, d);
+        return dijkstra.extract_shortest_path_from_predecessor_list(
+          predecessors,
+          d
+        );
+      },
+      /**
+       * A very naive priority queue implementation.
+       */
+      PriorityQueue: {
+        make: function(opts) {
+          var T = dijkstra.PriorityQueue, t = {}, key;
+          opts = opts || {};
+          for (key in T) {
+            if (T.hasOwnProperty(key)) {
+              t[key] = T[key];
+            }
+          }
+          t.queue = [];
+          t.sorter = opts.sorter || T.default_sorter;
+          return t;
+        },
+        default_sorter: function(a, b) {
+          return a.cost - b.cost;
+        },
+        /**
+         * Add a new item to the queue and ensure the highest priority element
+         * is at the front of the queue.
+         */
+        push: function(value, cost) {
+          var item = { value, cost };
+          this.queue.push(item);
+          this.queue.sort(this.sorter);
+        },
+        /**
+         * Return the highest priority element in the queue.
+         */
+        pop: function() {
+          return this.queue.shift();
+        },
+        empty: function() {
+          return this.queue.length === 0;
+        }
+      }
+    };
+    if (typeof module2 !== "undefined") {
+      module2.exports = dijkstra;
+    }
+  }
+});
+
+// node_modules/qrcode/lib/core/segments.js
+var require_segments = __commonJS({
+  "node_modules/qrcode/lib/core/segments.js"(exports2) {
+    var Mode = require_mode();
+    var NumericData = require_numeric_data();
+    var AlphanumericData = require_alphanumeric_data();
+    var ByteData = require_byte_data();
+    var KanjiData = require_kanji_data();
+    var Regex = require_regex();
+    var Utils = require_utils3();
+    var dijkstra = require_dijkstra();
+    function getStringByteLength(str) {
+      return unescape(encodeURIComponent(str)).length;
+    }
+    function getSegments(regex, mode, str) {
+      const segments = [];
+      let result;
+      while ((result = regex.exec(str)) !== null) {
+        segments.push({
+          data: result[0],
+          index: result.index,
+          mode,
+          length: result[0].length
+        });
+      }
+      return segments;
+    }
+    function getSegmentsFromString(dataStr) {
+      const numSegs = getSegments(Regex.NUMERIC, Mode.NUMERIC, dataStr);
+      const alphaNumSegs = getSegments(Regex.ALPHANUMERIC, Mode.ALPHANUMERIC, dataStr);
+      let byteSegs;
+      let kanjiSegs;
+      if (Utils.isKanjiModeEnabled()) {
+        byteSegs = getSegments(Regex.BYTE, Mode.BYTE, dataStr);
+        kanjiSegs = getSegments(Regex.KANJI, Mode.KANJI, dataStr);
+      } else {
+        byteSegs = getSegments(Regex.BYTE_KANJI, Mode.BYTE, dataStr);
+        kanjiSegs = [];
+      }
+      const segs = numSegs.concat(alphaNumSegs, byteSegs, kanjiSegs);
+      return segs.sort(function(s1, s2) {
+        return s1.index - s2.index;
+      }).map(function(obj) {
+        return {
+          data: obj.data,
+          mode: obj.mode,
+          length: obj.length
+        };
+      });
+    }
+    function getSegmentBitsLength(length, mode) {
+      switch (mode) {
+        case Mode.NUMERIC:
+          return NumericData.getBitsLength(length);
+        case Mode.ALPHANUMERIC:
+          return AlphanumericData.getBitsLength(length);
+        case Mode.KANJI:
+          return KanjiData.getBitsLength(length);
+        case Mode.BYTE:
+          return ByteData.getBitsLength(length);
+      }
+    }
+    function mergeSegments(segs) {
+      return segs.reduce(function(acc, curr) {
+        const prevSeg = acc.length - 1 >= 0 ? acc[acc.length - 1] : null;
+        if (prevSeg && prevSeg.mode === curr.mode) {
+          acc[acc.length - 1].data += curr.data;
+          return acc;
+        }
+        acc.push(curr);
+        return acc;
+      }, []);
+    }
+    function buildNodes(segs) {
+      const nodes = [];
+      for (let i = 0; i < segs.length; i++) {
+        const seg = segs[i];
+        switch (seg.mode) {
+          case Mode.NUMERIC:
+            nodes.push([
+              seg,
+              { data: seg.data, mode: Mode.ALPHANUMERIC, length: seg.length },
+              { data: seg.data, mode: Mode.BYTE, length: seg.length }
+            ]);
+            break;
+          case Mode.ALPHANUMERIC:
+            nodes.push([
+              seg,
+              { data: seg.data, mode: Mode.BYTE, length: seg.length }
+            ]);
+            break;
+          case Mode.KANJI:
+            nodes.push([
+              seg,
+              { data: seg.data, mode: Mode.BYTE, length: getStringByteLength(seg.data) }
+            ]);
+            break;
+          case Mode.BYTE:
+            nodes.push([
+              { data: seg.data, mode: Mode.BYTE, length: getStringByteLength(seg.data) }
+            ]);
+        }
+      }
+      return nodes;
+    }
+    function buildGraph(nodes, version) {
+      const table = {};
+      const graph = { start: {} };
+      let prevNodeIds = ["start"];
+      for (let i = 0; i < nodes.length; i++) {
+        const nodeGroup = nodes[i];
+        const currentNodeIds = [];
+        for (let j = 0; j < nodeGroup.length; j++) {
+          const node = nodeGroup[j];
+          const key = "" + i + j;
+          currentNodeIds.push(key);
+          table[key] = { node, lastCount: 0 };
+          graph[key] = {};
+          for (let n = 0; n < prevNodeIds.length; n++) {
+            const prevNodeId = prevNodeIds[n];
+            if (table[prevNodeId] && table[prevNodeId].node.mode === node.mode) {
+              graph[prevNodeId][key] = getSegmentBitsLength(table[prevNodeId].lastCount + node.length, node.mode) - getSegmentBitsLength(table[prevNodeId].lastCount, node.mode);
+              table[prevNodeId].lastCount += node.length;
+            } else {
+              if (table[prevNodeId]) table[prevNodeId].lastCount = node.length;
+              graph[prevNodeId][key] = getSegmentBitsLength(node.length, node.mode) + 4 + Mode.getCharCountIndicator(node.mode, version);
+            }
+          }
+        }
+        prevNodeIds = currentNodeIds;
+      }
+      for (let n = 0; n < prevNodeIds.length; n++) {
+        graph[prevNodeIds[n]].end = 0;
+      }
+      return { map: graph, table };
+    }
+    function buildSingleSegment(data, modesHint) {
+      let mode;
+      const bestMode = Mode.getBestModeForData(data);
+      mode = Mode.from(modesHint, bestMode);
+      if (mode !== Mode.BYTE && mode.bit < bestMode.bit) {
+        throw new Error('"' + data + '" cannot be encoded with mode ' + Mode.toString(mode) + ".\n Suggested mode is: " + Mode.toString(bestMode));
+      }
+      if (mode === Mode.KANJI && !Utils.isKanjiModeEnabled()) {
+        mode = Mode.BYTE;
+      }
+      switch (mode) {
+        case Mode.NUMERIC:
+          return new NumericData(data);
+        case Mode.ALPHANUMERIC:
+          return new AlphanumericData(data);
+        case Mode.KANJI:
+          return new KanjiData(data);
+        case Mode.BYTE:
+          return new ByteData(data);
+      }
+    }
+    exports2.fromArray = function fromArray(array) {
+      return array.reduce(function(acc, seg) {
+        if (typeof seg === "string") {
+          acc.push(buildSingleSegment(seg, null));
+        } else if (seg.data) {
+          acc.push(buildSingleSegment(seg.data, seg.mode));
+        }
+        return acc;
+      }, []);
+    };
+    exports2.fromString = function fromString(data, version) {
+      const segs = getSegmentsFromString(data, Utils.isKanjiModeEnabled());
+      const nodes = buildNodes(segs);
+      const graph = buildGraph(nodes, version);
+      const path5 = dijkstra.find_path(graph.map, "start", "end");
+      const optimizedSegs = [];
+      for (let i = 1; i < path5.length - 1; i++) {
+        optimizedSegs.push(graph.table[path5[i]].node);
+      }
+      return exports2.fromArray(mergeSegments(optimizedSegs));
+    };
+    exports2.rawSplit = function rawSplit(data) {
+      return exports2.fromArray(
+        getSegmentsFromString(data, Utils.isKanjiModeEnabled())
+      );
+    };
+  }
+});
+
+// node_modules/qrcode/lib/core/qrcode.js
+var require_qrcode = __commonJS({
+  "node_modules/qrcode/lib/core/qrcode.js"(exports2) {
+    var Utils = require_utils3();
+    var ECLevel = require_error_correction_level();
+    var BitBuffer = require_bit_buffer();
+    var BitMatrix = require_bit_matrix();
+    var AlignmentPattern = require_alignment_pattern();
+    var FinderPattern = require_finder_pattern();
+    var MaskPattern = require_mask_pattern();
+    var ECCode = require_error_correction_code();
+    var ReedSolomonEncoder = require_reed_solomon_encoder();
+    var Version = require_version2();
+    var FormatInfo = require_format_info();
+    var Mode = require_mode();
+    var Segments = require_segments();
+    function setupFinderPattern(matrix, version) {
+      const size = matrix.size;
+      const pos = FinderPattern.getPositions(version);
+      for (let i = 0; i < pos.length; i++) {
+        const row = pos[i][0];
+        const col = pos[i][1];
+        for (let r = -1; r <= 7; r++) {
+          if (row + r <= -1 || size <= row + r) continue;
+          for (let c = -1; c <= 7; c++) {
+            if (col + c <= -1 || size <= col + c) continue;
+            if (r >= 0 && r <= 6 && (c === 0 || c === 6) || c >= 0 && c <= 6 && (r === 0 || r === 6) || r >= 2 && r <= 4 && c >= 2 && c <= 4) {
+              matrix.set(row + r, col + c, true, true);
+            } else {
+              matrix.set(row + r, col + c, false, true);
+            }
+          }
+        }
+      }
+    }
+    function setupTimingPattern(matrix) {
+      const size = matrix.size;
+      for (let r = 8; r < size - 8; r++) {
+        const value = r % 2 === 0;
+        matrix.set(r, 6, value, true);
+        matrix.set(6, r, value, true);
+      }
+    }
+    function setupAlignmentPattern(matrix, version) {
+      const pos = AlignmentPattern.getPositions(version);
+      for (let i = 0; i < pos.length; i++) {
+        const row = pos[i][0];
+        const col = pos[i][1];
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            if (r === -2 || r === 2 || c === -2 || c === 2 || r === 0 && c === 0) {
+              matrix.set(row + r, col + c, true, true);
+            } else {
+              matrix.set(row + r, col + c, false, true);
+            }
+          }
+        }
+      }
+    }
+    function setupVersionInfo(matrix, version) {
+      const size = matrix.size;
+      const bits = Version.getEncodedBits(version);
+      let row, col, mod;
+      for (let i = 0; i < 18; i++) {
+        row = Math.floor(i / 3);
+        col = i % 3 + size - 8 - 3;
+        mod = (bits >> i & 1) === 1;
+        matrix.set(row, col, mod, true);
+        matrix.set(col, row, mod, true);
+      }
+    }
+    function setupFormatInfo(matrix, errorCorrectionLevel, maskPattern) {
+      const size = matrix.size;
+      const bits = FormatInfo.getEncodedBits(errorCorrectionLevel, maskPattern);
+      let i, mod;
+      for (i = 0; i < 15; i++) {
+        mod = (bits >> i & 1) === 1;
+        if (i < 6) {
+          matrix.set(i, 8, mod, true);
+        } else if (i < 8) {
+          matrix.set(i + 1, 8, mod, true);
+        } else {
+          matrix.set(size - 15 + i, 8, mod, true);
+        }
+        if (i < 8) {
+          matrix.set(8, size - i - 1, mod, true);
+        } else if (i < 9) {
+          matrix.set(8, 15 - i - 1 + 1, mod, true);
+        } else {
+          matrix.set(8, 15 - i - 1, mod, true);
+        }
+      }
+      matrix.set(size - 8, 8, 1, true);
+    }
+    function setupData(matrix, data) {
+      const size = matrix.size;
+      let inc = -1;
+      let row = size - 1;
+      let bitIndex = 7;
+      let byteIndex = 0;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        while (true) {
+          for (let c = 0; c < 2; c++) {
+            if (!matrix.isReserved(row, col - c)) {
+              let dark = false;
+              if (byteIndex < data.length) {
+                dark = (data[byteIndex] >>> bitIndex & 1) === 1;
+              }
+              matrix.set(row, col - c, dark);
+              bitIndex--;
+              if (bitIndex === -1) {
+                byteIndex++;
+                bitIndex = 7;
+              }
+            }
+          }
+          row += inc;
+          if (row < 0 || size <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    }
+    function createData(version, errorCorrectionLevel, segments) {
+      const buffer = new BitBuffer();
+      segments.forEach(function(data) {
+        buffer.put(data.mode.bit, 4);
+        buffer.put(data.getLength(), Mode.getCharCountIndicator(data.mode, version));
+        data.write(buffer);
+      });
+      const totalCodewords = Utils.getSymbolTotalCodewords(version);
+      const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel);
+      const dataTotalCodewordsBits = (totalCodewords - ecTotalCodewords) * 8;
+      if (buffer.getLengthInBits() + 4 <= dataTotalCodewordsBits) {
+        buffer.put(0, 4);
+      }
+      while (buffer.getLengthInBits() % 8 !== 0) {
+        buffer.putBit(0);
+      }
+      const remainingByte = (dataTotalCodewordsBits - buffer.getLengthInBits()) / 8;
+      for (let i = 0; i < remainingByte; i++) {
+        buffer.put(i % 2 ? 17 : 236, 8);
+      }
+      return createCodewords(buffer, version, errorCorrectionLevel);
+    }
+    function createCodewords(bitBuffer, version, errorCorrectionLevel) {
+      const totalCodewords = Utils.getSymbolTotalCodewords(version);
+      const ecTotalCodewords = ECCode.getTotalCodewordsCount(version, errorCorrectionLevel);
+      const dataTotalCodewords = totalCodewords - ecTotalCodewords;
+      const ecTotalBlocks = ECCode.getBlocksCount(version, errorCorrectionLevel);
+      const blocksInGroup2 = totalCodewords % ecTotalBlocks;
+      const blocksInGroup1 = ecTotalBlocks - blocksInGroup2;
+      const totalCodewordsInGroup1 = Math.floor(totalCodewords / ecTotalBlocks);
+      const dataCodewordsInGroup1 = Math.floor(dataTotalCodewords / ecTotalBlocks);
+      const dataCodewordsInGroup2 = dataCodewordsInGroup1 + 1;
+      const ecCount = totalCodewordsInGroup1 - dataCodewordsInGroup1;
+      const rs = new ReedSolomonEncoder(ecCount);
+      let offset = 0;
+      const dcData = new Array(ecTotalBlocks);
+      const ecData = new Array(ecTotalBlocks);
+      let maxDataSize = 0;
+      const buffer = new Uint8Array(bitBuffer.buffer);
+      for (let b = 0; b < ecTotalBlocks; b++) {
+        const dataSize = b < blocksInGroup1 ? dataCodewordsInGroup1 : dataCodewordsInGroup2;
+        dcData[b] = buffer.slice(offset, offset + dataSize);
+        ecData[b] = rs.encode(dcData[b]);
+        offset += dataSize;
+        maxDataSize = Math.max(maxDataSize, dataSize);
+      }
+      const data = new Uint8Array(totalCodewords);
+      let index = 0;
+      let i, r;
+      for (i = 0; i < maxDataSize; i++) {
+        for (r = 0; r < ecTotalBlocks; r++) {
+          if (i < dcData[r].length) {
+            data[index++] = dcData[r][i];
+          }
+        }
+      }
+      for (i = 0; i < ecCount; i++) {
+        for (r = 0; r < ecTotalBlocks; r++) {
+          data[index++] = ecData[r][i];
+        }
+      }
+      return data;
+    }
+    function createSymbol(data, version, errorCorrectionLevel, maskPattern) {
+      let segments;
+      if (Array.isArray(data)) {
+        segments = Segments.fromArray(data);
+      } else if (typeof data === "string") {
+        let estimatedVersion = version;
+        if (!estimatedVersion) {
+          const rawSegments = Segments.rawSplit(data);
+          estimatedVersion = Version.getBestVersionForData(rawSegments, errorCorrectionLevel);
+        }
+        segments = Segments.fromString(data, estimatedVersion || 40);
+      } else {
+        throw new Error("Invalid data");
+      }
+      const bestVersion = Version.getBestVersionForData(segments, errorCorrectionLevel);
+      if (!bestVersion) {
+        throw new Error("The amount of data is too big to be stored in a QR Code");
+      }
+      if (!version) {
+        version = bestVersion;
+      } else if (version < bestVersion) {
+        throw new Error(
+          "\nThe chosen QR Code version cannot contain this amount of data.\nMinimum version required to store current data is: " + bestVersion + ".\n"
+        );
+      }
+      const dataBits = createData(version, errorCorrectionLevel, segments);
+      const moduleCount = Utils.getSymbolSize(version);
+      const modules = new BitMatrix(moduleCount);
+      setupFinderPattern(modules, version);
+      setupTimingPattern(modules);
+      setupAlignmentPattern(modules, version);
+      setupFormatInfo(modules, errorCorrectionLevel, 0);
+      if (version >= 7) {
+        setupVersionInfo(modules, version);
+      }
+      setupData(modules, dataBits);
+      if (isNaN(maskPattern)) {
+        maskPattern = MaskPattern.getBestMask(
+          modules,
+          setupFormatInfo.bind(null, modules, errorCorrectionLevel)
+        );
+      }
+      MaskPattern.applyMask(maskPattern, modules);
+      setupFormatInfo(modules, errorCorrectionLevel, maskPattern);
+      return {
+        modules,
+        version,
+        errorCorrectionLevel,
+        maskPattern,
+        segments
+      };
+    }
+    exports2.create = function create(data, options) {
+      if (typeof data === "undefined" || data === "") {
+        throw new Error("No input text");
+      }
+      let errorCorrectionLevel = ECLevel.M;
+      let version;
+      let mask;
+      if (typeof options !== "undefined") {
+        errorCorrectionLevel = ECLevel.from(options.errorCorrectionLevel, ECLevel.M);
+        version = Version.from(options.version);
+        mask = MaskPattern.from(options.maskPattern);
+        if (options.toSJISFunc) {
+          Utils.setToSJISFunction(options.toSJISFunc);
+        }
+      }
+      return createSymbol(data, version, errorCorrectionLevel, mask);
+    };
+  }
+});
+
+// node_modules/pngjs/lib/chunkstream.js
+var require_chunkstream = __commonJS({
+  "node_modules/pngjs/lib/chunkstream.js"(exports2, module2) {
+    "use strict";
+    var util = require("util");
+    var Stream = require("stream");
+    var ChunkStream = module2.exports = function() {
+      Stream.call(this);
+      this._buffers = [];
+      this._buffered = 0;
+      this._reads = [];
+      this._paused = false;
+      this._encoding = "utf8";
+      this.writable = true;
+    };
+    util.inherits(ChunkStream, Stream);
+    ChunkStream.prototype.read = function(length, callback) {
+      this._reads.push({
+        length: Math.abs(length),
+        // if length < 0 then at most this length
+        allowLess: length < 0,
+        func: callback
+      });
+      process.nextTick(
+        function() {
+          this._process();
+          if (this._paused && this._reads && this._reads.length > 0) {
+            this._paused = false;
+            this.emit("drain");
+          }
+        }.bind(this)
+      );
+    };
+    ChunkStream.prototype.write = function(data, encoding) {
+      if (!this.writable) {
+        this.emit("error", new Error("Stream not writable"));
+        return false;
+      }
+      let dataBuffer;
+      if (Buffer.isBuffer(data)) {
+        dataBuffer = data;
+      } else {
+        dataBuffer = Buffer.from(data, encoding || this._encoding);
+      }
+      this._buffers.push(dataBuffer);
+      this._buffered += dataBuffer.length;
+      this._process();
+      if (this._reads && this._reads.length === 0) {
+        this._paused = true;
+      }
+      return this.writable && !this._paused;
+    };
+    ChunkStream.prototype.end = function(data, encoding) {
+      if (data) {
+        this.write(data, encoding);
+      }
+      this.writable = false;
+      if (!this._buffers) {
+        return;
+      }
+      if (this._buffers.length === 0) {
+        this._end();
+      } else {
+        this._buffers.push(null);
+        this._process();
+      }
+    };
+    ChunkStream.prototype.destroySoon = ChunkStream.prototype.end;
+    ChunkStream.prototype._end = function() {
+      if (this._reads.length > 0) {
+        this.emit("error", new Error("Unexpected end of input"));
+      }
+      this.destroy();
+    };
+    ChunkStream.prototype.destroy = function() {
+      if (!this._buffers) {
+        return;
+      }
+      this.writable = false;
+      this._reads = null;
+      this._buffers = null;
+      this.emit("close");
+    };
+    ChunkStream.prototype._processReadAllowingLess = function(read) {
+      this._reads.shift();
+      let smallerBuf = this._buffers[0];
+      if (smallerBuf.length > read.length) {
+        this._buffered -= read.length;
+        this._buffers[0] = smallerBuf.slice(read.length);
+        read.func.call(this, smallerBuf.slice(0, read.length));
+      } else {
+        this._buffered -= smallerBuf.length;
+        this._buffers.shift();
+        read.func.call(this, smallerBuf);
+      }
+    };
+    ChunkStream.prototype._processRead = function(read) {
+      this._reads.shift();
+      let pos = 0;
+      let count = 0;
+      let data = Buffer.alloc(read.length);
+      while (pos < read.length) {
+        let buf = this._buffers[count++];
+        let len = Math.min(buf.length, read.length - pos);
+        buf.copy(data, pos, 0, len);
+        pos += len;
+        if (len !== buf.length) {
+          this._buffers[--count] = buf.slice(len);
+        }
+      }
+      if (count > 0) {
+        this._buffers.splice(0, count);
+      }
+      this._buffered -= read.length;
+      read.func.call(this, data);
+    };
+    ChunkStream.prototype._process = function() {
+      try {
+        while (this._buffered > 0 && this._reads && this._reads.length > 0) {
+          let read = this._reads[0];
+          if (read.allowLess) {
+            this._processReadAllowingLess(read);
+          } else if (this._buffered >= read.length) {
+            this._processRead(read);
+          } else {
+            break;
+          }
+        }
+        if (this._buffers && !this.writable) {
+          this._end();
+        }
+      } catch (ex) {
+        this.emit("error", ex);
+      }
+    };
+  }
+});
+
+// node_modules/pngjs/lib/interlace.js
+var require_interlace = __commonJS({
+  "node_modules/pngjs/lib/interlace.js"(exports2) {
+    "use strict";
+    var imagePasses = [
+      {
+        // pass 1 - 1px
+        x: [0],
+        y: [0]
+      },
+      {
+        // pass 2 - 1px
+        x: [4],
+        y: [0]
+      },
+      {
+        // pass 3 - 2px
+        x: [0, 4],
+        y: [4]
+      },
+      {
+        // pass 4 - 4px
+        x: [2, 6],
+        y: [0, 4]
+      },
+      {
+        // pass 5 - 8px
+        x: [0, 2, 4, 6],
+        y: [2, 6]
+      },
+      {
+        // pass 6 - 16px
+        x: [1, 3, 5, 7],
+        y: [0, 2, 4, 6]
+      },
+      {
+        // pass 7 - 32px
+        x: [0, 1, 2, 3, 4, 5, 6, 7],
+        y: [1, 3, 5, 7]
+      }
+    ];
+    exports2.getImagePasses = function(width, height) {
+      let images = [];
+      let xLeftOver = width % 8;
+      let yLeftOver = height % 8;
+      let xRepeats = (width - xLeftOver) / 8;
+      let yRepeats = (height - yLeftOver) / 8;
+      for (let i = 0; i < imagePasses.length; i++) {
+        let pass = imagePasses[i];
+        let passWidth = xRepeats * pass.x.length;
+        let passHeight = yRepeats * pass.y.length;
+        for (let j = 0; j < pass.x.length; j++) {
+          if (pass.x[j] < xLeftOver) {
+            passWidth++;
+          } else {
+            break;
+          }
+        }
+        for (let j = 0; j < pass.y.length; j++) {
+          if (pass.y[j] < yLeftOver) {
+            passHeight++;
+          } else {
+            break;
+          }
+        }
+        if (passWidth > 0 && passHeight > 0) {
+          images.push({ width: passWidth, height: passHeight, index: i });
+        }
+      }
+      return images;
+    };
+    exports2.getInterlaceIterator = function(width) {
+      return function(x, y, pass) {
+        let outerXLeftOver = x % imagePasses[pass].x.length;
+        let outerX = (x - outerXLeftOver) / imagePasses[pass].x.length * 8 + imagePasses[pass].x[outerXLeftOver];
+        let outerYLeftOver = y % imagePasses[pass].y.length;
+        let outerY = (y - outerYLeftOver) / imagePasses[pass].y.length * 8 + imagePasses[pass].y[outerYLeftOver];
+        return outerX * 4 + outerY * width * 4;
+      };
+    };
+  }
+});
+
+// node_modules/pngjs/lib/paeth-predictor.js
+var require_paeth_predictor = __commonJS({
+  "node_modules/pngjs/lib/paeth-predictor.js"(exports2, module2) {
+    "use strict";
+    module2.exports = function paethPredictor(left, above, upLeft) {
+      let paeth = left + above - upLeft;
+      let pLeft = Math.abs(paeth - left);
+      let pAbove = Math.abs(paeth - above);
+      let pUpLeft = Math.abs(paeth - upLeft);
+      if (pLeft <= pAbove && pLeft <= pUpLeft) {
+        return left;
+      }
+      if (pAbove <= pUpLeft) {
+        return above;
+      }
+      return upLeft;
+    };
+  }
+});
+
+// node_modules/pngjs/lib/filter-parse.js
+var require_filter_parse = __commonJS({
+  "node_modules/pngjs/lib/filter-parse.js"(exports2, module2) {
+    "use strict";
+    var interlaceUtils = require_interlace();
+    var paethPredictor = require_paeth_predictor();
+    function getByteWidth(width, bpp, depth) {
+      let byteWidth = width * bpp;
+      if (depth !== 8) {
+        byteWidth = Math.ceil(byteWidth / (8 / depth));
+      }
+      return byteWidth;
+    }
+    var Filter = module2.exports = function(bitmapInfo, dependencies) {
+      let width = bitmapInfo.width;
+      let height = bitmapInfo.height;
+      let interlace = bitmapInfo.interlace;
+      let bpp = bitmapInfo.bpp;
+      let depth = bitmapInfo.depth;
+      this.read = dependencies.read;
+      this.write = dependencies.write;
+      this.complete = dependencies.complete;
+      this._imageIndex = 0;
+      this._images = [];
+      if (interlace) {
+        let passes = interlaceUtils.getImagePasses(width, height);
+        for (let i = 0; i < passes.length; i++) {
+          this._images.push({
+            byteWidth: getByteWidth(passes[i].width, bpp, depth),
+            height: passes[i].height,
+            lineIndex: 0
+          });
+        }
+      } else {
+        this._images.push({
+          byteWidth: getByteWidth(width, bpp, depth),
+          height,
+          lineIndex: 0
+        });
+      }
+      if (depth === 8) {
+        this._xComparison = bpp;
+      } else if (depth === 16) {
+        this._xComparison = bpp * 2;
+      } else {
+        this._xComparison = 1;
+      }
+    };
+    Filter.prototype.start = function() {
+      this.read(
+        this._images[this._imageIndex].byteWidth + 1,
+        this._reverseFilterLine.bind(this)
+      );
+    };
+    Filter.prototype._unFilterType1 = function(rawData, unfilteredLine, byteWidth) {
+      let xComparison = this._xComparison;
+      let xBiggerThan = xComparison - 1;
+      for (let x = 0; x < byteWidth; x++) {
+        let rawByte = rawData[1 + x];
+        let f1Left = x > xBiggerThan ? unfilteredLine[x - xComparison] : 0;
+        unfilteredLine[x] = rawByte + f1Left;
+      }
+    };
+    Filter.prototype._unFilterType2 = function(rawData, unfilteredLine, byteWidth) {
+      let lastLine = this._lastLine;
+      for (let x = 0; x < byteWidth; x++) {
+        let rawByte = rawData[1 + x];
+        let f2Up = lastLine ? lastLine[x] : 0;
+        unfilteredLine[x] = rawByte + f2Up;
+      }
+    };
+    Filter.prototype._unFilterType3 = function(rawData, unfilteredLine, byteWidth) {
+      let xComparison = this._xComparison;
+      let xBiggerThan = xComparison - 1;
+      let lastLine = this._lastLine;
+      for (let x = 0; x < byteWidth; x++) {
+        let rawByte = rawData[1 + x];
+        let f3Up = lastLine ? lastLine[x] : 0;
+        let f3Left = x > xBiggerThan ? unfilteredLine[x - xComparison] : 0;
+        let f3Add = Math.floor((f3Left + f3Up) / 2);
+        unfilteredLine[x] = rawByte + f3Add;
+      }
+    };
+    Filter.prototype._unFilterType4 = function(rawData, unfilteredLine, byteWidth) {
+      let xComparison = this._xComparison;
+      let xBiggerThan = xComparison - 1;
+      let lastLine = this._lastLine;
+      for (let x = 0; x < byteWidth; x++) {
+        let rawByte = rawData[1 + x];
+        let f4Up = lastLine ? lastLine[x] : 0;
+        let f4Left = x > xBiggerThan ? unfilteredLine[x - xComparison] : 0;
+        let f4UpLeft = x > xBiggerThan && lastLine ? lastLine[x - xComparison] : 0;
+        let f4Add = paethPredictor(f4Left, f4Up, f4UpLeft);
+        unfilteredLine[x] = rawByte + f4Add;
+      }
+    };
+    Filter.prototype._reverseFilterLine = function(rawData) {
+      let filter = rawData[0];
+      let unfilteredLine;
+      let currentImage = this._images[this._imageIndex];
+      let byteWidth = currentImage.byteWidth;
+      if (filter === 0) {
+        unfilteredLine = rawData.slice(1, byteWidth + 1);
+      } else {
+        unfilteredLine = Buffer.alloc(byteWidth);
+        switch (filter) {
+          case 1:
+            this._unFilterType1(rawData, unfilteredLine, byteWidth);
+            break;
+          case 2:
+            this._unFilterType2(rawData, unfilteredLine, byteWidth);
+            break;
+          case 3:
+            this._unFilterType3(rawData, unfilteredLine, byteWidth);
+            break;
+          case 4:
+            this._unFilterType4(rawData, unfilteredLine, byteWidth);
+            break;
+          default:
+            throw new Error("Unrecognised filter type - " + filter);
+        }
+      }
+      this.write(unfilteredLine);
+      currentImage.lineIndex++;
+      if (currentImage.lineIndex >= currentImage.height) {
+        this._lastLine = null;
+        this._imageIndex++;
+        currentImage = this._images[this._imageIndex];
+      } else {
+        this._lastLine = unfilteredLine;
+      }
+      if (currentImage) {
+        this.read(currentImage.byteWidth + 1, this._reverseFilterLine.bind(this));
+      } else {
+        this._lastLine = null;
+        this.complete();
+      }
+    };
+  }
+});
+
+// node_modules/pngjs/lib/filter-parse-async.js
+var require_filter_parse_async = __commonJS({
+  "node_modules/pngjs/lib/filter-parse-async.js"(exports2, module2) {
+    "use strict";
+    var util = require("util");
+    var ChunkStream = require_chunkstream();
+    var Filter = require_filter_parse();
+    var FilterAsync = module2.exports = function(bitmapInfo) {
+      ChunkStream.call(this);
+      let buffers = [];
+      let that = this;
+      this._filter = new Filter(bitmapInfo, {
+        read: this.read.bind(this),
+        write: function(buffer) {
+          buffers.push(buffer);
+        },
+        complete: function() {
+          that.emit("complete", Buffer.concat(buffers));
+        }
+      });
+      this._filter.start();
+    };
+    util.inherits(FilterAsync, ChunkStream);
+  }
+});
+
+// node_modules/pngjs/lib/constants.js
+var require_constants5 = __commonJS({
+  "node_modules/pngjs/lib/constants.js"(exports2, module2) {
+    "use strict";
+    module2.exports = {
+      PNG_SIGNATURE: [137, 80, 78, 71, 13, 10, 26, 10],
+      TYPE_IHDR: 1229472850,
+      TYPE_IEND: 1229278788,
+      TYPE_IDAT: 1229209940,
+      TYPE_PLTE: 1347179589,
+      TYPE_tRNS: 1951551059,
+      // eslint-disable-line camelcase
+      TYPE_gAMA: 1732332865,
+      // eslint-disable-line camelcase
+      // color-type bits
+      COLORTYPE_GRAYSCALE: 0,
+      COLORTYPE_PALETTE: 1,
+      COLORTYPE_COLOR: 2,
+      COLORTYPE_ALPHA: 4,
+      // e.g. grayscale and alpha
+      // color-type combinations
+      COLORTYPE_PALETTE_COLOR: 3,
+      COLORTYPE_COLOR_ALPHA: 6,
+      COLORTYPE_TO_BPP_MAP: {
+        0: 1,
+        2: 3,
+        3: 1,
+        4: 2,
+        6: 4
+      },
+      GAMMA_DIVISION: 1e5
+    };
+  }
+});
+
+// node_modules/pngjs/lib/crc.js
+var require_crc = __commonJS({
+  "node_modules/pngjs/lib/crc.js"(exports2, module2) {
+    "use strict";
+    var crcTable = [];
+    (function() {
+      for (let i = 0; i < 256; i++) {
+        let currentCrc = i;
+        for (let j = 0; j < 8; j++) {
+          if (currentCrc & 1) {
+            currentCrc = 3988292384 ^ currentCrc >>> 1;
+          } else {
+            currentCrc = currentCrc >>> 1;
+          }
+        }
+        crcTable[i] = currentCrc;
+      }
+    })();
+    var CrcCalculator = module2.exports = function() {
+      this._crc = -1;
+    };
+    CrcCalculator.prototype.write = function(data) {
+      for (let i = 0; i < data.length; i++) {
+        this._crc = crcTable[(this._crc ^ data[i]) & 255] ^ this._crc >>> 8;
+      }
+      return true;
+    };
+    CrcCalculator.prototype.crc32 = function() {
+      return this._crc ^ -1;
+    };
+    CrcCalculator.crc32 = function(buf) {
+      let crc = -1;
+      for (let i = 0; i < buf.length; i++) {
+        crc = crcTable[(crc ^ buf[i]) & 255] ^ crc >>> 8;
+      }
+      return crc ^ -1;
+    };
+  }
+});
+
+// node_modules/pngjs/lib/parser.js
+var require_parser = __commonJS({
+  "node_modules/pngjs/lib/parser.js"(exports2, module2) {
+    "use strict";
+    var constants = require_constants5();
+    var CrcCalculator = require_crc();
+    var Parser = module2.exports = function(options, dependencies) {
+      this._options = options;
+      options.checkCRC = options.checkCRC !== false;
+      this._hasIHDR = false;
+      this._hasIEND = false;
+      this._emittedHeadersFinished = false;
+      this._palette = [];
+      this._colorType = 0;
+      this._chunks = {};
+      this._chunks[constants.TYPE_IHDR] = this._handleIHDR.bind(this);
+      this._chunks[constants.TYPE_IEND] = this._handleIEND.bind(this);
+      this._chunks[constants.TYPE_IDAT] = this._handleIDAT.bind(this);
+      this._chunks[constants.TYPE_PLTE] = this._handlePLTE.bind(this);
+      this._chunks[constants.TYPE_tRNS] = this._handleTRNS.bind(this);
+      this._chunks[constants.TYPE_gAMA] = this._handleGAMA.bind(this);
+      this.read = dependencies.read;
+      this.error = dependencies.error;
+      this.metadata = dependencies.metadata;
+      this.gamma = dependencies.gamma;
+      this.transColor = dependencies.transColor;
+      this.palette = dependencies.palette;
+      this.parsed = dependencies.parsed;
+      this.inflateData = dependencies.inflateData;
+      this.finished = dependencies.finished;
+      this.simpleTransparency = dependencies.simpleTransparency;
+      this.headersFinished = dependencies.headersFinished || function() {
+      };
+    };
+    Parser.prototype.start = function() {
+      this.read(constants.PNG_SIGNATURE.length, this._parseSignature.bind(this));
+    };
+    Parser.prototype._parseSignature = function(data) {
+      let signature = constants.PNG_SIGNATURE;
+      for (let i = 0; i < signature.length; i++) {
+        if (data[i] !== signature[i]) {
+          this.error(new Error("Invalid file signature"));
+          return;
+        }
+      }
+      this.read(8, this._parseChunkBegin.bind(this));
+    };
+    Parser.prototype._parseChunkBegin = function(data) {
+      let length = data.readUInt32BE(0);
+      let type2 = data.readUInt32BE(4);
+      let name = "";
+      for (let i = 4; i < 8; i++) {
+        name += String.fromCharCode(data[i]);
+      }
+      let ancillary = Boolean(data[4] & 32);
+      if (!this._hasIHDR && type2 !== constants.TYPE_IHDR) {
+        this.error(new Error("Expected IHDR on beggining"));
+        return;
+      }
+      this._crc = new CrcCalculator();
+      this._crc.write(Buffer.from(name));
+      if (this._chunks[type2]) {
+        return this._chunks[type2](length);
+      }
+      if (!ancillary) {
+        this.error(new Error("Unsupported critical chunk type " + name));
+        return;
+      }
+      this.read(length + 4, this._skipChunk.bind(this));
+    };
+    Parser.prototype._skipChunk = function() {
+      this.read(8, this._parseChunkBegin.bind(this));
+    };
+    Parser.prototype._handleChunkEnd = function() {
+      this.read(4, this._parseChunkEnd.bind(this));
+    };
+    Parser.prototype._parseChunkEnd = function(data) {
+      let fileCrc = data.readInt32BE(0);
+      let calcCrc = this._crc.crc32();
+      if (this._options.checkCRC && calcCrc !== fileCrc) {
+        this.error(new Error("Crc error - " + fileCrc + " - " + calcCrc));
+        return;
+      }
+      if (!this._hasIEND) {
+        this.read(8, this._parseChunkBegin.bind(this));
+      }
+    };
+    Parser.prototype._handleIHDR = function(length) {
+      this.read(length, this._parseIHDR.bind(this));
+    };
+    Parser.prototype._parseIHDR = function(data) {
+      this._crc.write(data);
+      let width = data.readUInt32BE(0);
+      let height = data.readUInt32BE(4);
+      let depth = data[8];
+      let colorType = data[9];
+      let compr = data[10];
+      let filter = data[11];
+      let interlace = data[12];
+      if (depth !== 8 && depth !== 4 && depth !== 2 && depth !== 1 && depth !== 16) {
+        this.error(new Error("Unsupported bit depth " + depth));
+        return;
+      }
+      if (!(colorType in constants.COLORTYPE_TO_BPP_MAP)) {
+        this.error(new Error("Unsupported color type"));
+        return;
+      }
+      if (compr !== 0) {
+        this.error(new Error("Unsupported compression method"));
+        return;
+      }
+      if (filter !== 0) {
+        this.error(new Error("Unsupported filter method"));
+        return;
+      }
+      if (interlace !== 0 && interlace !== 1) {
+        this.error(new Error("Unsupported interlace method"));
+        return;
+      }
+      this._colorType = colorType;
+      let bpp = constants.COLORTYPE_TO_BPP_MAP[this._colorType];
+      this._hasIHDR = true;
+      this.metadata({
+        width,
+        height,
+        depth,
+        interlace: Boolean(interlace),
+        palette: Boolean(colorType & constants.COLORTYPE_PALETTE),
+        color: Boolean(colorType & constants.COLORTYPE_COLOR),
+        alpha: Boolean(colorType & constants.COLORTYPE_ALPHA),
+        bpp,
+        colorType
+      });
+      this._handleChunkEnd();
+    };
+    Parser.prototype._handlePLTE = function(length) {
+      this.read(length, this._parsePLTE.bind(this));
+    };
+    Parser.prototype._parsePLTE = function(data) {
+      this._crc.write(data);
+      let entries = Math.floor(data.length / 3);
+      for (let i = 0; i < entries; i++) {
+        this._palette.push([data[i * 3], data[i * 3 + 1], data[i * 3 + 2], 255]);
+      }
+      this.palette(this._palette);
+      this._handleChunkEnd();
+    };
+    Parser.prototype._handleTRNS = function(length) {
+      this.simpleTransparency();
+      this.read(length, this._parseTRNS.bind(this));
+    };
+    Parser.prototype._parseTRNS = function(data) {
+      this._crc.write(data);
+      if (this._colorType === constants.COLORTYPE_PALETTE_COLOR) {
+        if (this._palette.length === 0) {
+          this.error(new Error("Transparency chunk must be after palette"));
+          return;
+        }
+        if (data.length > this._palette.length) {
+          this.error(new Error("More transparent colors than palette size"));
+          return;
+        }
+        for (let i = 0; i < data.length; i++) {
+          this._palette[i][3] = data[i];
+        }
+        this.palette(this._palette);
+      }
+      if (this._colorType === constants.COLORTYPE_GRAYSCALE) {
+        this.transColor([data.readUInt16BE(0)]);
+      }
+      if (this._colorType === constants.COLORTYPE_COLOR) {
+        this.transColor([
+          data.readUInt16BE(0),
+          data.readUInt16BE(2),
+          data.readUInt16BE(4)
+        ]);
+      }
+      this._handleChunkEnd();
+    };
+    Parser.prototype._handleGAMA = function(length) {
+      this.read(length, this._parseGAMA.bind(this));
+    };
+    Parser.prototype._parseGAMA = function(data) {
+      this._crc.write(data);
+      this.gamma(data.readUInt32BE(0) / constants.GAMMA_DIVISION);
+      this._handleChunkEnd();
+    };
+    Parser.prototype._handleIDAT = function(length) {
+      if (!this._emittedHeadersFinished) {
+        this._emittedHeadersFinished = true;
+        this.headersFinished();
+      }
+      this.read(-length, this._parseIDAT.bind(this, length));
+    };
+    Parser.prototype._parseIDAT = function(length, data) {
+      this._crc.write(data);
+      if (this._colorType === constants.COLORTYPE_PALETTE_COLOR && this._palette.length === 0) {
+        throw new Error("Expected palette not found");
+      }
+      this.inflateData(data);
+      let leftOverLength = length - data.length;
+      if (leftOverLength > 0) {
+        this._handleIDAT(leftOverLength);
+      } else {
+        this._handleChunkEnd();
+      }
+    };
+    Parser.prototype._handleIEND = function(length) {
+      this.read(length, this._parseIEND.bind(this));
+    };
+    Parser.prototype._parseIEND = function(data) {
+      this._crc.write(data);
+      this._hasIEND = true;
+      this._handleChunkEnd();
+      if (this.finished) {
+        this.finished();
+      }
+    };
+  }
+});
+
+// node_modules/pngjs/lib/bitmapper.js
+var require_bitmapper = __commonJS({
+  "node_modules/pngjs/lib/bitmapper.js"(exports2) {
+    "use strict";
+    var interlaceUtils = require_interlace();
+    var pixelBppMapper = [
+      // 0 - dummy entry
+      function() {
+      },
+      // 1 - L
+      // 0: 0, 1: 0, 2: 0, 3: 0xff
+      function(pxData, data, pxPos, rawPos) {
+        if (rawPos === data.length) {
+          throw new Error("Ran out of data");
+        }
+        let pixel = data[rawPos];
+        pxData[pxPos] = pixel;
+        pxData[pxPos + 1] = pixel;
+        pxData[pxPos + 2] = pixel;
+        pxData[pxPos + 3] = 255;
+      },
+      // 2 - LA
+      // 0: 0, 1: 0, 2: 0, 3: 1
+      function(pxData, data, pxPos, rawPos) {
+        if (rawPos + 1 >= data.length) {
+          throw new Error("Ran out of data");
+        }
+        let pixel = data[rawPos];
+        pxData[pxPos] = pixel;
+        pxData[pxPos + 1] = pixel;
+        pxData[pxPos + 2] = pixel;
+        pxData[pxPos + 3] = data[rawPos + 1];
+      },
+      // 3 - RGB
+      // 0: 0, 1: 1, 2: 2, 3: 0xff
+      function(pxData, data, pxPos, rawPos) {
+        if (rawPos + 2 >= data.length) {
+          throw new Error("Ran out of data");
+        }
+        pxData[pxPos] = data[rawPos];
+        pxData[pxPos + 1] = data[rawPos + 1];
+        pxData[pxPos + 2] = data[rawPos + 2];
+        pxData[pxPos + 3] = 255;
+      },
+      // 4 - RGBA
+      // 0: 0, 1: 1, 2: 2, 3: 3
+      function(pxData, data, pxPos, rawPos) {
+        if (rawPos + 3 >= data.length) {
+          throw new Error("Ran out of data");
+        }
+        pxData[pxPos] = data[rawPos];
+        pxData[pxPos + 1] = data[rawPos + 1];
+        pxData[pxPos + 2] = data[rawPos + 2];
+        pxData[pxPos + 3] = data[rawPos + 3];
+      }
+    ];
+    var pixelBppCustomMapper = [
+      // 0 - dummy entry
+      function() {
+      },
+      // 1 - L
+      // 0: 0, 1: 0, 2: 0, 3: 0xff
+      function(pxData, pixelData, pxPos, maxBit) {
+        let pixel = pixelData[0];
+        pxData[pxPos] = pixel;
+        pxData[pxPos + 1] = pixel;
+        pxData[pxPos + 2] = pixel;
+        pxData[pxPos + 3] = maxBit;
+      },
+      // 2 - LA
+      // 0: 0, 1: 0, 2: 0, 3: 1
+      function(pxData, pixelData, pxPos) {
+        let pixel = pixelData[0];
+        pxData[pxPos] = pixel;
+        pxData[pxPos + 1] = pixel;
+        pxData[pxPos + 2] = pixel;
+        pxData[pxPos + 3] = pixelData[1];
+      },
+      // 3 - RGB
+      // 0: 0, 1: 1, 2: 2, 3: 0xff
+      function(pxData, pixelData, pxPos, maxBit) {
+        pxData[pxPos] = pixelData[0];
+        pxData[pxPos + 1] = pixelData[1];
+        pxData[pxPos + 2] = pixelData[2];
+        pxData[pxPos + 3] = maxBit;
+      },
+      // 4 - RGBA
+      // 0: 0, 1: 1, 2: 2, 3: 3
+      function(pxData, pixelData, pxPos) {
+        pxData[pxPos] = pixelData[0];
+        pxData[pxPos + 1] = pixelData[1];
+        pxData[pxPos + 2] = pixelData[2];
+        pxData[pxPos + 3] = pixelData[3];
+      }
+    ];
+    function bitRetriever(data, depth) {
+      let leftOver = [];
+      let i = 0;
+      function split() {
+        if (i === data.length) {
+          throw new Error("Ran out of data");
+        }
+        let byte = data[i];
+        i++;
+        let byte8, byte7, byte6, byte5, byte4, byte3, byte2, byte1;
+        switch (depth) {
+          default:
+            throw new Error("unrecognised depth");
+          case 16:
+            byte2 = data[i];
+            i++;
+            leftOver.push((byte << 8) + byte2);
+            break;
+          case 4:
+            byte2 = byte & 15;
+            byte1 = byte >> 4;
+            leftOver.push(byte1, byte2);
+            break;
+          case 2:
+            byte4 = byte & 3;
+            byte3 = byte >> 2 & 3;
+            byte2 = byte >> 4 & 3;
+            byte1 = byte >> 6 & 3;
+            leftOver.push(byte1, byte2, byte3, byte4);
+            break;
+          case 1:
+            byte8 = byte & 1;
+            byte7 = byte >> 1 & 1;
+            byte6 = byte >> 2 & 1;
+            byte5 = byte >> 3 & 1;
+            byte4 = byte >> 4 & 1;
+            byte3 = byte >> 5 & 1;
+            byte2 = byte >> 6 & 1;
+            byte1 = byte >> 7 & 1;
+            leftOver.push(byte1, byte2, byte3, byte4, byte5, byte6, byte7, byte8);
+            break;
+        }
+      }
+      return {
+        get: function(count) {
+          while (leftOver.length < count) {
+            split();
+          }
+          let returner = leftOver.slice(0, count);
+          leftOver = leftOver.slice(count);
+          return returner;
+        },
+        resetAfterLine: function() {
+          leftOver.length = 0;
+        },
+        end: function() {
+          if (i !== data.length) {
+            throw new Error("extra data found");
+          }
+        }
+      };
+    }
+    function mapImage8Bit(image, pxData, getPxPos, bpp, data, rawPos) {
+      let imageWidth = image.width;
+      let imageHeight = image.height;
+      let imagePass = image.index;
+      for (let y = 0; y < imageHeight; y++) {
+        for (let x = 0; x < imageWidth; x++) {
+          let pxPos = getPxPos(x, y, imagePass);
+          pixelBppMapper[bpp](pxData, data, pxPos, rawPos);
+          rawPos += bpp;
+        }
+      }
+      return rawPos;
+    }
+    function mapImageCustomBit(image, pxData, getPxPos, bpp, bits, maxBit) {
+      let imageWidth = image.width;
+      let imageHeight = image.height;
+      let imagePass = image.index;
+      for (let y = 0; y < imageHeight; y++) {
+        for (let x = 0; x < imageWidth; x++) {
+          let pixelData = bits.get(bpp);
+          let pxPos = getPxPos(x, y, imagePass);
+          pixelBppCustomMapper[bpp](pxData, pixelData, pxPos, maxBit);
+        }
+        bits.resetAfterLine();
+      }
+    }
+    exports2.dataToBitMap = function(data, bitmapInfo) {
+      let width = bitmapInfo.width;
+      let height = bitmapInfo.height;
+      let depth = bitmapInfo.depth;
+      let bpp = bitmapInfo.bpp;
+      let interlace = bitmapInfo.interlace;
+      let bits;
+      if (depth !== 8) {
+        bits = bitRetriever(data, depth);
+      }
+      let pxData;
+      if (depth <= 8) {
+        pxData = Buffer.alloc(width * height * 4);
+      } else {
+        pxData = new Uint16Array(width * height * 4);
+      }
+      let maxBit = Math.pow(2, depth) - 1;
+      let rawPos = 0;
+      let images;
+      let getPxPos;
+      if (interlace) {
+        images = interlaceUtils.getImagePasses(width, height);
+        getPxPos = interlaceUtils.getInterlaceIterator(width, height);
+      } else {
+        let nonInterlacedPxPos = 0;
+        getPxPos = function() {
+          let returner = nonInterlacedPxPos;
+          nonInterlacedPxPos += 4;
+          return returner;
+        };
+        images = [{ width, height }];
+      }
+      for (let imageIndex = 0; imageIndex < images.length; imageIndex++) {
+        if (depth === 8) {
+          rawPos = mapImage8Bit(
+            images[imageIndex],
+            pxData,
+            getPxPos,
+            bpp,
+            data,
+            rawPos
+          );
+        } else {
+          mapImageCustomBit(
+            images[imageIndex],
+            pxData,
+            getPxPos,
+            bpp,
+            bits,
+            maxBit
+          );
+        }
+      }
+      if (depth === 8) {
+        if (rawPos !== data.length) {
+          throw new Error("extra data found");
+        }
+      } else {
+        bits.end();
+      }
+      return pxData;
+    };
+  }
+});
+
+// node_modules/pngjs/lib/format-normaliser.js
+var require_format_normaliser = __commonJS({
+  "node_modules/pngjs/lib/format-normaliser.js"(exports2, module2) {
+    "use strict";
+    function dePalette(indata, outdata, width, height, palette) {
+      let pxPos = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          let color = palette[indata[pxPos]];
+          if (!color) {
+            throw new Error("index " + indata[pxPos] + " not in palette");
+          }
+          for (let i = 0; i < 4; i++) {
+            outdata[pxPos + i] = color[i];
+          }
+          pxPos += 4;
+        }
+      }
+    }
+    function replaceTransparentColor(indata, outdata, width, height, transColor) {
+      let pxPos = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          let makeTrans = false;
+          if (transColor.length === 1) {
+            if (transColor[0] === indata[pxPos]) {
+              makeTrans = true;
+            }
+          } else if (transColor[0] === indata[pxPos] && transColor[1] === indata[pxPos + 1] && transColor[2] === indata[pxPos + 2]) {
+            makeTrans = true;
+          }
+          if (makeTrans) {
+            for (let i = 0; i < 4; i++) {
+              outdata[pxPos + i] = 0;
+            }
+          }
+          pxPos += 4;
+        }
+      }
+    }
+    function scaleDepth(indata, outdata, width, height, depth) {
+      let maxOutSample = 255;
+      let maxInSample = Math.pow(2, depth) - 1;
+      let pxPos = 0;
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          for (let i = 0; i < 4; i++) {
+            outdata[pxPos + i] = Math.floor(
+              indata[pxPos + i] * maxOutSample / maxInSample + 0.5
+            );
+          }
+          pxPos += 4;
+        }
+      }
+    }
+    module2.exports = function(indata, imageData) {
+      let depth = imageData.depth;
+      let width = imageData.width;
+      let height = imageData.height;
+      let colorType = imageData.colorType;
+      let transColor = imageData.transColor;
+      let palette = imageData.palette;
+      let outdata = indata;
+      if (colorType === 3) {
+        dePalette(indata, outdata, width, height, palette);
+      } else {
+        if (transColor) {
+          replaceTransparentColor(indata, outdata, width, height, transColor);
+        }
+        if (depth !== 8) {
+          if (depth === 16) {
+            outdata = Buffer.alloc(width * height * 4);
+          }
+          scaleDepth(indata, outdata, width, height, depth);
+        }
+      }
+      return outdata;
+    };
+  }
+});
+
+// node_modules/pngjs/lib/parser-async.js
+var require_parser_async = __commonJS({
+  "node_modules/pngjs/lib/parser-async.js"(exports2, module2) {
+    "use strict";
+    var util = require("util");
+    var zlib = require("zlib");
+    var ChunkStream = require_chunkstream();
+    var FilterAsync = require_filter_parse_async();
+    var Parser = require_parser();
+    var bitmapper = require_bitmapper();
+    var formatNormaliser = require_format_normaliser();
+    var ParserAsync = module2.exports = function(options) {
+      ChunkStream.call(this);
+      this._parser = new Parser(options, {
+        read: this.read.bind(this),
+        error: this._handleError.bind(this),
+        metadata: this._handleMetaData.bind(this),
+        gamma: this.emit.bind(this, "gamma"),
+        palette: this._handlePalette.bind(this),
+        transColor: this._handleTransColor.bind(this),
+        finished: this._finished.bind(this),
+        inflateData: this._inflateData.bind(this),
+        simpleTransparency: this._simpleTransparency.bind(this),
+        headersFinished: this._headersFinished.bind(this)
+      });
+      this._options = options;
+      this.writable = true;
+      this._parser.start();
+    };
+    util.inherits(ParserAsync, ChunkStream);
+    ParserAsync.prototype._handleError = function(err) {
+      this.emit("error", err);
+      this.writable = false;
+      this.destroy();
+      if (this._inflate && this._inflate.destroy) {
+        this._inflate.destroy();
+      }
+      if (this._filter) {
+        this._filter.destroy();
+        this._filter.on("error", function() {
+        });
+      }
+      this.errord = true;
+    };
+    ParserAsync.prototype._inflateData = function(data) {
+      if (!this._inflate) {
+        if (this._bitmapInfo.interlace) {
+          this._inflate = zlib.createInflate();
+          this._inflate.on("error", this.emit.bind(this, "error"));
+          this._filter.on("complete", this._complete.bind(this));
+          this._inflate.pipe(this._filter);
+        } else {
+          let rowSize = (this._bitmapInfo.width * this._bitmapInfo.bpp * this._bitmapInfo.depth + 7 >> 3) + 1;
+          let imageSize = rowSize * this._bitmapInfo.height;
+          let chunkSize = Math.max(imageSize, zlib.Z_MIN_CHUNK);
+          this._inflate = zlib.createInflate({ chunkSize });
+          let leftToInflate = imageSize;
+          let emitError = this.emit.bind(this, "error");
+          this._inflate.on("error", function(err) {
+            if (!leftToInflate) {
+              return;
+            }
+            emitError(err);
+          });
+          this._filter.on("complete", this._complete.bind(this));
+          let filterWrite = this._filter.write.bind(this._filter);
+          this._inflate.on("data", function(chunk) {
+            if (!leftToInflate) {
+              return;
+            }
+            if (chunk.length > leftToInflate) {
+              chunk = chunk.slice(0, leftToInflate);
+            }
+            leftToInflate -= chunk.length;
+            filterWrite(chunk);
+          });
+          this._inflate.on("end", this._filter.end.bind(this._filter));
+        }
+      }
+      this._inflate.write(data);
+    };
+    ParserAsync.prototype._handleMetaData = function(metaData) {
+      this._metaData = metaData;
+      this._bitmapInfo = Object.create(metaData);
+      this._filter = new FilterAsync(this._bitmapInfo);
+    };
+    ParserAsync.prototype._handleTransColor = function(transColor) {
+      this._bitmapInfo.transColor = transColor;
+    };
+    ParserAsync.prototype._handlePalette = function(palette) {
+      this._bitmapInfo.palette = palette;
+    };
+    ParserAsync.prototype._simpleTransparency = function() {
+      this._metaData.alpha = true;
+    };
+    ParserAsync.prototype._headersFinished = function() {
+      this.emit("metadata", this._metaData);
+    };
+    ParserAsync.prototype._finished = function() {
+      if (this.errord) {
+        return;
+      }
+      if (!this._inflate) {
+        this.emit("error", "No Inflate block");
+      } else {
+        this._inflate.end();
+      }
+    };
+    ParserAsync.prototype._complete = function(filteredData) {
+      if (this.errord) {
+        return;
+      }
+      let normalisedBitmapData;
+      try {
+        let bitmapData = bitmapper.dataToBitMap(filteredData, this._bitmapInfo);
+        normalisedBitmapData = formatNormaliser(bitmapData, this._bitmapInfo);
+        bitmapData = null;
+      } catch (ex) {
+        this._handleError(ex);
+        return;
+      }
+      this.emit("parsed", normalisedBitmapData);
+    };
+  }
+});
+
+// node_modules/pngjs/lib/bitpacker.js
+var require_bitpacker = __commonJS({
+  "node_modules/pngjs/lib/bitpacker.js"(exports2, module2) {
+    "use strict";
+    var constants = require_constants5();
+    module2.exports = function(dataIn, width, height, options) {
+      let outHasAlpha = [constants.COLORTYPE_COLOR_ALPHA, constants.COLORTYPE_ALPHA].indexOf(
+        options.colorType
+      ) !== -1;
+      if (options.colorType === options.inputColorType) {
+        let bigEndian = (function() {
+          let buffer = new ArrayBuffer(2);
+          new DataView(buffer).setInt16(
+            0,
+            256,
+            true
+            /* littleEndian */
+          );
+          return new Int16Array(buffer)[0] !== 256;
+        })();
+        if (options.bitDepth === 8 || options.bitDepth === 16 && bigEndian) {
+          return dataIn;
+        }
+      }
+      let data = options.bitDepth !== 16 ? dataIn : new Uint16Array(dataIn.buffer);
+      let maxValue = 255;
+      let inBpp = constants.COLORTYPE_TO_BPP_MAP[options.inputColorType];
+      if (inBpp === 4 && !options.inputHasAlpha) {
+        inBpp = 3;
+      }
+      let outBpp = constants.COLORTYPE_TO_BPP_MAP[options.colorType];
+      if (options.bitDepth === 16) {
+        maxValue = 65535;
+        outBpp *= 2;
+      }
+      let outData = Buffer.alloc(width * height * outBpp);
+      let inIndex = 0;
+      let outIndex = 0;
+      let bgColor = options.bgColor || {};
+      if (bgColor.red === void 0) {
+        bgColor.red = maxValue;
+      }
+      if (bgColor.green === void 0) {
+        bgColor.green = maxValue;
+      }
+      if (bgColor.blue === void 0) {
+        bgColor.blue = maxValue;
+      }
+      function getRGBA() {
+        let red;
+        let green;
+        let blue;
+        let alpha = maxValue;
+        switch (options.inputColorType) {
+          case constants.COLORTYPE_COLOR_ALPHA:
+            alpha = data[inIndex + 3];
+            red = data[inIndex];
+            green = data[inIndex + 1];
+            blue = data[inIndex + 2];
+            break;
+          case constants.COLORTYPE_COLOR:
+            red = data[inIndex];
+            green = data[inIndex + 1];
+            blue = data[inIndex + 2];
+            break;
+          case constants.COLORTYPE_ALPHA:
+            alpha = data[inIndex + 1];
+            red = data[inIndex];
+            green = red;
+            blue = red;
+            break;
+          case constants.COLORTYPE_GRAYSCALE:
+            red = data[inIndex];
+            green = red;
+            blue = red;
+            break;
+          default:
+            throw new Error(
+              "input color type:" + options.inputColorType + " is not supported at present"
+            );
+        }
+        if (options.inputHasAlpha) {
+          if (!outHasAlpha) {
+            alpha /= maxValue;
+            red = Math.min(
+              Math.max(Math.round((1 - alpha) * bgColor.red + alpha * red), 0),
+              maxValue
+            );
+            green = Math.min(
+              Math.max(Math.round((1 - alpha) * bgColor.green + alpha * green), 0),
+              maxValue
+            );
+            blue = Math.min(
+              Math.max(Math.round((1 - alpha) * bgColor.blue + alpha * blue), 0),
+              maxValue
+            );
+          }
+        }
+        return { red, green, blue, alpha };
+      }
+      for (let y = 0; y < height; y++) {
+        for (let x = 0; x < width; x++) {
+          let rgba = getRGBA(data, inIndex);
+          switch (options.colorType) {
+            case constants.COLORTYPE_COLOR_ALPHA:
+            case constants.COLORTYPE_COLOR:
+              if (options.bitDepth === 8) {
+                outData[outIndex] = rgba.red;
+                outData[outIndex + 1] = rgba.green;
+                outData[outIndex + 2] = rgba.blue;
+                if (outHasAlpha) {
+                  outData[outIndex + 3] = rgba.alpha;
+                }
+              } else {
+                outData.writeUInt16BE(rgba.red, outIndex);
+                outData.writeUInt16BE(rgba.green, outIndex + 2);
+                outData.writeUInt16BE(rgba.blue, outIndex + 4);
+                if (outHasAlpha) {
+                  outData.writeUInt16BE(rgba.alpha, outIndex + 6);
+                }
+              }
+              break;
+            case constants.COLORTYPE_ALPHA:
+            case constants.COLORTYPE_GRAYSCALE: {
+              let grayscale = (rgba.red + rgba.green + rgba.blue) / 3;
+              if (options.bitDepth === 8) {
+                outData[outIndex] = grayscale;
+                if (outHasAlpha) {
+                  outData[outIndex + 1] = rgba.alpha;
+                }
+              } else {
+                outData.writeUInt16BE(grayscale, outIndex);
+                if (outHasAlpha) {
+                  outData.writeUInt16BE(rgba.alpha, outIndex + 2);
+                }
+              }
+              break;
+            }
+            default:
+              throw new Error("unrecognised color Type " + options.colorType);
+          }
+          inIndex += inBpp;
+          outIndex += outBpp;
+        }
+      }
+      return outData;
+    };
+  }
+});
+
+// node_modules/pngjs/lib/filter-pack.js
+var require_filter_pack = __commonJS({
+  "node_modules/pngjs/lib/filter-pack.js"(exports2, module2) {
+    "use strict";
+    var paethPredictor = require_paeth_predictor();
+    function filterNone(pxData, pxPos, byteWidth, rawData, rawPos) {
+      for (let x = 0; x < byteWidth; x++) {
+        rawData[rawPos + x] = pxData[pxPos + x];
+      }
+    }
+    function filterSumNone(pxData, pxPos, byteWidth) {
+      let sum = 0;
+      let length = pxPos + byteWidth;
+      for (let i = pxPos; i < length; i++) {
+        sum += Math.abs(pxData[i]);
+      }
+      return sum;
+    }
+    function filterSub(pxData, pxPos, byteWidth, rawData, rawPos, bpp) {
+      for (let x = 0; x < byteWidth; x++) {
+        let left = x >= bpp ? pxData[pxPos + x - bpp] : 0;
+        let val = pxData[pxPos + x] - left;
+        rawData[rawPos + x] = val;
+      }
+    }
+    function filterSumSub(pxData, pxPos, byteWidth, bpp) {
+      let sum = 0;
+      for (let x = 0; x < byteWidth; x++) {
+        let left = x >= bpp ? pxData[pxPos + x - bpp] : 0;
+        let val = pxData[pxPos + x] - left;
+        sum += Math.abs(val);
+      }
+      return sum;
+    }
+    function filterUp(pxData, pxPos, byteWidth, rawData, rawPos) {
+      for (let x = 0; x < byteWidth; x++) {
+        let up = pxPos > 0 ? pxData[pxPos + x - byteWidth] : 0;
+        let val = pxData[pxPos + x] - up;
+        rawData[rawPos + x] = val;
+      }
+    }
+    function filterSumUp(pxData, pxPos, byteWidth) {
+      let sum = 0;
+      let length = pxPos + byteWidth;
+      for (let x = pxPos; x < length; x++) {
+        let up = pxPos > 0 ? pxData[x - byteWidth] : 0;
+        let val = pxData[x] - up;
+        sum += Math.abs(val);
+      }
+      return sum;
+    }
+    function filterAvg(pxData, pxPos, byteWidth, rawData, rawPos, bpp) {
+      for (let x = 0; x < byteWidth; x++) {
+        let left = x >= bpp ? pxData[pxPos + x - bpp] : 0;
+        let up = pxPos > 0 ? pxData[pxPos + x - byteWidth] : 0;
+        let val = pxData[pxPos + x] - (left + up >> 1);
+        rawData[rawPos + x] = val;
+      }
+    }
+    function filterSumAvg(pxData, pxPos, byteWidth, bpp) {
+      let sum = 0;
+      for (let x = 0; x < byteWidth; x++) {
+        let left = x >= bpp ? pxData[pxPos + x - bpp] : 0;
+        let up = pxPos > 0 ? pxData[pxPos + x - byteWidth] : 0;
+        let val = pxData[pxPos + x] - (left + up >> 1);
+        sum += Math.abs(val);
+      }
+      return sum;
+    }
+    function filterPaeth(pxData, pxPos, byteWidth, rawData, rawPos, bpp) {
+      for (let x = 0; x < byteWidth; x++) {
+        let left = x >= bpp ? pxData[pxPos + x - bpp] : 0;
+        let up = pxPos > 0 ? pxData[pxPos + x - byteWidth] : 0;
+        let upleft = pxPos > 0 && x >= bpp ? pxData[pxPos + x - (byteWidth + bpp)] : 0;
+        let val = pxData[pxPos + x] - paethPredictor(left, up, upleft);
+        rawData[rawPos + x] = val;
+      }
+    }
+    function filterSumPaeth(pxData, pxPos, byteWidth, bpp) {
+      let sum = 0;
+      for (let x = 0; x < byteWidth; x++) {
+        let left = x >= bpp ? pxData[pxPos + x - bpp] : 0;
+        let up = pxPos > 0 ? pxData[pxPos + x - byteWidth] : 0;
+        let upleft = pxPos > 0 && x >= bpp ? pxData[pxPos + x - (byteWidth + bpp)] : 0;
+        let val = pxData[pxPos + x] - paethPredictor(left, up, upleft);
+        sum += Math.abs(val);
+      }
+      return sum;
+    }
+    var filters = {
+      0: filterNone,
+      1: filterSub,
+      2: filterUp,
+      3: filterAvg,
+      4: filterPaeth
+    };
+    var filterSums = {
+      0: filterSumNone,
+      1: filterSumSub,
+      2: filterSumUp,
+      3: filterSumAvg,
+      4: filterSumPaeth
+    };
+    module2.exports = function(pxData, width, height, options, bpp) {
+      let filterTypes;
+      if (!("filterType" in options) || options.filterType === -1) {
+        filterTypes = [0, 1, 2, 3, 4];
+      } else if (typeof options.filterType === "number") {
+        filterTypes = [options.filterType];
+      } else {
+        throw new Error("unrecognised filter types");
+      }
+      if (options.bitDepth === 16) {
+        bpp *= 2;
+      }
+      let byteWidth = width * bpp;
+      let rawPos = 0;
+      let pxPos = 0;
+      let rawData = Buffer.alloc((byteWidth + 1) * height);
+      let sel = filterTypes[0];
+      for (let y = 0; y < height; y++) {
+        if (filterTypes.length > 1) {
+          let min = Infinity;
+          for (let i = 0; i < filterTypes.length; i++) {
+            let sum = filterSums[filterTypes[i]](pxData, pxPos, byteWidth, bpp);
+            if (sum < min) {
+              sel = filterTypes[i];
+              min = sum;
+            }
+          }
+        }
+        rawData[rawPos] = sel;
+        rawPos++;
+        filters[sel](pxData, pxPos, byteWidth, rawData, rawPos, bpp);
+        rawPos += byteWidth;
+        pxPos += byteWidth;
+      }
+      return rawData;
+    };
+  }
+});
+
+// node_modules/pngjs/lib/packer.js
+var require_packer = __commonJS({
+  "node_modules/pngjs/lib/packer.js"(exports2, module2) {
+    "use strict";
+    var constants = require_constants5();
+    var CrcStream = require_crc();
+    var bitPacker = require_bitpacker();
+    var filter = require_filter_pack();
+    var zlib = require("zlib");
+    var Packer = module2.exports = function(options) {
+      this._options = options;
+      options.deflateChunkSize = options.deflateChunkSize || 32 * 1024;
+      options.deflateLevel = options.deflateLevel != null ? options.deflateLevel : 9;
+      options.deflateStrategy = options.deflateStrategy != null ? options.deflateStrategy : 3;
+      options.inputHasAlpha = options.inputHasAlpha != null ? options.inputHasAlpha : true;
+      options.deflateFactory = options.deflateFactory || zlib.createDeflate;
+      options.bitDepth = options.bitDepth || 8;
+      options.colorType = typeof options.colorType === "number" ? options.colorType : constants.COLORTYPE_COLOR_ALPHA;
+      options.inputColorType = typeof options.inputColorType === "number" ? options.inputColorType : constants.COLORTYPE_COLOR_ALPHA;
+      if ([
+        constants.COLORTYPE_GRAYSCALE,
+        constants.COLORTYPE_COLOR,
+        constants.COLORTYPE_COLOR_ALPHA,
+        constants.COLORTYPE_ALPHA
+      ].indexOf(options.colorType) === -1) {
+        throw new Error(
+          "option color type:" + options.colorType + " is not supported at present"
+        );
+      }
+      if ([
+        constants.COLORTYPE_GRAYSCALE,
+        constants.COLORTYPE_COLOR,
+        constants.COLORTYPE_COLOR_ALPHA,
+        constants.COLORTYPE_ALPHA
+      ].indexOf(options.inputColorType) === -1) {
+        throw new Error(
+          "option input color type:" + options.inputColorType + " is not supported at present"
+        );
+      }
+      if (options.bitDepth !== 8 && options.bitDepth !== 16) {
+        throw new Error(
+          "option bit depth:" + options.bitDepth + " is not supported at present"
+        );
+      }
+    };
+    Packer.prototype.getDeflateOptions = function() {
+      return {
+        chunkSize: this._options.deflateChunkSize,
+        level: this._options.deflateLevel,
+        strategy: this._options.deflateStrategy
+      };
+    };
+    Packer.prototype.createDeflate = function() {
+      return this._options.deflateFactory(this.getDeflateOptions());
+    };
+    Packer.prototype.filterData = function(data, width, height) {
+      let packedData = bitPacker(data, width, height, this._options);
+      let bpp = constants.COLORTYPE_TO_BPP_MAP[this._options.colorType];
+      let filteredData = filter(packedData, width, height, this._options, bpp);
+      return filteredData;
+    };
+    Packer.prototype._packChunk = function(type2, data) {
+      let len = data ? data.length : 0;
+      let buf = Buffer.alloc(len + 12);
+      buf.writeUInt32BE(len, 0);
+      buf.writeUInt32BE(type2, 4);
+      if (data) {
+        data.copy(buf, 8);
+      }
+      buf.writeInt32BE(
+        CrcStream.crc32(buf.slice(4, buf.length - 4)),
+        buf.length - 4
+      );
+      return buf;
+    };
+    Packer.prototype.packGAMA = function(gamma) {
+      let buf = Buffer.alloc(4);
+      buf.writeUInt32BE(Math.floor(gamma * constants.GAMMA_DIVISION), 0);
+      return this._packChunk(constants.TYPE_gAMA, buf);
+    };
+    Packer.prototype.packIHDR = function(width, height) {
+      let buf = Buffer.alloc(13);
+      buf.writeUInt32BE(width, 0);
+      buf.writeUInt32BE(height, 4);
+      buf[8] = this._options.bitDepth;
+      buf[9] = this._options.colorType;
+      buf[10] = 0;
+      buf[11] = 0;
+      buf[12] = 0;
+      return this._packChunk(constants.TYPE_IHDR, buf);
+    };
+    Packer.prototype.packIDAT = function(data) {
+      return this._packChunk(constants.TYPE_IDAT, data);
+    };
+    Packer.prototype.packIEND = function() {
+      return this._packChunk(constants.TYPE_IEND, null);
+    };
+  }
+});
+
+// node_modules/pngjs/lib/packer-async.js
+var require_packer_async = __commonJS({
+  "node_modules/pngjs/lib/packer-async.js"(exports2, module2) {
+    "use strict";
+    var util = require("util");
+    var Stream = require("stream");
+    var constants = require_constants5();
+    var Packer = require_packer();
+    var PackerAsync = module2.exports = function(opt) {
+      Stream.call(this);
+      let options = opt || {};
+      this._packer = new Packer(options);
+      this._deflate = this._packer.createDeflate();
+      this.readable = true;
+    };
+    util.inherits(PackerAsync, Stream);
+    PackerAsync.prototype.pack = function(data, width, height, gamma) {
+      this.emit("data", Buffer.from(constants.PNG_SIGNATURE));
+      this.emit("data", this._packer.packIHDR(width, height));
+      if (gamma) {
+        this.emit("data", this._packer.packGAMA(gamma));
+      }
+      let filteredData = this._packer.filterData(data, width, height);
+      this._deflate.on("error", this.emit.bind(this, "error"));
+      this._deflate.on(
+        "data",
+        function(compressedData) {
+          this.emit("data", this._packer.packIDAT(compressedData));
+        }.bind(this)
+      );
+      this._deflate.on(
+        "end",
+        function() {
+          this.emit("data", this._packer.packIEND());
+          this.emit("end");
+        }.bind(this)
+      );
+      this._deflate.end(filteredData);
+    };
+  }
+});
+
+// node_modules/pngjs/lib/sync-inflate.js
+var require_sync_inflate = __commonJS({
+  "node_modules/pngjs/lib/sync-inflate.js"(exports2, module2) {
+    "use strict";
+    var assert = require("assert").ok;
+    var zlib = require("zlib");
+    var util = require("util");
+    var kMaxLength = require("buffer").kMaxLength;
+    function Inflate(opts) {
+      if (!(this instanceof Inflate)) {
+        return new Inflate(opts);
+      }
+      if (opts && opts.chunkSize < zlib.Z_MIN_CHUNK) {
+        opts.chunkSize = zlib.Z_MIN_CHUNK;
+      }
+      zlib.Inflate.call(this, opts);
+      this._offset = this._offset === void 0 ? this._outOffset : this._offset;
+      this._buffer = this._buffer || this._outBuffer;
+      if (opts && opts.maxLength != null) {
+        this._maxLength = opts.maxLength;
+      }
+    }
+    function createInflate(opts) {
+      return new Inflate(opts);
+    }
+    function _close(engine, callback) {
+      if (callback) {
+        process.nextTick(callback);
+      }
+      if (!engine._handle) {
+        return;
+      }
+      engine._handle.close();
+      engine._handle = null;
+    }
+    Inflate.prototype._processChunk = function(chunk, flushFlag, asyncCb) {
+      if (typeof asyncCb === "function") {
+        return zlib.Inflate._processChunk.call(this, chunk, flushFlag, asyncCb);
+      }
+      let self2 = this;
+      let availInBefore = chunk && chunk.length;
+      let availOutBefore = this._chunkSize - this._offset;
+      let leftToInflate = this._maxLength;
+      let inOff = 0;
+      let buffers = [];
+      let nread = 0;
+      let error;
+      this.on("error", function(err) {
+        error = err;
+      });
+      function handleChunk(availInAfter, availOutAfter) {
+        if (self2._hadError) {
+          return;
+        }
+        let have = availOutBefore - availOutAfter;
+        assert(have >= 0, "have should not go down");
+        if (have > 0) {
+          let out = self2._buffer.slice(self2._offset, self2._offset + have);
+          self2._offset += have;
+          if (out.length > leftToInflate) {
+            out = out.slice(0, leftToInflate);
+          }
+          buffers.push(out);
+          nread += out.length;
+          leftToInflate -= out.length;
+          if (leftToInflate === 0) {
+            return false;
+          }
+        }
+        if (availOutAfter === 0 || self2._offset >= self2._chunkSize) {
+          availOutBefore = self2._chunkSize;
+          self2._offset = 0;
+          self2._buffer = Buffer.allocUnsafe(self2._chunkSize);
+        }
+        if (availOutAfter === 0) {
+          inOff += availInBefore - availInAfter;
+          availInBefore = availInAfter;
+          return true;
+        }
+        return false;
+      }
+      assert(this._handle, "zlib binding closed");
+      let res;
+      do {
+        res = this._handle.writeSync(
+          flushFlag,
+          chunk,
+          // in
+          inOff,
+          // in_off
+          availInBefore,
+          // in_len
+          this._buffer,
+          // out
+          this._offset,
+          //out_off
+          availOutBefore
+        );
+        res = res || this._writeState;
+      } while (!this._hadError && handleChunk(res[0], res[1]));
+      if (this._hadError) {
+        throw error;
+      }
+      if (nread >= kMaxLength) {
+        _close(this);
+        throw new RangeError(
+          "Cannot create final Buffer. It would be larger than 0x" + kMaxLength.toString(16) + " bytes"
+        );
+      }
+      let buf = Buffer.concat(buffers, nread);
+      _close(this);
+      return buf;
+    };
+    util.inherits(Inflate, zlib.Inflate);
+    function zlibBufferSync(engine, buffer) {
+      if (typeof buffer === "string") {
+        buffer = Buffer.from(buffer);
+      }
+      if (!(buffer instanceof Buffer)) {
+        throw new TypeError("Not a string or buffer");
+      }
+      let flushFlag = engine._finishFlushFlag;
+      if (flushFlag == null) {
+        flushFlag = zlib.Z_FINISH;
+      }
+      return engine._processChunk(buffer, flushFlag);
+    }
+    function inflateSync(buffer, opts) {
+      return zlibBufferSync(new Inflate(opts), buffer);
+    }
+    module2.exports = exports2 = inflateSync;
+    exports2.Inflate = Inflate;
+    exports2.createInflate = createInflate;
+    exports2.inflateSync = inflateSync;
+  }
+});
+
+// node_modules/pngjs/lib/sync-reader.js
+var require_sync_reader = __commonJS({
+  "node_modules/pngjs/lib/sync-reader.js"(exports2, module2) {
+    "use strict";
+    var SyncReader = module2.exports = function(buffer) {
+      this._buffer = buffer;
+      this._reads = [];
+    };
+    SyncReader.prototype.read = function(length, callback) {
+      this._reads.push({
+        length: Math.abs(length),
+        // if length < 0 then at most this length
+        allowLess: length < 0,
+        func: callback
+      });
+    };
+    SyncReader.prototype.process = function() {
+      while (this._reads.length > 0 && this._buffer.length) {
+        let read = this._reads[0];
+        if (this._buffer.length && (this._buffer.length >= read.length || read.allowLess)) {
+          this._reads.shift();
+          let buf = this._buffer;
+          this._buffer = buf.slice(read.length);
+          read.func.call(this, buf.slice(0, read.length));
+        } else {
+          break;
+        }
+      }
+      if (this._reads.length > 0) {
+        return new Error("There are some read requests waitng on finished stream");
+      }
+      if (this._buffer.length > 0) {
+        return new Error("unrecognised content at end of stream");
+      }
+    };
+  }
+});
+
+// node_modules/pngjs/lib/filter-parse-sync.js
+var require_filter_parse_sync = __commonJS({
+  "node_modules/pngjs/lib/filter-parse-sync.js"(exports2) {
+    "use strict";
+    var SyncReader = require_sync_reader();
+    var Filter = require_filter_parse();
+    exports2.process = function(inBuffer, bitmapInfo) {
+      let outBuffers = [];
+      let reader = new SyncReader(inBuffer);
+      let filter = new Filter(bitmapInfo, {
+        read: reader.read.bind(reader),
+        write: function(bufferPart) {
+          outBuffers.push(bufferPart);
+        },
+        complete: function() {
+        }
+      });
+      filter.start();
+      reader.process();
+      return Buffer.concat(outBuffers);
+    };
+  }
+});
+
+// node_modules/pngjs/lib/parser-sync.js
+var require_parser_sync = __commonJS({
+  "node_modules/pngjs/lib/parser-sync.js"(exports2, module2) {
+    "use strict";
+    var hasSyncZlib = true;
+    var zlib = require("zlib");
+    var inflateSync = require_sync_inflate();
+    if (!zlib.deflateSync) {
+      hasSyncZlib = false;
+    }
+    var SyncReader = require_sync_reader();
+    var FilterSync = require_filter_parse_sync();
+    var Parser = require_parser();
+    var bitmapper = require_bitmapper();
+    var formatNormaliser = require_format_normaliser();
+    module2.exports = function(buffer, options) {
+      if (!hasSyncZlib) {
+        throw new Error(
+          "To use the sync capability of this library in old node versions, please pin pngjs to v2.3.0"
+        );
+      }
+      let err;
+      function handleError(_err_) {
+        err = _err_;
+      }
+      let metaData;
+      function handleMetaData(_metaData_) {
+        metaData = _metaData_;
+      }
+      function handleTransColor(transColor) {
+        metaData.transColor = transColor;
+      }
+      function handlePalette(palette) {
+        metaData.palette = palette;
+      }
+      function handleSimpleTransparency() {
+        metaData.alpha = true;
+      }
+      let gamma;
+      function handleGamma(_gamma_) {
+        gamma = _gamma_;
+      }
+      let inflateDataList = [];
+      function handleInflateData(inflatedData2) {
+        inflateDataList.push(inflatedData2);
+      }
+      let reader = new SyncReader(buffer);
+      let parser = new Parser(options, {
+        read: reader.read.bind(reader),
+        error: handleError,
+        metadata: handleMetaData,
+        gamma: handleGamma,
+        palette: handlePalette,
+        transColor: handleTransColor,
+        inflateData: handleInflateData,
+        simpleTransparency: handleSimpleTransparency
+      });
+      parser.start();
+      reader.process();
+      if (err) {
+        throw err;
+      }
+      let inflateData = Buffer.concat(inflateDataList);
+      inflateDataList.length = 0;
+      let inflatedData;
+      if (metaData.interlace) {
+        inflatedData = zlib.inflateSync(inflateData);
+      } else {
+        let rowSize = (metaData.width * metaData.bpp * metaData.depth + 7 >> 3) + 1;
+        let imageSize = rowSize * metaData.height;
+        inflatedData = inflateSync(inflateData, {
+          chunkSize: imageSize,
+          maxLength: imageSize
+        });
+      }
+      inflateData = null;
+      if (!inflatedData || !inflatedData.length) {
+        throw new Error("bad png - invalid inflate data response");
+      }
+      let unfilteredData = FilterSync.process(inflatedData, metaData);
+      inflateData = null;
+      let bitmapData = bitmapper.dataToBitMap(unfilteredData, metaData);
+      unfilteredData = null;
+      let normalisedBitmapData = formatNormaliser(bitmapData, metaData);
+      metaData.data = normalisedBitmapData;
+      metaData.gamma = gamma || 0;
+      return metaData;
+    };
+  }
+});
+
+// node_modules/pngjs/lib/packer-sync.js
+var require_packer_sync = __commonJS({
+  "node_modules/pngjs/lib/packer-sync.js"(exports2, module2) {
+    "use strict";
+    var hasSyncZlib = true;
+    var zlib = require("zlib");
+    if (!zlib.deflateSync) {
+      hasSyncZlib = false;
+    }
+    var constants = require_constants5();
+    var Packer = require_packer();
+    module2.exports = function(metaData, opt) {
+      if (!hasSyncZlib) {
+        throw new Error(
+          "To use the sync capability of this library in old node versions, please pin pngjs to v2.3.0"
+        );
+      }
+      let options = opt || {};
+      let packer = new Packer(options);
+      let chunks = [];
+      chunks.push(Buffer.from(constants.PNG_SIGNATURE));
+      chunks.push(packer.packIHDR(metaData.width, metaData.height));
+      if (metaData.gamma) {
+        chunks.push(packer.packGAMA(metaData.gamma));
+      }
+      let filteredData = packer.filterData(
+        metaData.data,
+        metaData.width,
+        metaData.height
+      );
+      let compressedData = zlib.deflateSync(
+        filteredData,
+        packer.getDeflateOptions()
+      );
+      filteredData = null;
+      if (!compressedData || !compressedData.length) {
+        throw new Error("bad png - invalid compressed data response");
+      }
+      chunks.push(packer.packIDAT(compressedData));
+      chunks.push(packer.packIEND());
+      return Buffer.concat(chunks);
+    };
+  }
+});
+
+// node_modules/pngjs/lib/png-sync.js
+var require_png_sync = __commonJS({
+  "node_modules/pngjs/lib/png-sync.js"(exports2) {
+    "use strict";
+    var parse = require_parser_sync();
+    var pack = require_packer_sync();
+    exports2.read = function(buffer, options) {
+      return parse(buffer, options || {});
+    };
+    exports2.write = function(png, options) {
+      return pack(png, options);
+    };
+  }
+});
+
+// node_modules/pngjs/lib/png.js
+var require_png = __commonJS({
+  "node_modules/pngjs/lib/png.js"(exports2) {
+    "use strict";
+    var util = require("util");
+    var Stream = require("stream");
+    var Parser = require_parser_async();
+    var Packer = require_packer_async();
+    var PNGSync = require_png_sync();
+    var PNG = exports2.PNG = function(options) {
+      Stream.call(this);
+      options = options || {};
+      this.width = options.width | 0;
+      this.height = options.height | 0;
+      this.data = this.width > 0 && this.height > 0 ? Buffer.alloc(4 * this.width * this.height) : null;
+      if (options.fill && this.data) {
+        this.data.fill(0);
+      }
+      this.gamma = 0;
+      this.readable = this.writable = true;
+      this._parser = new Parser(options);
+      this._parser.on("error", this.emit.bind(this, "error"));
+      this._parser.on("close", this._handleClose.bind(this));
+      this._parser.on("metadata", this._metadata.bind(this));
+      this._parser.on("gamma", this._gamma.bind(this));
+      this._parser.on(
+        "parsed",
+        function(data) {
+          this.data = data;
+          this.emit("parsed", data);
+        }.bind(this)
+      );
+      this._packer = new Packer(options);
+      this._packer.on("data", this.emit.bind(this, "data"));
+      this._packer.on("end", this.emit.bind(this, "end"));
+      this._parser.on("close", this._handleClose.bind(this));
+      this._packer.on("error", this.emit.bind(this, "error"));
+    };
+    util.inherits(PNG, Stream);
+    PNG.sync = PNGSync;
+    PNG.prototype.pack = function() {
+      if (!this.data || !this.data.length) {
+        this.emit("error", "No data provided");
+        return this;
+      }
+      process.nextTick(
+        function() {
+          this._packer.pack(this.data, this.width, this.height, this.gamma);
+        }.bind(this)
+      );
+      return this;
+    };
+    PNG.prototype.parse = function(data, callback) {
+      if (callback) {
+        let onParsed, onError;
+        onParsed = function(parsedData) {
+          this.removeListener("error", onError);
+          this.data = parsedData;
+          callback(null, this);
+        }.bind(this);
+        onError = function(err) {
+          this.removeListener("parsed", onParsed);
+          callback(err, null);
+        }.bind(this);
+        this.once("parsed", onParsed);
+        this.once("error", onError);
+      }
+      this.end(data);
+      return this;
+    };
+    PNG.prototype.write = function(data) {
+      this._parser.write(data);
+      return true;
+    };
+    PNG.prototype.end = function(data) {
+      this._parser.end(data);
+    };
+    PNG.prototype._metadata = function(metadata) {
+      this.width = metadata.width;
+      this.height = metadata.height;
+      this.emit("metadata", metadata);
+    };
+    PNG.prototype._gamma = function(gamma) {
+      this.gamma = gamma;
+    };
+    PNG.prototype._handleClose = function() {
+      if (!this._parser.writable && !this._packer.readable) {
+        this.emit("close");
+      }
+    };
+    PNG.bitblt = function(src, dst, srcX, srcY, width, height, deltaX, deltaY) {
+      srcX |= 0;
+      srcY |= 0;
+      width |= 0;
+      height |= 0;
+      deltaX |= 0;
+      deltaY |= 0;
+      if (srcX > src.width || srcY > src.height || srcX + width > src.width || srcY + height > src.height) {
+        throw new Error("bitblt reading outside image");
+      }
+      if (deltaX > dst.width || deltaY > dst.height || deltaX + width > dst.width || deltaY + height > dst.height) {
+        throw new Error("bitblt writing outside image");
+      }
+      for (let y = 0; y < height; y++) {
+        src.data.copy(
+          dst.data,
+          (deltaY + y) * dst.width + deltaX << 2,
+          (srcY + y) * src.width + srcX << 2,
+          (srcY + y) * src.width + srcX + width << 2
+        );
+      }
+    };
+    PNG.prototype.bitblt = function(dst, srcX, srcY, width, height, deltaX, deltaY) {
+      PNG.bitblt(this, dst, srcX, srcY, width, height, deltaX, deltaY);
+      return this;
+    };
+    PNG.adjustGamma = function(src) {
+      if (src.gamma) {
+        for (let y = 0; y < src.height; y++) {
+          for (let x = 0; x < src.width; x++) {
+            let idx = src.width * y + x << 2;
+            for (let i = 0; i < 3; i++) {
+              let sample = src.data[idx + i] / 255;
+              sample = Math.pow(sample, 1 / 2.2 / src.gamma);
+              src.data[idx + i] = Math.round(sample * 255);
+            }
+          }
+        }
+        src.gamma = 0;
+      }
+    };
+    PNG.prototype.adjustGamma = function() {
+      PNG.adjustGamma(this);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/utils.js
+var require_utils4 = __commonJS({
+  "node_modules/qrcode/lib/renderer/utils.js"(exports2) {
+    function hex2rgba(hex) {
+      if (typeof hex === "number") {
+        hex = hex.toString();
+      }
+      if (typeof hex !== "string") {
+        throw new Error("Color should be defined as hex string");
+      }
+      let hexCode = hex.slice().replace("#", "").split("");
+      if (hexCode.length < 3 || hexCode.length === 5 || hexCode.length > 8) {
+        throw new Error("Invalid hex color: " + hex);
+      }
+      if (hexCode.length === 3 || hexCode.length === 4) {
+        hexCode = Array.prototype.concat.apply([], hexCode.map(function(c) {
+          return [c, c];
+        }));
+      }
+      if (hexCode.length === 6) hexCode.push("F", "F");
+      const hexValue = parseInt(hexCode.join(""), 16);
+      return {
+        r: hexValue >> 24 & 255,
+        g: hexValue >> 16 & 255,
+        b: hexValue >> 8 & 255,
+        a: hexValue & 255,
+        hex: "#" + hexCode.slice(0, 6).join("")
+      };
+    }
+    exports2.getOptions = function getOptions(options) {
+      if (!options) options = {};
+      if (!options.color) options.color = {};
+      const margin = typeof options.margin === "undefined" || options.margin === null || options.margin < 0 ? 4 : options.margin;
+      const width = options.width && options.width >= 21 ? options.width : void 0;
+      const scale = options.scale || 4;
+      return {
+        width,
+        scale: width ? 4 : scale,
+        margin,
+        color: {
+          dark: hex2rgba(options.color.dark || "#000000ff"),
+          light: hex2rgba(options.color.light || "#ffffffff")
+        },
+        type: options.type,
+        rendererOpts: options.rendererOpts || {}
+      };
+    };
+    exports2.getScale = function getScale(qrSize, opts) {
+      return opts.width && opts.width >= qrSize + opts.margin * 2 ? opts.width / (qrSize + opts.margin * 2) : opts.scale;
+    };
+    exports2.getImageWidth = function getImageWidth(qrSize, opts) {
+      const scale = exports2.getScale(qrSize, opts);
+      return Math.floor((qrSize + opts.margin * 2) * scale);
+    };
+    exports2.qrToImageData = function qrToImageData(imgData, qr, opts) {
+      const size = qr.modules.size;
+      const data = qr.modules.data;
+      const scale = exports2.getScale(size, opts);
+      const symbolSize = Math.floor((size + opts.margin * 2) * scale);
+      const scaledMargin = opts.margin * scale;
+      const palette = [opts.color.light, opts.color.dark];
+      for (let i = 0; i < symbolSize; i++) {
+        for (let j = 0; j < symbolSize; j++) {
+          let posDst = (i * symbolSize + j) * 4;
+          let pxColor = opts.color.light;
+          if (i >= scaledMargin && j >= scaledMargin && i < symbolSize - scaledMargin && j < symbolSize - scaledMargin) {
+            const iSrc = Math.floor((i - scaledMargin) / scale);
+            const jSrc = Math.floor((j - scaledMargin) / scale);
+            pxColor = palette[data[iSrc * size + jSrc] ? 1 : 0];
+          }
+          imgData[posDst++] = pxColor.r;
+          imgData[posDst++] = pxColor.g;
+          imgData[posDst++] = pxColor.b;
+          imgData[posDst] = pxColor.a;
+        }
+      }
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/png.js
+var require_png2 = __commonJS({
+  "node_modules/qrcode/lib/renderer/png.js"(exports2) {
+    var fs5 = require("fs");
+    var PNG = require_png().PNG;
+    var Utils = require_utils4();
+    exports2.render = function render(qrData, options) {
+      const opts = Utils.getOptions(options);
+      const pngOpts = opts.rendererOpts;
+      const size = Utils.getImageWidth(qrData.modules.size, opts);
+      pngOpts.width = size;
+      pngOpts.height = size;
+      const pngImage = new PNG(pngOpts);
+      Utils.qrToImageData(pngImage.data, qrData, opts);
+      return pngImage;
+    };
+    exports2.renderToDataURL = function renderToDataURL(qrData, options, cb) {
+      if (typeof cb === "undefined") {
+        cb = options;
+        options = void 0;
+      }
+      exports2.renderToBuffer(qrData, options, function(err, output) {
+        if (err) cb(err);
+        let url = "data:image/png;base64,";
+        url += output.toString("base64");
+        cb(null, url);
+      });
+    };
+    exports2.renderToBuffer = function renderToBuffer(qrData, options, cb) {
+      if (typeof cb === "undefined") {
+        cb = options;
+        options = void 0;
+      }
+      const png = exports2.render(qrData, options);
+      const buffer = [];
+      png.on("error", cb);
+      png.on("data", function(data) {
+        buffer.push(data);
+      });
+      png.on("end", function() {
+        cb(null, Buffer.concat(buffer));
+      });
+      png.pack();
+    };
+    exports2.renderToFile = function renderToFile(path5, qrData, options, cb) {
+      if (typeof cb === "undefined") {
+        cb = options;
+        options = void 0;
+      }
+      let called = false;
+      const done = (...args) => {
+        if (called) return;
+        called = true;
+        cb.apply(null, args);
+      };
+      const stream = fs5.createWriteStream(path5);
+      stream.on("error", done);
+      stream.on("close", done);
+      exports2.renderToFileStream(stream, qrData, options);
+    };
+    exports2.renderToFileStream = function renderToFileStream(stream, qrData, options) {
+      const png = exports2.render(qrData, options);
+      png.pack().pipe(stream);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/utf8.js
+var require_utf8 = __commonJS({
+  "node_modules/qrcode/lib/renderer/utf8.js"(exports2) {
+    var Utils = require_utils4();
+    var BLOCK_CHAR = {
+      WW: " ",
+      WB: "\u2584",
+      BB: "\u2588",
+      BW: "\u2580"
+    };
+    var INVERTED_BLOCK_CHAR = {
+      BB: " ",
+      BW: "\u2584",
+      WW: "\u2588",
+      WB: "\u2580"
+    };
+    function getBlockChar(top, bottom, blocks) {
+      if (top && bottom) return blocks.BB;
+      if (top && !bottom) return blocks.BW;
+      if (!top && bottom) return blocks.WB;
+      return blocks.WW;
+    }
+    exports2.render = function(qrData, options, cb) {
+      const opts = Utils.getOptions(options);
+      let blocks = BLOCK_CHAR;
+      if (opts.color.dark.hex === "#ffffff" || opts.color.light.hex === "#000000") {
+        blocks = INVERTED_BLOCK_CHAR;
+      }
+      const size = qrData.modules.size;
+      const data = qrData.modules.data;
+      let output = "";
+      let hMargin = Array(size + opts.margin * 2 + 1).join(blocks.WW);
+      hMargin = Array(opts.margin / 2 + 1).join(hMargin + "\n");
+      const vMargin = Array(opts.margin + 1).join(blocks.WW);
+      output += hMargin;
+      for (let i = 0; i < size; i += 2) {
+        output += vMargin;
+        for (let j = 0; j < size; j++) {
+          const topModule = data[i * size + j];
+          const bottomModule = data[(i + 1) * size + j];
+          output += getBlockChar(topModule, bottomModule, blocks);
+        }
+        output += vMargin + "\n";
+      }
+      output += hMargin.slice(0, -1);
+      if (typeof cb === "function") {
+        cb(null, output);
+      }
+      return output;
+    };
+    exports2.renderToFile = function renderToFile(path5, qrData, options, cb) {
+      if (typeof cb === "undefined") {
+        cb = options;
+        options = void 0;
+      }
+      const fs5 = require("fs");
+      const utf8 = exports2.render(qrData, options);
+      fs5.writeFile(path5, utf8, cb);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/terminal/terminal.js
+var require_terminal = __commonJS({
+  "node_modules/qrcode/lib/renderer/terminal/terminal.js"(exports2) {
+    exports2.render = function(qrData, options, cb) {
+      const size = qrData.modules.size;
+      const data = qrData.modules.data;
+      const black = "\x1B[40m  \x1B[0m";
+      const white = "\x1B[47m  \x1B[0m";
+      let output = "";
+      const hMargin = Array(size + 3).join(white);
+      const vMargin = Array(2).join(white);
+      output += hMargin + "\n";
+      for (let i = 0; i < size; ++i) {
+        output += white;
+        for (let j = 0; j < size; j++) {
+          output += data[i * size + j] ? black : white;
+        }
+        output += vMargin + "\n";
+      }
+      output += hMargin + "\n";
+      if (typeof cb === "function") {
+        cb(null, output);
+      }
+      return output;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/terminal/terminal-small.js
+var require_terminal_small = __commonJS({
+  "node_modules/qrcode/lib/renderer/terminal/terminal-small.js"(exports2) {
+    var backgroundWhite = "\x1B[47m";
+    var backgroundBlack = "\x1B[40m";
+    var foregroundWhite = "\x1B[37m";
+    var foregroundBlack = "\x1B[30m";
+    var reset = "\x1B[0m";
+    var lineSetupNormal = backgroundWhite + foregroundBlack;
+    var lineSetupInverse = backgroundBlack + foregroundWhite;
+    var createPalette = function(lineSetup, foregroundWhite2, foregroundBlack2) {
+      return {
+        // 1 ... white, 2 ... black, 0 ... transparent (default)
+        "00": reset + " " + lineSetup,
+        "01": reset + foregroundWhite2 + "\u2584" + lineSetup,
+        "02": reset + foregroundBlack2 + "\u2584" + lineSetup,
+        10: reset + foregroundWhite2 + "\u2580" + lineSetup,
+        11: " ",
+        12: "\u2584",
+        20: reset + foregroundBlack2 + "\u2580" + lineSetup,
+        21: "\u2580",
+        22: "\u2588"
+      };
+    };
+    var mkCodePixel = function(modules, size, x, y) {
+      const sizePlus = size + 1;
+      if (x >= sizePlus || y >= sizePlus || y < -1 || x < -1) return "0";
+      if (x >= size || y >= size || y < 0 || x < 0) return "1";
+      const idx = y * size + x;
+      return modules[idx] ? "2" : "1";
+    };
+    var mkCode = function(modules, size, x, y) {
+      return mkCodePixel(modules, size, x, y) + mkCodePixel(modules, size, x, y + 1);
+    };
+    exports2.render = function(qrData, options, cb) {
+      const size = qrData.modules.size;
+      const data = qrData.modules.data;
+      const inverse = !!(options && options.inverse);
+      const lineSetup = options && options.inverse ? lineSetupInverse : lineSetupNormal;
+      const white = inverse ? foregroundBlack : foregroundWhite;
+      const black = inverse ? foregroundWhite : foregroundBlack;
+      const palette = createPalette(lineSetup, white, black);
+      const newLine = reset + "\n" + lineSetup;
+      let output = lineSetup;
+      for (let y = -1; y < size + 1; y += 2) {
+        for (let x = -1; x < size; x++) {
+          output += palette[mkCode(data, size, x, y)];
+        }
+        output += palette[mkCode(data, size, size, y)] + newLine;
+      }
+      output += reset;
+      if (typeof cb === "function") {
+        cb(null, output);
+      }
+      return output;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/terminal.js
+var require_terminal2 = __commonJS({
+  "node_modules/qrcode/lib/renderer/terminal.js"(exports2) {
+    var big = require_terminal();
+    var small = require_terminal_small();
+    exports2.render = function(qrData, options, cb) {
+      if (options && options.small) {
+        return small.render(qrData, options, cb);
+      }
+      return big.render(qrData, options, cb);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/svg-tag.js
+var require_svg_tag = __commonJS({
+  "node_modules/qrcode/lib/renderer/svg-tag.js"(exports2) {
+    var Utils = require_utils4();
+    function getColorAttrib(color, attrib) {
+      const alpha = color.a / 255;
+      const str = attrib + '="' + color.hex + '"';
+      return alpha < 1 ? str + " " + attrib + '-opacity="' + alpha.toFixed(2).slice(1) + '"' : str;
+    }
+    function svgCmd(cmd, x, y) {
+      let str = cmd + x;
+      if (typeof y !== "undefined") str += " " + y;
+      return str;
+    }
+    function qrToPath(data, size, margin) {
+      let path5 = "";
+      let moveBy = 0;
+      let newRow = false;
+      let lineLength = 0;
+      for (let i = 0; i < data.length; i++) {
+        const col = Math.floor(i % size);
+        const row = Math.floor(i / size);
+        if (!col && !newRow) newRow = true;
+        if (data[i]) {
+          lineLength++;
+          if (!(i > 0 && col > 0 && data[i - 1])) {
+            path5 += newRow ? svgCmd("M", col + margin, 0.5 + row + margin) : svgCmd("m", moveBy, 0);
+            moveBy = 0;
+            newRow = false;
+          }
+          if (!(col + 1 < size && data[i + 1])) {
+            path5 += svgCmd("h", lineLength);
+            lineLength = 0;
+          }
+        } else {
+          moveBy++;
+        }
+      }
+      return path5;
+    }
+    exports2.render = function render(qrData, options, cb) {
+      const opts = Utils.getOptions(options);
+      const size = qrData.modules.size;
+      const data = qrData.modules.data;
+      const qrcodesize = size + opts.margin * 2;
+      const bg = !opts.color.light.a ? "" : "<path " + getColorAttrib(opts.color.light, "fill") + ' d="M0 0h' + qrcodesize + "v" + qrcodesize + 'H0z"/>';
+      const path5 = "<path " + getColorAttrib(opts.color.dark, "stroke") + ' d="' + qrToPath(data, size, opts.margin) + '"/>';
+      const viewBox = 'viewBox="0 0 ' + qrcodesize + " " + qrcodesize + '"';
+      const width = !opts.width ? "" : 'width="' + opts.width + '" height="' + opts.width + '" ';
+      const svgTag = '<svg xmlns="http://www.w3.org/2000/svg" ' + width + viewBox + ' shape-rendering="crispEdges">' + bg + path5 + "</svg>\n";
+      if (typeof cb === "function") {
+        cb(null, svgTag);
+      }
+      return svgTag;
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/svg.js
+var require_svg = __commonJS({
+  "node_modules/qrcode/lib/renderer/svg.js"(exports2) {
+    var svgTagRenderer = require_svg_tag();
+    exports2.render = svgTagRenderer.render;
+    exports2.renderToFile = function renderToFile(path5, qrData, options, cb) {
+      if (typeof cb === "undefined") {
+        cb = options;
+        options = void 0;
+      }
+      const fs5 = require("fs");
+      const svgTag = exports2.render(qrData, options);
+      const xmlStr = '<?xml version="1.0" encoding="utf-8"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">' + svgTag;
+      fs5.writeFile(path5, xmlStr, cb);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/renderer/canvas.js
+var require_canvas = __commonJS({
+  "node_modules/qrcode/lib/renderer/canvas.js"(exports2) {
+    var Utils = require_utils4();
+    function clearCanvas(ctx, canvas, size) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!canvas.style) canvas.style = {};
+      canvas.height = size;
+      canvas.width = size;
+      canvas.style.height = size + "px";
+      canvas.style.width = size + "px";
+    }
+    function getCanvasElement() {
+      try {
+        return document.createElement("canvas");
+      } catch (e) {
+        throw new Error("You need to specify a canvas element");
+      }
+    }
+    exports2.render = function render(qrData, canvas, options) {
+      let opts = options;
+      let canvasEl = canvas;
+      if (typeof opts === "undefined" && (!canvas || !canvas.getContext)) {
+        opts = canvas;
+        canvas = void 0;
+      }
+      if (!canvas) {
+        canvasEl = getCanvasElement();
+      }
+      opts = Utils.getOptions(opts);
+      const size = Utils.getImageWidth(qrData.modules.size, opts);
+      const ctx = canvasEl.getContext("2d");
+      const image = ctx.createImageData(size, size);
+      Utils.qrToImageData(image.data, qrData, opts);
+      clearCanvas(ctx, canvasEl, size);
+      ctx.putImageData(image, 0, 0);
+      return canvasEl;
+    };
+    exports2.renderToDataURL = function renderToDataURL(qrData, canvas, options) {
+      let opts = options;
+      if (typeof opts === "undefined" && (!canvas || !canvas.getContext)) {
+        opts = canvas;
+        canvas = void 0;
+      }
+      if (!opts) opts = {};
+      const canvasEl = exports2.render(qrData, canvas, opts);
+      const type2 = opts.type || "image/png";
+      const rendererOpts = opts.rendererOpts || {};
+      return canvasEl.toDataURL(type2, rendererOpts.quality);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/browser.js
+var require_browser2 = __commonJS({
+  "node_modules/qrcode/lib/browser.js"(exports2) {
+    var canPromise = require_can_promise();
+    var QRCode2 = require_qrcode();
+    var CanvasRenderer = require_canvas();
+    var SvgRenderer = require_svg_tag();
+    function renderCanvas(renderFunc, canvas, text, opts, cb) {
+      const args = [].slice.call(arguments, 1);
+      const argsNum = args.length;
+      const isLastArgCb = typeof args[argsNum - 1] === "function";
+      if (!isLastArgCb && !canPromise()) {
+        throw new Error("Callback required as last argument");
+      }
+      if (isLastArgCb) {
+        if (argsNum < 2) {
+          throw new Error("Too few arguments provided");
+        }
+        if (argsNum === 2) {
+          cb = text;
+          text = canvas;
+          canvas = opts = void 0;
+        } else if (argsNum === 3) {
+          if (canvas.getContext && typeof cb === "undefined") {
+            cb = opts;
+            opts = void 0;
+          } else {
+            cb = opts;
+            opts = text;
+            text = canvas;
+            canvas = void 0;
+          }
+        }
+      } else {
+        if (argsNum < 1) {
+          throw new Error("Too few arguments provided");
+        }
+        if (argsNum === 1) {
+          text = canvas;
+          canvas = opts = void 0;
+        } else if (argsNum === 2 && !canvas.getContext) {
+          opts = text;
+          text = canvas;
+          canvas = void 0;
+        }
+        return new Promise(function(resolve2, reject) {
+          try {
+            const data = QRCode2.create(text, opts);
+            resolve2(renderFunc(data, canvas, opts));
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+      try {
+        const data = QRCode2.create(text, opts);
+        cb(null, renderFunc(data, canvas, opts));
+      } catch (e) {
+        cb(e);
+      }
+    }
+    exports2.create = QRCode2.create;
+    exports2.toCanvas = renderCanvas.bind(null, CanvasRenderer.render);
+    exports2.toDataURL = renderCanvas.bind(null, CanvasRenderer.renderToDataURL);
+    exports2.toString = renderCanvas.bind(null, function(data, _, opts) {
+      return SvgRenderer.render(data, opts);
+    });
+  }
+});
+
+// node_modules/qrcode/lib/server.js
+var require_server = __commonJS({
+  "node_modules/qrcode/lib/server.js"(exports2) {
+    var canPromise = require_can_promise();
+    var QRCode2 = require_qrcode();
+    var PngRenderer = require_png2();
+    var Utf8Renderer = require_utf8();
+    var TerminalRenderer = require_terminal2();
+    var SvgRenderer = require_svg();
+    function checkParams(text, opts, cb) {
+      if (typeof text === "undefined") {
+        throw new Error("String required as first argument");
+      }
+      if (typeof cb === "undefined") {
+        cb = opts;
+        opts = {};
+      }
+      if (typeof cb !== "function") {
+        if (!canPromise()) {
+          throw new Error("Callback required as last argument");
+        } else {
+          opts = cb || {};
+          cb = null;
+        }
+      }
+      return {
+        opts,
+        cb
+      };
+    }
+    function getTypeFromFilename(path5) {
+      return path5.slice((path5.lastIndexOf(".") - 1 >>> 0) + 2).toLowerCase();
+    }
+    function getRendererFromType(type2) {
+      switch (type2) {
+        case "svg":
+          return SvgRenderer;
+        case "txt":
+        case "utf8":
+          return Utf8Renderer;
+        case "png":
+        case "image/png":
+        default:
+          return PngRenderer;
+      }
+    }
+    function getStringRendererFromType(type2) {
+      switch (type2) {
+        case "svg":
+          return SvgRenderer;
+        case "terminal":
+          return TerminalRenderer;
+        case "utf8":
+        default:
+          return Utf8Renderer;
+      }
+    }
+    function render(renderFunc, text, params) {
+      if (!params.cb) {
+        return new Promise(function(resolve2, reject) {
+          try {
+            const data = QRCode2.create(text, params.opts);
+            return renderFunc(data, params.opts, function(err, data2) {
+              return err ? reject(err) : resolve2(data2);
+            });
+          } catch (e) {
+            reject(e);
+          }
+        });
+      }
+      try {
+        const data = QRCode2.create(text, params.opts);
+        return renderFunc(data, params.opts, params.cb);
+      } catch (e) {
+        params.cb(e);
+      }
+    }
+    exports2.create = QRCode2.create;
+    exports2.toCanvas = require_browser2().toCanvas;
+    exports2.toString = function toString(text, opts, cb) {
+      const params = checkParams(text, opts, cb);
+      const type2 = params.opts ? params.opts.type : void 0;
+      const renderer = getStringRendererFromType(type2);
+      return render(renderer.render, text, params);
+    };
+    exports2.toDataURL = function toDataURL(text, opts, cb) {
+      const params = checkParams(text, opts, cb);
+      const renderer = getRendererFromType(params.opts.type);
+      return render(renderer.renderToDataURL, text, params);
+    };
+    exports2.toBuffer = function toBuffer(text, opts, cb) {
+      const params = checkParams(text, opts, cb);
+      const renderer = getRendererFromType(params.opts.type);
+      return render(renderer.renderToBuffer, text, params);
+    };
+    exports2.toFile = function toFile(path5, text, opts, cb) {
+      if (typeof path5 !== "string" || !(typeof text === "string" || typeof text === "object")) {
+        throw new Error("Invalid argument");
+      }
+      if (arguments.length < 3 && !canPromise()) {
+        throw new Error("Too few arguments provided");
+      }
+      const params = checkParams(text, opts, cb);
+      const type2 = params.opts.type || getTypeFromFilename(path5);
+      const renderer = getRendererFromType(type2);
+      const renderToFile = renderer.renderToFile.bind(null, path5);
+      return render(renderToFile, text, params);
+    };
+    exports2.toFileStream = function toFileStream(stream, text, opts) {
+      if (arguments.length < 2) {
+        throw new Error("Too few arguments provided");
+      }
+      const params = checkParams(text, opts, stream.emit.bind(stream, "error"));
+      const renderer = getRendererFromType("png");
+      const renderToFileStream = renderer.renderToFileStream.bind(null, stream);
+      render(renderToFileStream, text, params);
+    };
+  }
+});
+
+// node_modules/qrcode/lib/index.js
+var require_lib8 = __commonJS({
+  "node_modules/qrcode/lib/index.js"(exports2, module2) {
+    module2.exports = require_server();
+  }
+});
+
 // dist/watcher.js
-var import_telegram = __toESM(require_telegram(), 1);
-var import_sessions = __toESM(require_sessions(), 1);
 var import_events = __toESM(require_events(), 1);
-var import_tl = __toESM(require_tl(), 1);
+var import_tl4 = __toESM(require_tl(), 1);
 var fs4 = __toESM(require("fs"), 1);
+var net = __toESM(require("net"), 1);
 var path4 = __toESM(require("path"), 1);
 
 // dist/config.js
 var fs = __toESM(require("fs"), 1);
 var path = __toESM(require("path"), 1);
 var os = __toESM(require("os"), 1);
+var import_Logger = __toESM(require_Logger(), 1);
 var SESSION_DIR = path.join(os.homedir(), ".telegram-mcp");
 var SESSION_FILE = path.join(SESSION_DIR, "session");
+var VERSION = "0.5.0";
 function getEnv(key) {
   return process.env[key] ?? "";
+}
+function clientOptions() {
+  return {
+    deviceModel: `telegram-mcp (${os.hostname().replace(/\.local$/, "")})`,
+    systemVersion: `${os.type()} ${os.release()}`,
+    appVersion: VERSION,
+    baseLogger: new import_Logger.Logger(import_Logger.LogLevel.ERROR)
+  };
 }
 function getSession() {
   try {
@@ -35950,11 +40492,27 @@ function getSession() {
     return "";
   }
 }
+function saveSession(session) {
+  fs.mkdirSync(SESSION_DIR, { recursive: true, mode: 448 });
+  try {
+    fs.chmodSync(SESSION_DIR, 448);
+  } catch {
+  }
+  const fd = fs.openSync(SESSION_FILE, "w", 384);
+  try {
+    fs.writeFileSync(fd, session);
+  } finally {
+    fs.closeSync(fd);
+  }
+}
 
-// dist/notify.js
-var import_child_process = require("child_process");
-var fs3 = __toESM(require("fs"), 1);
-var path3 = __toESM(require("path"), 1);
+// dist/client.js
+var import_telegram = __toESM(require_telegram(), 1);
+var import_sessions = __toESM(require_sessions(), 1);
+var import_tl = __toESM(require_tl(), 1);
+
+// dist/policy.js
+var fs2 = __toESM(require("fs"), 1);
 
 // dist/paths.js
 var os2 = __toESM(require("os"), 1);
@@ -35969,6 +40527,8 @@ var HOME_DIR = path2.join(os2.homedir(), ".telegram-mcp");
 var RUNTIME_DIR = path2.join(HOME_DIR, "runtime");
 var QUEUE_DIR = path2.join(RUNTIME_DIR, "queue");
 var PID_FILE = path2.join(RUNTIME_DIR, "watcher.pid");
+var SOCKET_FILE = path2.join(RUNTIME_DIR, "daemon.sock");
+var EVENTS_LOG = path2.join(RUNTIME_DIR, "events.jsonl");
 var OUT_LOG = path2.join(RUNTIME_DIR, "watcher.out.log");
 var ERR_LOG = path2.join(RUNTIME_DIR, "watcher.err.log");
 var RUNTIME_ICON = path2.join(RUNTIME_DIR, "icon.png");
@@ -35980,7 +40540,6 @@ function policyFile() {
 }
 
 // dist/policy.js
-var fs2 = __toESM(require("fs"), 1);
 function loadPolicy() {
   try {
     return JSON.parse(fs2.readFileSync(policyFile(), "utf-8"));
@@ -35988,18 +40547,646 @@ function loadPolicy() {
     return {};
   }
 }
+function normId(id) {
+  return id.replace(/\D/g, "");
+}
 function shouldNotify(event) {
   const n = loadPolicy().notifications;
   if (!n || !n.enabled)
     return false;
   return n.events?.[event] ?? true;
 }
+function loadChats() {
+  try {
+    const data = JSON.parse(fs2.readFileSync(policyFile(), "utf-8"));
+    return data.chats ?? [];
+  } catch {
+    return [];
+  }
+}
+function sendGate(chatIdOrName) {
+  const chats = loadChats();
+  const norm = normId(chatIdOrName);
+  const match = norm && chats.find((c) => normId(c.id) === norm) || chats.find((c) => c.name && c.name.toLowerCase() === chatIdOrName.toLowerCase());
+  const mode = match?.replyMode ?? "off";
+  return { allowed: mode === "manual" || mode === "auto", mode, match: match || void 0 };
+}
+
+// dist/client.js
+var AUTH_ERRORS = [
+  "AUTH_KEY_UNREGISTERED",
+  "AUTH_KEY_DUPLICATED",
+  "AUTH_KEY_INVALID",
+  "SESSION_REVOKED",
+  "SESSION_EXPIRED",
+  "USER_DEACTIVATED",
+  "USER_DEACTIVATED_BAN"
+];
+function authErrorOf(err) {
+  const code = err?.errorMessage;
+  return code && AUTH_ERRORS.includes(code) ? code : null;
+}
+var SessionRevokedError = class extends Error {
+  code;
+  constructor(code) {
+    super(`Telegram revoked this session (${code}). Log in again: run \`telegram-mcp login\` in a terminal.`);
+    this.code = code;
+  }
+};
+var clientPromise = null;
+function getClient() {
+  clientPromise ??= connectClient().catch((err) => {
+    clientPromise = null;
+    throw err;
+  });
+  return clientPromise;
+}
+async function connectClient() {
+  const apiId = getEnv("TELEGRAM_API_ID");
+  const apiHash = getEnv("TELEGRAM_API_HASH");
+  const sessionString = getSession();
+  if (!apiId || !apiHash) {
+    throw new Error("Missing TELEGRAM_API_ID or TELEGRAM_API_HASH. Set them in ~/.claude/settings.local.json under env.");
+  }
+  if (!sessionString) {
+    throw new Error("Missing Telegram session. Run `telegram-mcp login` in a terminal (or the telegram_qr_login tool).");
+  }
+  const client = new import_telegram.TelegramClient(new import_sessions.StringSession(sessionString), Number(apiId), apiHash, {
+    ...clientOptions(),
+    connectionRetries: Infinity,
+    autoReconnect: true,
+    retryDelay: 2e3
+  });
+  await client.connect();
+  try {
+    await client.invoke(new import_tl.Api.updates.GetState());
+  } catch (err) {
+    await client.disconnect().catch(() => {
+    });
+    const code = authErrorOf(err);
+    throw code ? new SessionRevokedError(code) : err;
+  }
+  return client;
+}
+async function disconnectClient() {
+  const pending = clientPromise;
+  clientPromise = null;
+  const client = await pending?.catch(() => null);
+  await client?.disconnect();
+}
+async function listChats(filter, limit = 50) {
+  const tg = await getClient();
+  const dialogs = await tg.getDialogs({ limit });
+  const results = [];
+  for (const dialog of dialogs) {
+    const name = dialog.name ?? dialog.title ?? "";
+    if (filter && !name.toLowerCase().includes(filter.toLowerCase())) {
+      continue;
+    }
+    let type2;
+    if (dialog.isChannel) {
+      type2 = "channel";
+    } else if (dialog.isGroup) {
+      type2 = "group";
+    } else {
+      type2 = "user";
+    }
+    results.push({
+      id: dialog.id?.toString() ?? "",
+      name,
+      type: type2,
+      unreadCount: dialog.unreadCount
+    });
+  }
+  return results;
+}
+async function resolveChat(tg, chat) {
+  const numeric = Number(chat);
+  if (!isNaN(numeric) && chat.trim() !== "") {
+    return numeric;
+  }
+  const dialogs = await tg.getDialogs({ limit: 200 });
+  const lower = chat.toLowerCase();
+  for (const dialog of dialogs) {
+    const name = dialog.name ?? dialog.title ?? "";
+    if (name.toLowerCase().includes(lower)) {
+      return dialog.inputEntity;
+    }
+  }
+  return chat;
+}
+function extractMediaRef(messageId, media) {
+  if (media instanceof import_tl.Api.MessageMediaPhoto) {
+    const photo = media.photo;
+    if (!photo || !(photo instanceof import_tl.Api.Photo)) {
+      return void 0;
+    }
+    return {
+      type: "photo",
+      id: String(messageId)
+    };
+  }
+  if (media instanceof import_tl.Api.MessageMediaDocument) {
+    const doc = media.document;
+    if (!doc || !(doc instanceof import_tl.Api.Document)) {
+      return void 0;
+    }
+    let mediaType = "document";
+    let durationSeconds;
+    let fileName;
+    for (const attr of doc.attributes) {
+      if (attr instanceof import_tl.Api.DocumentAttributeAudio) {
+        mediaType = attr.voice ? "voice" : "document";
+        durationSeconds = attr.duration;
+      } else if (attr instanceof import_tl.Api.DocumentAttributeVideo) {
+        mediaType = attr.roundMessage ? "video_note" : "video";
+        durationSeconds = attr.duration;
+      } else if (attr instanceof import_tl.Api.DocumentAttributeFilename) {
+        fileName = attr.fileName;
+      }
+    }
+    return {
+      type: mediaType,
+      id: String(messageId),
+      durationSeconds,
+      fileName,
+      mimeType: doc.mimeType,
+      size: Number(doc.size)
+    };
+  }
+  return void 0;
+}
+function extractTextLinks(message) {
+  if (!message.entities?.length)
+    return void 0;
+  const links = [];
+  const text = message.message || "";
+  for (const entity of message.entities) {
+    if (entity instanceof import_tl.Api.MessageEntityTextUrl && entity.url) {
+      const linkText = text.substring(entity.offset, entity.offset + entity.length);
+      links.push({ text: linkText, url: entity.url });
+    } else if (entity instanceof import_tl.Api.MessageEntityUrl) {
+      const url = text.substring(entity.offset, entity.offset + entity.length);
+      links.push({ text: url, url });
+    }
+  }
+  return links.length ? links : void 0;
+}
+async function resolveSender(tg, senderId) {
+  if (!senderId) {
+    return void 0;
+  }
+  try {
+    const entity = await tg.getEntity(senderId);
+    if (entity instanceof import_tl.Api.User) {
+      const parts = [entity.firstName, entity.lastName].filter(Boolean);
+      return {
+        name: parts.join(" ") || "Unknown",
+        username: entity.username
+      };
+    }
+    if (entity instanceof import_tl.Api.Channel || entity instanceof import_tl.Api.Chat) {
+      return {
+        name: entity.title ?? entity.title ?? "Unknown"
+      };
+    }
+  } catch {
+  }
+  return void 0;
+}
+async function readMessages(chat, limit = 20, offsetId) {
+  const tg = await getClient();
+  const entity = await resolveChat(tg, chat);
+  const messages = await tg.getMessages(entity, {
+    limit,
+    offsetId
+  });
+  let chatName = String(chat);
+  let chatId = String(chat);
+  try {
+    const chatEntity = await tg.getEntity(entity);
+    if ("title" in chatEntity)
+      chatName = chatEntity.title ?? chatName;
+    if ("id" in chatEntity)
+      chatId = String(chatEntity.id);
+  } catch {
+  }
+  const results = [];
+  for (const message of messages) {
+    if (!(message instanceof import_tl.Api.Message)) {
+      continue;
+    }
+    const sender2 = await resolveSender(tg, message.senderId);
+    let replyTo;
+    if (message.replyTo instanceof import_tl.Api.MessageReplyHeader) {
+      replyTo = message.replyTo.replyToMsgId;
+    }
+    const forwardedFrom = message.fwdFrom?.fromName;
+    const media = message.media ? extractMediaRef(message.id, message.media) : void 0;
+    const links = extractTextLinks(message);
+    results.push({
+      id: message.id,
+      date: new Date(message.date * 1e3).toISOString(),
+      sender: sender2,
+      text: message.message || null,
+      links,
+      media,
+      replyTo,
+      forwardedFrom
+    });
+  }
+  return { chatName, chatId, messages: results };
+}
+async function resolveChatRef(chat) {
+  const tg = await getClient();
+  const entity = await resolveChat(tg, chat);
+  let id = String(chat);
+  let name = String(chat);
+  try {
+    const e = await tg.getEntity(entity);
+    if ("id" in e)
+      id = String(e.id);
+    if ("title" in e) {
+      name = e.title ?? name;
+    } else if ("firstName" in e) {
+      const u = e;
+      name = [u.firstName, u.lastName].filter(Boolean).join(" ") || name;
+    }
+  } catch {
+  }
+  return { id, name };
+}
+async function sendMessage(chat, text) {
+  const tg = await getClient();
+  const entity = await resolveChat(tg, chat);
+  let chatId = String(chat);
+  let chatName = String(chat);
+  try {
+    const e = await tg.getEntity(entity);
+    if ("id" in e)
+      chatId = String(e.id);
+    if ("title" in e)
+      chatName = e.title ?? chatName;
+    else if ("firstName" in e) {
+      const u = e;
+      chatName = [u.firstName, u.lastName].filter(Boolean).join(" ") || chatName;
+    }
+  } catch {
+  }
+  const gate = sendGate(chatId !== String(chat) ? chatId : String(chat));
+  if (!gate.allowed) {
+    throw new Error(`Sending to "${chatName}" (${chatId}) is not permitted. replyMode=${gate.mode}. Set replyMode to "manual" or "auto" for this chat in the policy file to allow.`);
+  }
+  const sent = await tg.sendMessage(entity, { message: text });
+  return { chatId, chatName, messageId: sent.id, replyMode: gate.mode };
+}
+async function searchMessages(chat, query, limit = 20) {
+  const tg = await getClient();
+  const entity = await resolveChat(tg, chat);
+  const messages = await tg.getMessages(entity, {
+    limit,
+    search: query
+  });
+  let chatName = String(chat);
+  let chatId = String(chat);
+  try {
+    const chatEntity = await tg.getEntity(entity);
+    if ("title" in chatEntity)
+      chatName = chatEntity.title ?? chatName;
+    if ("id" in chatEntity)
+      chatId = String(chatEntity.id);
+  } catch {
+  }
+  const results = [];
+  for (const message of messages) {
+    if (!(message instanceof import_tl.Api.Message)) {
+      continue;
+    }
+    const sender2 = await resolveSender(tg, message.senderId);
+    let replyTo;
+    if (message.replyTo instanceof import_tl.Api.MessageReplyHeader) {
+      replyTo = message.replyTo.replyToMsgId;
+    }
+    const forwardedFrom = message.fwdFrom?.fromName;
+    const media = message.media ? extractMediaRef(message.id, message.media) : void 0;
+    const links = extractTextLinks(message);
+    results.push({
+      id: message.id,
+      date: new Date(message.date * 1e3).toISOString(),
+      sender: sender2,
+      text: message.message || null,
+      links,
+      media,
+      replyTo,
+      forwardedFrom
+    });
+  }
+  return { chatName, chatId, messages: results };
+}
+
+// dist/media.js
+var import_fs = require("fs");
+var import_path = require("path");
+var import_tl2 = __toESM(require_tl(), 1);
+var TEMP_DIR = "/tmp/telegram-mcp";
+function ensureTempDir() {
+  if (!(0, import_fs.existsSync)(TEMP_DIR)) {
+    (0, import_fs.mkdirSync)(TEMP_DIR, { recursive: true });
+  }
+}
+async function resolveChat2(tg, chat) {
+  const numeric = Number(chat);
+  if (!isNaN(numeric) && chat.trim() !== "") {
+    return numeric;
+  }
+  const dialogs = await tg.getDialogs({ limit: 200 });
+  const lower = chat.toLowerCase();
+  for (const dialog of dialogs) {
+    const name = dialog.name ?? dialog.title ?? "";
+    if (name.toLowerCase().includes(lower)) {
+      return dialog.inputEntity;
+    }
+  }
+  return chat;
+}
+function mimeToExt(mimeType) {
+  const map = {
+    "audio/ogg": "ogg",
+    "audio/mpeg": "mp3",
+    "audio/mp4": "m4a",
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/gif": "gif",
+    "image/webp": "webp",
+    "application/pdf": "pdf"
+  };
+  return map[mimeType] ?? mimeType.split("/")[1] ?? "bin";
+}
+async function downloadMessageMedia(chat, messageId) {
+  const tg = await getClient();
+  const entity = await resolveChat2(tg, chat);
+  const messages = await tg.getMessages(entity, { ids: [messageId] });
+  const msg = messages[0];
+  if (!msg || !(msg instanceof import_tl2.Api.Message)) {
+    throw new Error(`Message ${messageId} not found in chat "${chat}"`);
+  }
+  if (!msg.media) {
+    throw new Error(`Message ${messageId} has no media`);
+  }
+  let type2;
+  let ext;
+  if (msg.media instanceof import_tl2.Api.MessageMediaPhoto) {
+    type2 = "photo";
+    ext = "jpg";
+  } else if (msg.media instanceof import_tl2.Api.MessageMediaDocument) {
+    const doc = msg.media.document;
+    if (!doc || !(doc instanceof import_tl2.Api.Document)) {
+      throw new Error(`Message ${messageId} has no accessible document`);
+    }
+    type2 = "document";
+    ext = mimeToExt(doc.mimeType ?? "");
+    for (const attr of doc.attributes) {
+      if (attr instanceof import_tl2.Api.DocumentAttributeAudio) {
+        type2 = attr.voice ? "voice" : "document";
+      } else if (attr instanceof import_tl2.Api.DocumentAttributeVideo) {
+        type2 = attr.roundMessage ? "video_note" : "video";
+      }
+    }
+  } else {
+    throw new Error(`Message ${messageId} has unsupported media type`);
+  }
+  const buffer = await tg.downloadMedia(msg.media, {});
+  if (!buffer) {
+    throw new Error(`Failed to download media for message ${messageId}`);
+  }
+  const data = buffer instanceof Buffer ? buffer : Buffer.from(buffer);
+  ensureTempDir();
+  const safeChat = chat.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 32);
+  const fileName = `${Date.now()}_${safeChat}_${messageId}.${ext}`;
+  const filePath = (0, import_path.join)(TEMP_DIR, fileName);
+  (0, import_fs.writeFileSync)(filePath, data);
+  return {
+    filePath,
+    type: type2,
+    sizeBytes: data.byteLength
+  };
+}
+
+// dist/auth.js
+var import_telegram2 = __toESM(require_telegram(), 1);
+var import_sessions2 = __toESM(require_sessions(), 1);
+var import_tl3 = __toESM(require_tl(), 1);
+var import_Password = __toESM(require_Password(), 1);
+var import_qrcode = __toESM(require_lib8(), 1);
+var http = __toESM(require("http"), 1);
+var import_crypto = require("crypto");
+var import_child_process = require("child_process");
+var QR_REFRESH_MS = 3e4;
+var QR_ATTEMPTS = 3;
+var PASSWORD_WAIT_MS = 5 * 6e4;
+var PAGE_HTML = `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Telegram Login</title>
+<style>
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#1a1a2e;font-family:-apple-system,sans-serif;color:#fff}
+  p{color:#888;margin-top:0} img{border-radius:12px} .err{color:#f87171}
+  input{font-size:16px;padding:10px 12px;border-radius:8px;border:1px solid #444;background:#111;color:#fff;width:260px}
+  button{font-size:16px;padding:10px 18px;margin-left:8px;border-radius:8px;border:0;background:#2aabee;color:#fff;cursor:pointer}
+</style></head>
+<body><div id="app"><p>Loading\u2026</p></div>
+<script>
+const base = location.pathname.replace(/\\/$/, "")
+const app = document.getElementById("app")
+let shown = ""
+function esc(s){return String(s ?? "").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function render(s){
+  const key = JSON.stringify(s)
+  if (key === shown) return
+  shown = key
+  if (s.step === "qr") app.innerHTML = '<h2>Scan with Telegram</h2><p>Settings &rarr; Devices &rarr; Link Desktop Device</p><img src="'+s.qr+'">'
+  else if (s.step === "password") {
+    app.innerHTML = '<h2>Two-step verification</h2><p>'+(s.hint ? 'Hint: '+esc(s.hint) : 'Enter your Telegram password')+'</p>'
+      + (s.error ? '<p class="err">'+esc(s.error)+'</p>' : '')
+      + '<form id="f"><input id="pw" type="password" autocomplete="current-password" autofocus><button>Continue</button></form>'
+    document.getElementById("f").onsubmit = async e => {
+      e.preventDefault()
+      await fetch(base + "/password", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({password: document.getElementById("pw").value})})
+    }
+  }
+  else if (s.step === "checking") app.innerHTML = '<h2>Checking\u2026</h2>'
+  else if (s.step === "success") app.innerHTML = '<div style="font-size:64px;text-align:center">&#x2705;</div><h2 style="color:#4ade80">Logged in as '+esc(s.name)+'</h2><p>You can close this tab.</p>'
+  else app.innerHTML = '<h2 class="err">Login stopped</h2><p>'+esc(s.message)+'</p>'
+}
+async function poll(){
+  try { render(await (await fetch(base + "/state", {cache:"no-store"})).json()) } catch { return }
+  setTimeout(poll, 1000)
+}
+poll()
+</script></body></html>`;
+function startPage() {
+  const secret = (0, import_crypto.randomBytes)(16).toString("hex");
+  let state2 = { step: "qr", qr: "" };
+  let deliver = null;
+  const server = http.createServer((req, res) => {
+    const path5 = new URL(req.url ?? "/", "http://127.0.0.1").pathname;
+    const send = (code, type2, body) => res.writeHead(code, { "content-type": type2, "cache-control": "no-store" }).end(body);
+    if (path5 === `/${secret}` && req.method === "GET")
+      return send(200, "text/html; charset=utf-8", PAGE_HTML);
+    if (path5 === `/${secret}/state` && req.method === "GET")
+      return send(200, "application/json", JSON.stringify(state2));
+    if (path5 === `/${secret}/password` && req.method === "POST" && req.headers["content-type"] === "application/json") {
+      let body = "";
+      req.on("data", (chunk) => {
+        body += chunk;
+        if (body.length > 4096)
+          req.destroy();
+      });
+      req.on("end", () => {
+        try {
+          const { password } = JSON.parse(body);
+          if (deliver && password)
+            deliver(password);
+        } catch {
+        }
+        send(200, "application/json", "{}");
+      });
+      return;
+    }
+    send(404, "text/plain", "");
+  });
+  return new Promise((resolve2) => server.listen(0, "127.0.0.1", () => {
+    const { port } = server.address();
+    resolve2({
+      url: `http://127.0.0.1:${port}/${secret}`,
+      set: (s) => {
+        state2 = s;
+      },
+      waitPassword: (ms) => new Promise((done) => {
+        const timer = setTimeout(() => {
+          deliver = null;
+          done(null);
+        }, ms);
+        deliver = (password) => {
+          clearTimeout(timer);
+          deliver = null;
+          state2 = { step: "checking" };
+          done(password);
+        };
+      }),
+      close: () => server.close()
+    });
+  }));
+}
+function openBrowser(url) {
+  try {
+    (0, import_child_process.execFileSync)(process.platform === "darwin" ? "open" : "xdg-open", [url]);
+  } catch {
+  }
+}
+async function checkPasswordFromPage(client, page) {
+  const { hint } = await client.invoke(new import_tl3.Api.account.GetPassword());
+  page.set({ step: "password", hint });
+  for (; ; ) {
+    const password = await page.waitPassword(PASSWORD_WAIT_MS);
+    if (password === null)
+      throw new Error("No two-step verification password entered within 5 minutes \u2014 run login again.");
+    try {
+      const srp = await client.invoke(new import_tl3.Api.account.GetPassword());
+      await client.invoke(new import_tl3.Api.auth.CheckPassword({ password: await (0, import_Password.computeCheck)(srp, password) }));
+      return await client.getMe();
+    } catch (err) {
+      if (err.errorMessage !== "PASSWORD_HASH_INVALID")
+        throw err;
+      page.set({ step: "password", hint, error: "Wrong password, try again." });
+    }
+  }
+}
+async function qrLogin(apiId, apiHash) {
+  const page = await startPage();
+  const client = new import_telegram2.TelegramClient(new import_sessions2.StringSession(""), apiId, apiHash, {
+    ...clientOptions(),
+    connectionRetries: 5
+  });
+  try {
+    await client.connect();
+    let scanDetected = false;
+    let resolveScan;
+    const scanPromise = new Promise((resolve2) => {
+      resolveScan = resolve2;
+    });
+    client.addEventHandler((update) => {
+      if (update instanceof import_tl3.Api.UpdateLoginToken) {
+        scanDetected = true;
+        resolveScan();
+      }
+    });
+    let opened = false;
+    for (let i = 0; i < QR_ATTEMPTS && !scanDetected; i++) {
+      try {
+        const result = await client.invoke(new import_tl3.Api.auth.ExportLoginToken({ apiId, apiHash, exceptIds: [] }));
+        if (result instanceof import_tl3.Api.auth.LoginToken) {
+          const token = Buffer.from(result.token).toString("base64url");
+          page.set({ step: "qr", qr: await import_qrcode.default.toDataURL(`tg://login?token=${token}`, { width: 400, margin: 2 }) });
+          if (!opened) {
+            openBrowser(page.url);
+            opened = true;
+          }
+        } else if (result instanceof import_tl3.Api.auth.LoginTokenSuccess) {
+          scanDetected = true;
+          break;
+        }
+      } catch (err) {
+        if (err.errorMessage === "SESSION_PASSWORD_NEEDED") {
+          scanDetected = true;
+          break;
+        }
+      }
+      await Promise.race([scanPromise, new Promise((r) => setTimeout(r, QR_REFRESH_MS))]);
+    }
+    if (!scanDetected) {
+      page.set({ step: "timeout", message: "The QR code expired. Run login again." });
+      return { status: "timeout" };
+    }
+    try {
+      const result = await client.invoke(new import_tl3.Api.auth.ExportLoginToken({ apiId, apiHash, exceptIds: [] }));
+      if (result instanceof import_tl3.Api.auth.LoginTokenMigrateTo) {
+        await client._switchDC(result.dcId);
+        await client.invoke(new import_tl3.Api.auth.ImportLoginToken({ token: result.token }));
+      }
+    } catch {
+    }
+    let me;
+    try {
+      me = await client.getMe();
+    } catch (err) {
+      if (err.errorMessage !== "SESSION_PASSWORD_NEEDED")
+        throw err;
+      me = await checkPasswordFromPage(client, page);
+    }
+    saveSession(client.session.save());
+    const name = [me.firstName, me.lastName].filter(Boolean).join(" ") || "Unknown";
+    page.set({ step: "success", name });
+    return { status: "success", user: { name, phone: me.phone || "" } };
+  } catch (err) {
+    page.set({ step: "error", message: err instanceof Error ? err.message : String(err) });
+    throw err;
+  } finally {
+    await client.disconnect().catch(() => {
+    });
+    setTimeout(() => page.close(), 5e3);
+  }
+}
 
 // dist/notify.js
+var import_child_process2 = require("child_process");
+var fs3 = __toESM(require("fs"), 1);
+var path3 = __toESM(require("path"), 1);
 var isMac = process.platform === "darwin";
 function has(cmd) {
   try {
-    (0, import_child_process.execFileSync)("/usr/bin/which", [cmd], { stdio: "ignore" });
+    (0, import_child_process2.execFileSync)("/usr/bin/which", [cmd], { stdio: "ignore" });
     return true;
   } catch {
     return false;
@@ -36009,7 +41196,7 @@ var TELEGRAM_BUNDLE_IDS = ["ru.keepcoder.Telegram", "org.telegram.desktop"];
 function findTelegramSender() {
   for (const id of TELEGRAM_BUNDLE_IDS) {
     try {
-      const out = (0, import_child_process.execFileSync)("mdfind", [`kMDItemCFBundleIdentifier == '${id}'`], { encoding: "utf-8" });
+      const out = (0, import_child_process2.execFileSync)("mdfind", [`kMDItemCFBundleIdentifier == '${id}'`], { encoding: "utf-8" });
       if (out.trim())
         return id;
     } catch {
@@ -36031,14 +41218,14 @@ function ensureNotifier() {
       fs3.rmSync(iconset, { recursive: true, force: true });
       fs3.mkdirSync(iconset, { recursive: true });
       for (const s of [16, 32, 64, 128, 256, 512]) {
-        (0, import_child_process.execFileSync)("sips", ["-z", String(s), String(s), RUNTIME_ICON, "--out", path3.join(iconset, `icon_${s}x${s}.png`)], { stdio: "ignore" });
+        (0, import_child_process2.execFileSync)("sips", ["-z", String(s), String(s), RUNTIME_ICON, "--out", path3.join(iconset, `icon_${s}x${s}.png`)], { stdio: "ignore" });
         const d = s * 2;
-        (0, import_child_process.execFileSync)("sips", ["-z", String(d), String(d), RUNTIME_ICON, "--out", path3.join(iconset, `icon_${s}x${s}@2x.png`)], { stdio: "ignore" });
+        (0, import_child_process2.execFileSync)("sips", ["-z", String(d), String(d), RUNTIME_ICON, "--out", path3.join(iconset, `icon_${s}x${s}@2x.png`)], { stdio: "ignore" });
       }
       const icns = path3.join(NOTIFIER_APP, "Contents", "Resources", "icon.icns");
       fs3.mkdirSync(path3.join(NOTIFIER_APP, "Contents", "MacOS"), { recursive: true });
       fs3.mkdirSync(path3.join(NOTIFIER_APP, "Contents", "Resources"), { recursive: true });
-      (0, import_child_process.execFileSync)("iconutil", ["-c", "icns", iconset, "-o", icns], { stdio: "ignore" });
+      (0, import_child_process2.execFileSync)("iconutil", ["-c", "icns", iconset, "-o", icns], { stdio: "ignore" });
       fs3.rmSync(iconset, { recursive: true, force: true });
       fs3.writeFileSync(path3.join(NOTIFIER_APP, "Contents", "Info.plist"), `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -36060,11 +41247,11 @@ function ensureNotifier() {
     }
     const lsregister = "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
     try {
-      (0, import_child_process.execFileSync)(lsregister, ["-f", NOTIFIER_APP], { stdio: "ignore" });
+      (0, import_child_process2.execFileSync)(lsregister, ["-f", NOTIFIER_APP], { stdio: "ignore" });
     } catch {
     }
     try {
-      (0, import_child_process.execFileSync)("open", ["-g", NOTIFIER_APP], { stdio: "ignore" });
+      (0, import_child_process2.execFileSync)("open", ["-g", NOTIFIER_APP], { stdio: "ignore" });
     } catch {
     }
     return NOTIFIER_BUNDLE_ID;
@@ -36083,13 +41270,14 @@ function notify(n, sender2) {
       args.push("-group", n.group);
     if (sender2)
       args.push("-sender", sender2);
+    const opts = { stdio: "ignore", timeout: 8e3, killSignal: "SIGKILL" };
     if (n.sync) {
       try {
-        (0, import_child_process.execFileSync)("terminal-notifier", args, { stdio: "ignore" });
+        (0, import_child_process2.execFileSync)("terminal-notifier", args, opts);
       } catch {
       }
     } else {
-      (0, import_child_process.execFile)("terminal-notifier", args, () => {
+      (0, import_child_process2.execFile)("terminal-notifier", args, opts, () => {
       });
     }
     return;
@@ -36107,7 +41295,7 @@ function notifyEvent(event, n, sender2) {
 function log(msg) {
   console.log(`[${(/* @__PURE__ */ new Date()).toISOString()}] ${msg}`);
 }
-function normId(id) {
+function normId2(id) {
   return id.replace(/\D/g, "");
 }
 function loadPolicy2() {
@@ -36121,7 +41309,7 @@ var policy = loadPolicy2();
 var watchedList = (policy.chats ?? []).filter((c) => c.listen);
 var watched = /* @__PURE__ */ new Map();
 for (const c of watchedList)
-  watched.set(normId(c.id), c);
+  watched.set(normId2(c.id), c);
 var keywords = (policy.keywords ?? []).map((k) => k.toLowerCase());
 var sound = policy.sound ?? "Glass";
 var incomingOnly = policy.incomingOnly ?? true;
@@ -36130,11 +41318,12 @@ var sender = null;
 function enqueue(payload) {
   const stamp = `${Date.now()}-${process.hrtime.bigint()}`;
   fs4.writeFileSync(path4.join(QUEUE_DIR, `${stamp}.json`), JSON.stringify(payload, null, 2));
+  fs4.appendFileSync(EVENTS_LOG, JSON.stringify(payload) + "\n");
 }
 async function onNewMessage(event) {
   try {
     const rawChatId = event.chatId?.toString() ?? event.message.chatId?.toString() ?? "";
-    const match = watched.get(normId(rawChatId));
+    const match = watched.get(normId2(rawChatId));
     if (!match)
       return;
     const text = event.message.message ?? "";
@@ -36144,10 +41333,10 @@ async function onNewMessage(event) {
     let senderUsername;
     try {
       const s = await event.message.getSender();
-      if (s instanceof import_tl.Api.User) {
+      if (s instanceof import_tl4.Api.User) {
         senderName = [s.firstName, s.lastName].filter(Boolean).join(" ") || senderName;
         senderUsername = s.username;
-      } else if (s instanceof import_tl.Api.Channel || s instanceof import_tl.Api.Chat) {
+      } else if (s instanceof import_tl4.Api.Channel || s instanceof import_tl4.Api.Chat) {
         senderName = s.title ?? senderName;
       }
     } catch {
@@ -36161,7 +41350,7 @@ async function onNewMessage(event) {
       subtitle: context,
       message: preview,
       openUrl,
-      group: `tg-${normId(rawChatId)}-${event.message.id}`,
+      group: `tg-${normId2(rawChatId)}-${event.message.id}`,
       sound
     }, sender);
     enqueue({
@@ -36177,49 +41366,155 @@ async function onNewMessage(event) {
     log(`handler error: ${err instanceof Error ? err.message : String(err)}`);
   }
 }
-async function main() {
-  const apiId = getEnv("TELEGRAM_API_ID");
-  const apiHash = getEnv("TELEGRAM_API_HASH");
-  const sessionString = getSession();
-  if (!apiId || !apiHash)
-    throw new Error("Missing TELEGRAM_API_ID / TELEGRAM_API_HASH");
-  if (!sessionString)
-    throw new Error("Missing session \u2014 run telegram_qr_login first");
-  sender = ensureNotifier();
-  const client = new import_telegram.TelegramClient(new import_sessions.StringSession(sessionString), Number(apiId), apiHash, {
-    connectionRetries: Infinity,
-    autoReconnect: true,
-    retryDelay: 2e3
-  });
-  await client.connect();
-  if (!await client.isUserAuthorized()) {
-    throw new Error("Telegram session invalid or expired \u2014 re-run telegram_qr_login");
+var state = {
+  status: "connecting",
+  since: (/* @__PURE__ */ new Date()).toISOString()
+};
+var HEALTH_INTERVAL_MS = 30 * 60 * 1e3;
+var RETRY_MS = 60 * 1e3;
+var names = watchedList.map((c) => c.name).join(", ") || "(none \u2014 set listen:true in policy)";
+function setState(status, error) {
+  const changed = state.status !== status;
+  state = { status, since: changed ? (/* @__PURE__ */ new Date()).toISOString() : state.since, error, lastHealthOk: state.lastHealthOk };
+  if (!changed)
+    return;
+  log(`state ${status}${error ? `: ${error}` : ""}`);
+  if (status === "revoked") {
+    notifyEvent("errors", { title: "\u{1F4E1} Telegram", subtitle: "session revoked", message: `${error} \u2014 run: telegram-mcp login`, sound }, sender);
   }
+}
+async function attach() {
+  setState("connecting");
+  try {
+    const client = await getClient();
+    await client.getDialogs({ limit: 200 });
+    client.addEventHandler(onNewMessage, new import_events.NewMessage({ incoming: incomingOnly }));
+    state.lastHealthOk = (/* @__PURE__ */ new Date()).toISOString();
+    setState("ready");
+    log(`watching ${watchedList.length} chat(s): ${names}`);
+    notifyEvent("watcherStatus", { title: "\u{1F4E1} Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
+  } catch (err) {
+    if (err instanceof SessionRevokedError) {
+      setState("revoked", err.code);
+      return;
+    }
+    setState("error", err instanceof Error ? err.message : String(err));
+    setTimeout(() => void attach(), RETRY_MS);
+  }
+}
+async function reattach() {
+  await disconnectClient();
+  await attach();
+}
+async function healthCheck() {
+  if (state.status !== "ready")
+    return;
+  try {
+    const client = await getClient();
+    await client.invoke(new import_tl4.Api.updates.GetState());
+    state.lastHealthOk = (/* @__PURE__ */ new Date()).toISOString();
+  } catch (err) {
+    const code = authErrorOf(err);
+    if (code) {
+      await disconnectClient();
+      setState("revoked", code);
+    } else {
+      log(`health check failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+}
+var handlers = {
+  status: async () => ({ ...state, pid: process.pid, version: VERSION, watching: watchedList.map((c) => c.name) }),
+  listChats: (p) => listChats(p.filter, p.limit ?? 20),
+  readMessages: (p) => readMessages(p.chat, p.limit ?? 20, p.offsetId),
+  searchMessages: (p) => searchMessages(p.chat, p.query, p.limit ?? 20),
+  sendMessage: (p) => sendMessage(p.chat, p.text),
+  resolveChatRef: (p) => resolveChatRef(p.chat),
+  getMedia: (p) => downloadMessageMedia(p.chat, p.messageId),
+  qrLogin: async () => {
+    const result = await qrLogin(Number(getEnv("TELEGRAM_API_ID")), getEnv("TELEGRAM_API_HASH"));
+    if (result.status === "success")
+      await reattach();
+    return result;
+  }
+};
+async function handle(line) {
+  try {
+    const { method, params } = JSON.parse(line);
+    const handler = handlers[method];
+    if (!handler)
+      throw new Error(`unknown method "${method}"`);
+    return { result: await handler(params ?? {}) };
+  } catch (err) {
+    return {
+      error: err instanceof Error ? err.message : String(err),
+      code: err instanceof SessionRevokedError ? err.code : void 0
+    };
+  }
+}
+function serve() {
+  fs4.rmSync(SOCKET_FILE, { force: true });
+  const server = net.createServer((sock) => {
+    let buf = "";
+    let handled = false;
+    sock.setEncoding("utf8");
+    sock.on("data", (chunk) => {
+      if (handled)
+        return;
+      buf += chunk;
+      const nl = buf.indexOf("\n");
+      if (nl < 0)
+        return;
+      handled = true;
+      void handle(buf.slice(0, nl)).then((res) => sock.end(JSON.stringify(res) + "\n"));
+    });
+    sock.on("error", () => {
+    });
+  });
+  server.listen(SOCKET_FILE, () => fs4.chmodSync(SOCKET_FILE, 384));
+  return server;
+}
+function otherDaemonRunning() {
+  return new Promise((resolve2) => {
+    const sock = net.createConnection(SOCKET_FILE);
+    sock.on("connect", () => {
+      sock.destroy();
+      resolve2(true);
+    });
+    sock.on("error", () => resolve2(false));
+  });
+}
+async function main() {
+  if (!getEnv("TELEGRAM_API_ID") || !getEnv("TELEGRAM_API_HASH"))
+    throw new Error("Missing TELEGRAM_API_ID / TELEGRAM_API_HASH");
+  if (await otherDaemonRunning()) {
+    log("another daemon already answers on the socket \u2014 exiting");
+    process.exit(0);
+  }
+  sender = ensureNotifier();
   try {
     fs4.writeFileSync(PID_FILE, String(process.pid));
   } catch {
   }
-  await client.getDialogs({ limit: 200 });
-  client.addEventHandler(onNewMessage, new import_events.NewMessage({ incoming: incomingOnly }));
-  const names = watchedList.map((c) => c.name).join(", ") || "(none \u2014 set listen:true in policy)";
-  log(`watching ${watchedList.length} chat(s): ${names}`);
-  notifyEvent("watcherStatus", { title: "\u{1F4E1} Telegram watcher", subtitle: "started", message: `Watching: ${names}`, sound }, sender);
+  const server = serve();
+  await attach();
   const shutdown = async (signal) => {
     log(`shutting down (${signal})`);
+    server.close();
     try {
       fs4.rmSync(PID_FILE, { force: true });
+      fs4.rmSync(SOCKET_FILE, { force: true });
     } catch {
     }
     notifyEvent("watcherStatus", { title: "\u{1F4E1} Telegram watcher", subtitle: "stopped", message: `No longer watching: ${names}`, sound, sync: true }, sender);
-    try {
-      await client.disconnect();
-    } catch {
-    }
+    await disconnectClient().catch(() => {
+    });
     process.exit(0);
   };
   process.on("SIGTERM", () => void shutdown("SIGTERM"));
   process.on("SIGINT", () => void shutdown("SIGINT"));
-  setInterval(() => log("alive"), 15 * 60 * 1e3);
+  setInterval(() => void healthCheck(), HEALTH_INTERVAL_MS);
+  setInterval(() => log(`alive (${state.status})`), 15 * 60 * 1e3);
 }
 main().catch((err) => {
   const msg = err instanceof Error ? err.message : String(err);
